@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/robots.txt",
-      "destination": "/api/robots"
+      "destination": "/api/page?pathname=/robots.txt"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "destination": "/api/page?pathname=/sitemap.xml"
     },
     {
       "source": "/",
