@@ -23,7 +23,7 @@ export function CatalogPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
-      <DocumentTitle title="Hogares en renta | Livora" />
+      <DocumentTitle title="Hogares en renta | Livora Living" />
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Catálogo</p>
       <div className="mt-3 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <h1 className="font-display text-5xl text-ink">Hogares en renta</h1>

@@ -16,7 +16,7 @@ export function HomePage() {
 
   return (
     <main>
-      <DocumentTitle title="Livora | Departamentos en renta en CDMX sin aval ni fiador" />
+      <DocumentTitle title="Livora Living | Departamentos en Ciudad de México" />
       <section className="relative min-h-[100svh] overflow-hidden">
         <SafeImage
           src="/images/hero/cdmx.jpg"
@@ -30,11 +30,11 @@ export function HomePage() {
             Ciudad de México · Contratos a 1 año
           </p>
           <h1 className="mt-5 max-w-3xl font-display text-5xl leading-[0.95] text-white md:text-7xl">
-            Hogares en CDMX, sin aval ni fiador.
+            Departamentos en Ciudad de México
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-white/85 md:text-lg">
-            Departamentos seleccionados para estancias de un año. Agenda una visita presencial,
-            completa una verificación clara y firma con un proceso pensado para mudarte con calma.
+            Departamentos residenciales seleccionados para estancias de un año. Un proceso de renta
+            directo y transparente, con visita presencial antes de firmar.
           </p>
           <div className="mt-10">
             <SearchBar
@@ -50,7 +50,7 @@ export function HomePage() {
       <section className="mx-auto max-w-6xl px-5 py-20 lg:px-8 lg:py-28">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Selección Livora</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Selección Livora Living</p>
             <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Hogares sugeridos</h2>
           </div>
           <Link to="/hogares" className="text-sm text-ink underline decoration-line underline-offset-4">
@@ -97,13 +97,13 @@ export function HomePage() {
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">El proceso</p>
         <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Cómo funciona</h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-          Cuatro pasos sencillos para rentar un hogar en CDMX con contrato a un año y sin aval.
+          Cuatro pasos claros para rentar un departamento en Ciudad de México, con contrato a un año.
         </p>
         <div className="mt-12 grid gap-px bg-line md:grid-cols-2 xl:grid-cols-4">
           {steps.map((step) => (
             <article key={step.number} className="bg-paper px-6 py-8">
               <p className="font-display text-3xl text-ink">{step.number}</p>
-              <h3 className="mt-6 font-display text-2xl leading-tight text-ink">{step.title}</h3>
+              <h3 className="mt-6 font-display text-[1.45rem] leading-tight text-ink md:text-2xl">{step.title}</h3>
               <p className="mt-4 text-sm leading-7 text-muted">{step.copy}</p>
             </article>
           ))}

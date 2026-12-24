@@ -58,36 +58,36 @@ export const colonias = [
 export const steps = [
   {
     number: '01',
-    title: 'Explora y agenda tu visita',
-    copy: 'Revisa el catálogo, elige zona y tipo de hogar, y agenda un recorrido presencial. Conoces el departamento antes de decidir.',
+    title: 'Conectamos inquilinos precalificados con arrendadores',
+    copy: 'Validamos perfil e interés para presentar opciones reales.',
   },
   {
     number: '02',
-    title: 'Verificación rápida sin aval',
-    copy: 'Pedimos identificación oficial, comprobantes de ingreso de los últimos 3 meses, revisión de crédito y constancia laboral. Hay alternativas para extranjeros y empresas.',
+    title: 'Mostramos el departamento',
+    copy: 'Agendamos visita presencial para que conozcas el espacio y la colonia.',
   },
   {
     number: '03',
-    title: 'Firma de contrato a 1 año',
-    copy: 'El plazo estándar es de 12 meses. Una estancia más corta solo aplica si el propietario la autoriza. Sin membresías ni porcentajes de reserva en línea.',
+    title: 'Firma de contrato',
+    copy: 'Revisamos requisitos —aval o póliza jurídica según la propiedad— y formalizamos el contrato.',
   },
   {
     number: '04',
-    title: 'Entrega de llaves',
-    copy: 'Con el contrato firmado y el depósito cubierto, coordinamos la entrega. Te mudas con fechas claras y un equipo que da seguimiento.',
+    title: 'Entrega del departamento',
+    copy: 'Recibes tus llaves y te mudas sin complicaciones.',
   },
 ]
 
 export const faqs = [
   {
-    question: '¿Qué es Livora?',
+    question: '¿Qué es Livora Living?',
     answer:
-      'Livora es una plataforma de renta residencial en la Ciudad de México. Reunimos departamentos en zonas bien conectadas y te acompañamos desde la visita hasta la firma, con un proceso claro y sin letras chiquitas.',
+      'Livora Living reúne departamentos en Ciudad de México para estancias de un año. Te acompañamos desde la visita hasta la firma, con un proceso de renta directo y transparente.',
   },
   {
-    question: '¿Realmente no necesito aval ni fiador?',
+    question: '¿Se pide aval o póliza jurídica?',
     answer:
-      'Así es. En Livora no pedimos aval, fiador ni póliza jurídica. El aval se sustituye por una verificación del inquilino: identidad, ingresos, historial crediticio y situación laboral. Si el perfil es sólido, avanzamos a contrato.',
+      'Depende del departamento y del arrendador: en algunos casos se solicita aval y en otros, póliza jurídica. Livora Living te indica el requisito de cada propiedad desde el inicio, para que sepas exactamente qué presentar.',
   },
   {
     question: '¿Cuál es la estancia mínima?',
@@ -102,7 +102,7 @@ export const faqs = [
   {
     question: '¿Cuáles son los requisitos de verificación para nacionales y extranjeros?',
     answer:
-      'Para residentes en México pedimos identificación oficial vigente, comprobantes de ingreso de los últimos 3 meses, revisión de crédito y comprobante de empleo. Si eres extranjero o aplicas como empresa, armamos un expediente equivalente: pasaporte o forma migratoria, estados de cuenta o carta laboral internacional, y en su caso documentos de la compañía. Te decimos exactamente qué falta, sin vueltas.',
+      'Para residentes en México pedimos identificación oficial vigente, comprobantes de ingreso de los últimos 3 meses, revisión de crédito y comprobante de empleo. Según el departamento y el arrendador, también se solicita aval o póliza jurídica. Si eres extranjero o aplicas como empresa, armamos un expediente equivalente: pasaporte o forma migratoria, estados de cuenta o carta laboral internacional, y en su caso documentos de la compañía. Livora Living te dice exactamente qué falta, sin vueltas.',
   },
   {
     question: '¿Aceptan mascotas?',
@@ -127,7 +127,7 @@ export const faqs = [
   {
     question: '¿Cómo funcionan el depósito y los pagos?',
     answer:
-      'Al firmar se cubre el primer mes de renta y un depósito en garantía, por lo general equivalente a un mes, salvo que el propietario indique otra condición. Los pagos siguientes son mensuales, en pesos. Livora no cobra membresías ni porcentajes de reserva en línea.',
+      'Al firmar se cubre el primer mes de renta y un depósito en garantía, por lo general equivalente a un mes, salvo que el propietario indique otra condición. Los pagos siguientes son mensuales, en pesos. Livora Living no cobra membresías ni porcentajes de reserva en línea.',
   },
 ]
 

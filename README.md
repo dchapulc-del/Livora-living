@@ -1,6 +1,6 @@
-# Livora
+# Livora Living
 
-Plataforma de renta residencial en la Ciudad de México. Contratos estándar de 1 año, sin aval ni fiadores.
+Departamentos en Ciudad de México. Contratos estándar de 1 año, con un proceso de renta directo y transparente.
 
 ## Desarrollo
 
