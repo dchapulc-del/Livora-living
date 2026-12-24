@@ -21,6 +21,8 @@ export type Lead = {
   listingTitle: string
   sourcePath: string
   status: LeadStatus
+  notas: string
+  fechaSeguimiento: string
 }
 
 export type LeadInput = {
@@ -57,6 +59,7 @@ type StoredLeadBlob = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const FOLLOW_UP_PATTERN = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/
 const PLAZOS = new Set(['6', '9', '12', '18', '24'])
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u
 const SPAM_PATTERN = /(https?:\/\/|www\.|\[url=|<a\s)/i
@@ -86,6 +89,17 @@ export function isLeadStatus(value: unknown): value is LeadStatus {
   return typeof value === 'string' && (LEAD_STATUSES as readonly string[]).includes(value)
 }
 
+export function normalizeFollowUpDate(value: unknown): string | null {
+  const raw = asString(value)
+  if (!raw) return ''
+  if (!FOLLOW_UP_PATTERN.test(raw)) return null
+  return raw.length > 16 ? raw.slice(0, 16) : raw
+}
+
+export function normalizeLeadNotes(value: unknown): string {
+  return clip(asString(value), 2000)
+}
+
 export function isSpamSubmission(input: LeadInput): boolean {
   return Boolean(asString(input.website) || asString(input.company))
 }
@@ -108,6 +122,8 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
   const status = isLeadStatus(incomingStatus) ? incomingStatus : 'nuevo'
   const id = clip(asString((input as Partial<Lead>).id), 80)
   const createdAt = asString((input as Partial<Lead>).createdAt)
+  const notas = normalizeLeadNotes((input as Partial<Lead>).notas)
+  const fechaSeguimiento = normalizeFollowUpDate((input as Partial<Lead>).fechaSeguimiento) ?? ''
 
   if (!id || !nombre || !telefono || !correo) return null
 
@@ -124,10 +140,15 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
     listingTitle: listingTitle || (listingSlug ? listingSlug : 'Consulta general'),
     sourcePath: sourcePath.startsWith('/') ? sourcePath : '/agendar',
     status,
+    notas,
+    fechaSeguimiento,
   }
 }
 
-export function validateLeadInput(input: LeadInput): { lead?: Omit<Lead, 'id' | 'createdAt' | 'status'>; error?: string } {
+export function validateLeadInput(input: LeadInput): {
+  lead?: Omit<Lead, 'id' | 'createdAt' | 'status' | 'notas' | 'fechaSeguimiento'>
+  error?: string
+} {
   const nombre = asString(input.nombre)
   const telefono = asString(input.telefono) || asString(input.whatsapp)
   const correo = asString(input.correo).toLowerCase()
@@ -408,19 +429,35 @@ export async function appendLead(input: LeadInput): Promise<Lead> {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     status: 'nuevo',
+    notas: '',
+    fechaSeguimiento: '',
   }
 
   await writeLeadBlob(lead)
   return lead
 }
 
-export async function updateLeadStatus(id: string, status: LeadStatus): Promise<Lead[]> {
+export type LeadPatch = {
+  status?: LeadStatus
+  notas?: string
+  fechaSeguimiento?: string
+}
+
+export async function updateLead(id: string, patch: LeadPatch): Promise<Lead[]> {
   const current = await findLeadBlob(id)
   if (!current) {
     throw new Error('No encontramos esa solicitud.')
   }
 
-  const updated: Lead = { ...current.lead, status }
+  const updated: Lead = {
+    ...current.lead,
+    status: patch.status ?? current.lead.status,
+    notas: patch.notas !== undefined ? normalizeLeadNotes(patch.notas) : current.lead.notas,
+    fechaSeguimiento:
+      patch.fechaSeguimiento !== undefined
+        ? (normalizeFollowUpDate(patch.fechaSeguimiento) ?? current.lead.fechaSeguimiento)
+        : current.lead.fechaSeguimiento,
+  }
   if (current.pathname === LEGACY_LEADS_PATH) {
     await writeLeadBlob(updated)
     await migrateLegacyLeads(await readIndividualLeadBlobs())
@@ -428,6 +465,10 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
     await writeLeadBlob(updated, current.pathname, true)
   }
   return readLeads()
+}
+
+export async function updateLeadStatus(id: string, status: LeadStatus): Promise<Lead[]> {
+  return updateLead(id, { status })
 }
 
 export async function deleteLeadById(id: string): Promise<Lead[]> {

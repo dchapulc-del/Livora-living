@@ -1,11 +1,19 @@
 import { useState } from 'react'
+import type { Listing } from '../data/listings'
+import type { SiteConfig } from '../data/site'
+import { downloadListingPdf } from '../lib/listingPdf'
+
 type ShareListingProps = {
   title: string
   brandName: string
+  listing: Listing
+  siteConfig: SiteConfig
 }
 
-export function ShareListing({ title, brandName }: ShareListingProps) {
+export function ShareListing({ title, brandName, listing, siteConfig }: ShareListingProps) {
   const [copied, setCopied] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState('')
   const url = typeof window === 'undefined' ? '' : window.location.href
   const text = `${title} en ${brandName}`
 
@@ -31,22 +39,45 @@ export function ShareListing({ title, brandName }: ShareListingProps) {
     }
   }
 
+  async function downloadPdf() {
+    setDownloadError('')
+    setDownloading(true)
+    try {
+      await downloadListingPdf(listing, siteConfig)
+    } catch {
+      setDownloadError('No se pudo generar la ficha PDF. Inténtalo de nuevo.')
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button type="button" onClick={() => void shareNative()} className="border border-ink px-4 py-2.5 text-sm text-ink">
-        Compartir
-      </button>
-      <button type="button" onClick={() => void copyLink()} className="border border-line px-4 py-2.5 text-sm text-ink">
-        {copied ? 'Enlace copiado' : 'Copiar enlace'}
-      </button>
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
-        target="_blank"
-        rel="noreferrer"
-        className="border border-line px-4 py-2.5 text-sm text-ink"
-      >
-        WhatsApp
-      </a>
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => void shareNative()} className="border border-ink px-4 py-2.5 text-sm text-ink">
+          Compartir
+        </button>
+        <button type="button" onClick={() => void copyLink()} className="border border-line px-4 py-2.5 text-sm text-ink">
+          {copied ? 'Enlace copiado' : 'Copiar enlace'}
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="border border-line px-4 py-2.5 text-sm text-ink"
+        >
+          WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={() => void downloadPdf()}
+          disabled={downloading}
+          className="border border-line px-4 py-2.5 text-sm text-ink disabled:opacity-50"
+        >
+          {downloading ? 'Preparando PDF…' : 'Descargar ficha PDF'}
+        </button>
+      </div>
+      {downloadError ? <p className="mt-2 text-sm text-muted">{downloadError}</p> : null}
     </div>
   )
 }

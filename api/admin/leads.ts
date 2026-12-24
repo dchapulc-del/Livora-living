@@ -1,12 +1,22 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { requireAuth, storageConfigured } from '../_lib/auth.js'
 import { emailAlertsConfigured } from '../_lib/email.js'
-import { deleteLeadById, isLeadStatus, readLeads, updateLeadStatus, type LeadStatus } from '../_lib/leads.js'
+import {
+  deleteLeadById,
+  isLeadStatus,
+  normalizeFollowUpDate,
+  readLeads,
+  updateLead,
+  type LeadStatus,
+} from '../_lib/leads.js'
 import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { webhookAlertsConfigured } from '../_lib/webhook.js'
 
 type LeadBody = {
   id?: string
   status?: string
+  notas?: unknown
+  fechaSeguimiento?: unknown
 }
 
 function queryId(req: VercelRequest): string {
@@ -33,6 +43,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         newCount: leads.filter((lead) => lead.status === 'nuevo').length,
         storageConfigured: storageConfigured(),
         emailAlertsConfigured: emailAlertsConfigured(),
+        webhookAlertsConfigured: webhookAlertsConfigured(),
       })
       return
     }
@@ -45,13 +56,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'PATCH') {
-      if (!isLeadStatus(body.status)) {
+      const hasStatus = body.status !== undefined
+      const hasNotes = body.notas !== undefined
+      const hasFollowUp = body.fechaSeguimiento !== undefined
+      if (!hasStatus && !hasNotes && !hasFollowUp) {
+        res.status(400).json({ error: 'No hay cambios para guardar.' })
+        return
+      }
+      if (hasStatus && !isLeadStatus(body.status)) {
         res.status(400).json({ error: 'Elige un estatus válido.' })
         return
       }
-      const status: LeadStatus = body.status
+      if (hasFollowUp && normalizeFollowUpDate(body.fechaSeguimiento) === null) {
+        res.status(400).json({ error: 'Usa una fecha de seguimiento válida.' })
+        return
+      }
+
       try {
-        const saved = await updateLeadStatus(id, status)
+        const saved = await updateLead(id, {
+          status: hasStatus ? (body.status as LeadStatus) : undefined,
+          notas: hasNotes ? String(body.notas ?? '') : undefined,
+          fechaSeguimiento: hasFollowUp ? String(body.fechaSeguimiento ?? '') : undefined,
+        })
         const lead = saved.find((item) => item.id === id)
         res.status(200).json({
           lead,

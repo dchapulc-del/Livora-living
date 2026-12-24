@@ -65,34 +65,36 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="colonias" className="scroll-mt-24 bg-stone py-20 lg:py-28">
-        <div className="mx-auto max-w-6xl px-5 lg:px-8">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">La ciudad, por zonas</p>
-          <h2 className="mt-3 max-w-xl font-display text-3xl text-ink md:text-4xl">
-            Colonias en tendencia
-          </h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {colonias.map((colonia) => (
-              <Link key={colonia.id} to={colonia.href} className="group block bg-paper">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <SafeImage
-                    src={colonia.image}
-                    alt={colonia.name}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="border border-t-0 border-line px-5 py-6">
-                  <h3 className="font-display text-2xl text-ink">{colonia.name}</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{colonia.copy}</p>
-                  <p className="mt-5 text-sm text-ink underline decoration-line underline-offset-4">
-                    {colonia.cta}
-                  </p>
-                </div>
-              </Link>
-            ))}
+      {colonias.length > 0 ? (
+        <section id="colonias" className="scroll-mt-24 bg-stone py-20 lg:py-28">
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">La ciudad, por zonas</p>
+            <h2 className="mt-3 max-w-xl font-display text-3xl text-ink md:text-4xl">
+              Colonias en tendencia
+            </h2>
+            <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {colonias.map((colonia) => (
+                <Link key={colonia.id} to={colonia.href} className="group block bg-paper">
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <SafeImage
+                      src={colonia.image}
+                      alt={colonia.name}
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="border border-t-0 border-line px-5 py-6">
+                    <h3 className="font-display text-2xl text-ink">{colonia.name}</h3>
+                    <p className="mt-3 text-sm leading-7 text-muted">{colonia.copy}</p>
+                    <p className="mt-5 text-sm text-ink underline decoration-line underline-offset-4">
+                      {colonia.cta}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section id="como-funciona" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20 lg:px-8 lg:py-28">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">El proceso</p>

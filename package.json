@@ -12,6 +12,7 @@
   "dependencies": {
     "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.8",
+    "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
