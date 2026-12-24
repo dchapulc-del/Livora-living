@@ -13,6 +13,10 @@
       "destination": "/api/page?pathname=/"
     },
     {
+      "source": "/index.html",
+      "destination": "/api/page?pathname=/"
+    },
+    {
       "source": "/((?!api/|assets/|images/|favicon|apple-touch-icon|index\\.html).*)",
       "destination": "/api/page?pathname=/$1"
     }
