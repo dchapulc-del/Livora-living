@@ -16,7 +16,7 @@ export function FaqAccordion() {
               aria-expanded={isOpen}
               onClick={() => setOpen(isOpen ? null : index)}
             >
-              <span className="font-display text-2xl leading-tight text-ink">{item.question}</span>
+              <span className="font-display text-lg leading-snug text-ink md:text-xl">{item.question}</span>
               <span className="mt-1 text-xl leading-none text-muted">{isOpen ? '–' : '+'}</span>
             </button>
             {isOpen ? (

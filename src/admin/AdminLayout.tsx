@@ -28,7 +28,7 @@ export function AdminLayout({ brandName, tab, onTabChange, onLogout, children }:
       <aside className="border-b border-line bg-paper lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between px-5 py-5 lg:block lg:px-7 lg:py-8">
           <div>
-            <p className="font-display text-[1.7rem] leading-none tracking-tight">{brandName}</p>
+            <p className="font-display text-[1.45rem] leading-none tracking-tight">{brandName}</p>
             <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-muted">Administración</p>
           </div>
           <button

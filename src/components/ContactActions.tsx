@@ -19,7 +19,7 @@ export function ContactActions({ listingTitle, zone, tone = 'plain' }: ContactAc
   return (
     <div className={tone === 'panel' ? 'border border-line bg-white px-6 py-6' : ''}>
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Contacto directo</p>
-      <a href={contact.telHref} className="mt-3 block font-display text-3xl text-ink">
+      <a href={contact.telHref} className="mt-3 block font-display text-2xl text-ink">
         {contact.phoneDisplay}
       </a>
       <p className="mt-1 text-sm text-muted">{contact.phoneInternational}</p>

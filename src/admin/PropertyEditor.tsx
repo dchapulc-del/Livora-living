@@ -89,7 +89,7 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
               {draft.slug ? 'Editar propiedad' : 'Nueva propiedad'}
             </p>
-            <h2 className="mt-2 font-display text-4xl leading-none">
+            <h2 className="mt-2 font-display text-3xl leading-tight">
               {draft.title || 'Ficha del departamento'}
             </h2>
           </div>

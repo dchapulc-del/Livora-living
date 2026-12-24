@@ -220,7 +220,7 @@ export function AdminApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-5">
           <div className="w-full max-w-md border border-line bg-paper px-6 py-6">
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Confirmar</p>
-            <h2 className="mt-3 font-display text-3xl">¿Eliminar esta propiedad?</h2>
+            <h2 className="mt-3 font-display text-2xl">¿Eliminar esta propiedad?</h2>
             <p className="mt-3 text-sm leading-7 text-muted">
               {pendingDelete.title} dejará de aparecer en el catálogo. Esta acción no se puede deshacer.
             </p>

@@ -15,7 +15,7 @@ export function Footer() {
     <footer className="border-t border-line bg-stone">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-3 lg:px-8">
         <div>
-          <p className="font-display text-3xl text-ink">{siteConfig.brandName}</p>
+          <p className="font-display text-2xl text-ink">{siteConfig.brandName}</p>
           <p className="mt-4 max-w-xs text-sm leading-7 text-muted">{siteConfig.footerText}</p>
         </div>
         <div>

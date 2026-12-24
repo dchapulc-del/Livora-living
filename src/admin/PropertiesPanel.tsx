@@ -53,7 +53,7 @@ export function PropertiesPanel({
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Catálogo</p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl">Propiedades</h1>
+          <h1 className="mt-3 font-display text-3xl md:text-4xl">Propiedades</h1>
         </div>
         <button type="button" onClick={onCreate} className="bg-ink px-4 py-2.5 text-sm text-paper">
           + Nueva propiedad
@@ -133,7 +133,7 @@ export function PropertiesPanel({
                   <p className="text-[11px] uppercase tracking-[0.16em] text-muted">
                     {property.zone} · {property.neighborhood}
                   </p>
-                  <h2 className="mt-1 font-display text-2xl leading-none">{property.title}</h2>
+                  <h2 className="mt-1 font-display text-xl leading-snug">{property.title}</h2>
                   {property.promoBadge?.trim() || property.promoDetails?.trim() ? (
                     <p className="mt-2 text-[11px] uppercase tracking-[0.16em] text-muted">
                       Promoción activa
@@ -186,7 +186,7 @@ function Summary({ label, value }: { label: string; value: number }) {
   return (
     <div className="bg-paper px-5 py-5">
       <p className="text-[11px] uppercase tracking-[0.16em] text-muted">{label}</p>
-      <p className="mt-2 font-display text-4xl leading-none">{value}</p>
+      <p className="mt-2 font-display text-3xl leading-none">{value}</p>
     </div>
   )
 }

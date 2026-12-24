@@ -27,7 +27,7 @@ export function HomePage() {
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.46)_0%,rgba(17,17,17,0.4)_34%,rgba(17,17,17,0.8)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 lg:px-8 lg:pb-14">
-          <h1 className="max-w-[21.5rem] text-balance font-display text-[2.2rem] leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_4px_22px_rgba(0,0,0,0.45)] sm:max-w-2xl sm:text-5xl sm:leading-[1.02] md:max-w-3xl md:text-6xl md:leading-[0.98] lg:text-7xl">
+          <h1 className="max-w-[21.5rem] text-balance font-display text-[2rem] leading-[1.12] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_4px_22px_rgba(0,0,0,0.45)] sm:max-w-2xl sm:text-[2.75rem] sm:leading-[1.08] md:max-w-3xl md:text-5xl md:leading-[1.06] lg:text-[3.5rem]">
             {siteConfig.heroHeadline}
           </h1>
           <p className="mt-4 max-w-[22.5rem] text-pretty text-[0.98rem] font-medium leading-7 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_2px_14px_rgba(0,0,0,0.55)] sm:mt-5 sm:max-w-xl sm:text-base sm:leading-7 md:mt-6 md:max-w-2xl md:text-lg md:leading-8">
@@ -50,7 +50,7 @@ export function HomePage() {
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
               Selección {siteConfig.brandName}
             </p>
-            <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Hogares sugeridos</h2>
+            <h2 className="mt-3 font-display text-3xl text-ink md:text-4xl">Hogares sugeridos</h2>
           </div>
           <Link to="/hogares" className="text-sm text-ink underline decoration-line underline-offset-4">
             Ver todos los hogares
@@ -66,7 +66,7 @@ export function HomePage() {
       <section id="colonias" className="scroll-mt-24 bg-stone py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-5 lg:px-8">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">La ciudad, por zonas</p>
-          <h2 className="mt-3 max-w-xl font-display text-4xl text-ink md:text-5xl">
+          <h2 className="mt-3 max-w-xl font-display text-3xl text-ink md:text-4xl">
             Colonias en tendencia
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -80,7 +80,7 @@ export function HomePage() {
                   />
                 </div>
                 <div className="border border-t-0 border-line px-5 py-6">
-                  <h3 className="font-display text-3xl text-ink">{colonia.name}</h3>
+                  <h3 className="font-display text-2xl text-ink">{colonia.name}</h3>
                   <p className="mt-3 text-sm leading-7 text-muted">{colonia.copy}</p>
                   <p className="mt-5 text-sm text-ink underline decoration-line underline-offset-4">
                     {colonia.cta}
@@ -94,15 +94,15 @@ export function HomePage() {
 
       <section id="como-funciona" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20 lg:px-8 lg:py-28">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">El proceso</p>
-        <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Cómo funciona</h2>
+        <h2 className="mt-3 font-display text-3xl text-ink md:text-4xl">Cómo funciona</h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
           Cuatro pasos claros para rentar un departamento en Ciudad de México, con contrato a un año.
         </p>
         <div className="mt-12 grid gap-px bg-line md:grid-cols-2 xl:grid-cols-4">
           {steps.map((step) => (
             <article key={step.number} className="bg-paper px-6 py-8">
-              <p className="font-display text-3xl text-ink">{step.number}</p>
-              <h3 className="mt-6 font-display text-[1.45rem] leading-tight text-ink md:text-2xl">{step.title}</h3>
+              <p className="font-display text-2xl text-ink">{step.number}</p>
+              <h3 className="mt-6 font-display text-lg leading-snug text-ink md:text-xl">{step.title}</h3>
               <p className="mt-4 text-sm leading-7 text-muted">{step.copy}</p>
             </article>
           ))}
@@ -112,7 +112,7 @@ export function HomePage() {
       <section id="preguntas" className="scroll-mt-24 bg-stone py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-5 lg:px-8">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Dudas frecuentes</p>
-          <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Preguntas frecuentes</h2>
+          <h2 className="mt-3 font-display text-3xl text-ink md:text-4xl">Preguntas frecuentes</h2>
           <div className="mt-10">
             <FaqAccordion />
           </div>

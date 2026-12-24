@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { User } from 'lucide-react'
 import { useSiteData } from '../context/useSiteData'
 
 const navItems = [
@@ -24,6 +25,9 @@ export function Header() {
   }, [])
 
   const closeMenu = () => setOpen(false)
+  const loginClass = overlay
+    ? 'text-white/85 hover:text-white'
+    : 'text-muted hover:text-ink'
 
   return (
     <header
@@ -35,7 +39,7 @@ export function Header() {
         <Link
           to="/"
           onClick={closeMenu}
-          className="font-display text-[1.45rem] leading-none tracking-tight sm:text-[1.7rem] lg:text-[1.85rem]"
+          className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
         >
           {siteConfig.brandName}
         </Link>
@@ -59,6 +63,15 @@ export function Header() {
           >
             Agendar visita
           </NavLink>
+          <Link
+            to="/admin"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm transition ${loginClass} ${
+              overlay ? 'hover:bg-white/10' : 'hover:bg-stone'
+            }`}
+          >
+            <User aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            Iniciar sesión
+          </Link>
           <Link
             to="/hogares"
             className={`px-4 py-2.5 text-sm ${
@@ -98,6 +111,14 @@ export function Header() {
             ))}
             <Link to="/agendar" className="text-base" onClick={closeMenu}>
               Agendar visita
+            </Link>
+            <Link
+              to="/admin"
+              onClick={closeMenu}
+              className="inline-flex items-center gap-2 text-base text-ink"
+            >
+              <User aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              Iniciar sesión
             </Link>
           </div>
         </div>

@@ -54,7 +54,7 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
     return (
       <div className="border border-line bg-white px-6 py-10">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Solicitud recibida</p>
-        <h3 className="mt-3 font-display text-3xl text-ink">Gracias, {form.nombre.split(' ')[0]}.</h3>
+        <h3 className="mt-3 font-display text-2xl text-ink">Gracias, {form.nombre.split(' ')[0]}.</h3>
         <p className="mt-4 max-w-md text-sm leading-7 text-muted">
           Recibimos tu solicitud{listingTitle ? ` para ${listingTitle}` : ''}. Te escribiremos por
           WhatsApp o correo para confirmar la visita y los siguientes pasos. El plazo indicado es de{' '}
@@ -82,7 +82,7 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
   return (
     <form className="border border-line bg-white px-6 py-8" onSubmit={handleSubmit}>
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Agendar visita</p>
-      <h3 className="mt-3 font-display text-3xl text-ink">Solicitar información</h3>
+      <h3 className="mt-3 font-display text-2xl text-ink">Solicitar información</h3>
       <p className="mt-3 text-sm leading-6 text-muted">{intro}</p>
 
       <div className="mt-8 grid gap-5">
