@@ -1,0 +1,34 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { appendLead, validateLeadInput, type LeadInput } from './_lib/leads.js'
+import { methodNotAllowed, noStore, readJsonBody } from './_lib/http.js'
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') {
+    methodNotAllowed(res, ['POST'])
+    return
+  }
+
+  noStore(res)
+
+  try {
+    const body = readJsonBody<LeadInput>(req)
+    const parsed = validateLeadInput(body)
+    if (!parsed.lead) {
+      res.status(400).json({ error: parsed.error || 'Revisa los datos de tu solicitud.' })
+      return
+    }
+
+    const lead = await appendLead(body)
+    res.status(201).json({
+      ok: true,
+      lead: {
+        id: lead.id,
+        createdAt: lead.createdAt,
+        status: lead.status,
+      },
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'No se pudo guardar tu solicitud.'
+    res.status(500).json({ error: message })
+  }
+}

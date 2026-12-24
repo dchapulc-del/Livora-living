@@ -48,3 +48,36 @@ export const STATUS_LABELS: Record<ListingStatus, string> = {
   paused: 'Pausada',
   rented: 'Rentada',
 }
+
+export const LEAD_STATUSES = ['nuevo', 'contactado', 'visita_agendada', 'cerrado', 'descartado'] as const
+
+export type LeadStatus = (typeof LEAD_STATUSES)[number]
+
+export type AdminLead = {
+  id: string
+  createdAt: string
+  nombre: string
+  telefono: string
+  correo: string
+  fechaMudanza: string
+  plazo: string
+  mensaje: string
+  listingSlug: string
+  listingTitle: string
+  sourcePath: string
+  status: LeadStatus
+}
+
+export type AdminLeadsResponse = {
+  leads: AdminLead[]
+  newCount: number
+  storageConfigured: boolean
+}
+
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  nuevo: 'Nuevo',
+  contactado: 'Contactado',
+  visita_agendada: 'Visita agendada',
+  cerrado: 'Cerrado',
+  descartado: 'Descartado',
+}

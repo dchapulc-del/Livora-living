@@ -136,7 +136,9 @@ export const budgetOptions = [
   { label: 'Hasta $15,000', value: '15000' },
   { label: 'Hasta $20,000', value: '20000' },
   { label: 'Hasta $25,000', value: '25000' },
-  { label: 'Hasta $35,000+', value: '36000' },
+  { label: 'Hasta $30,000', value: '30000' },
+  { label: 'Hasta $35,000', value: '35000' },
+  { label: 'Más de $35,000', value: '35000+' },
 ]
 
 export const typeOptions = [

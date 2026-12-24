@@ -1,8 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { useSiteData } from '../context/useSiteData'
+import { inquiryWhatsappMessage, whatsappHref } from '../data/contact'
 import { ContactActions } from './ContactActions'
 
 type InquiryFormProps = {
   listingTitle?: string
+  listingSlug?: string
   defaultZone?: string
   showContact?: boolean
 }
@@ -25,10 +28,13 @@ const initialState: FormState = {
   mensaje: '',
 }
 
-export function InquiryForm({ listingTitle, defaultZone, showContact = true }: InquiryFormProps) {
+export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContact = true }: InquiryFormProps) {
+  const { siteConfig } = useSiteData()
   const [form, setForm] = useState<FormState>(initialState)
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [saveFailed, setSaveFailed] = useState(false)
 
   const intro = useMemo(() => {
     if (listingTitle) return `Cuéntanos sobre ${listingTitle}.`
@@ -36,18 +42,73 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
     return 'Déjanos tus datos y te contactamos para agendar la visita.'
   }, [defaultZone, listingTitle])
 
+  const whatsappLink = useMemo(() => {
+    const message = inquiryWhatsappMessage({
+      ...form,
+      listingTitle,
+      zone: defaultZone,
+      brandName: siteConfig.brandName,
+    })
+    return whatsappHref(message, siteConfig.whatsapp)
+  }, [defaultZone, form, listingTitle, siteConfig.brandName, siteConfig.whatsapp])
+
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!form.nombre.trim() || !form.correo.trim() || !form.whatsapp.trim() || !form.mudanza) {
       setError('Completa nombre, correo, WhatsApp y fecha estimada de mudanza.')
+      setSaveFailed(false)
       return
     }
+
+    setSubmitting(true)
     setError('')
-    setSubmitted(true)
+    setSaveFailed(false)
+
+    try {
+      const response = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: form.nombre.trim(),
+          correo: form.correo.trim(),
+          whatsapp: form.whatsapp.trim(),
+          telefono: form.whatsapp.trim(),
+          mudanza: form.mudanza,
+          fechaMudanza: form.mudanza,
+          plazo: form.plazo,
+          mensaje: form.mensaje.trim(),
+          listingSlug: listingSlug?.trim() || '',
+          listingTitle: listingTitle?.trim() || '',
+          sourcePath: `${window.location.pathname}${window.location.search}`,
+        }),
+      })
+
+      const contentType = response.headers.get('content-type') ?? ''
+      const data = contentType.includes('application/json')
+        ? ((await response.json().catch(() => ({}))) as { error?: string })
+        : {}
+
+      if (!response.ok) {
+        throw new Error(data.error || 'No pudimos guardar tu solicitud.')
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'No pudimos guardar tu solicitud.'
+      setError(
+        `${message} Puedes continuar por WhatsApp para que no se pierda tu interés.`,
+      )
+      setSaveFailed(true)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (submitted) {
@@ -56,13 +117,21 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Solicitud recibida</p>
         <h3 className="mt-3 font-display text-2xl text-ink">Gracias, {form.nombre.split(' ')[0]}.</h3>
         <p className="mt-4 max-w-md text-sm leading-7 text-muted">
-          Recibimos tu solicitud{listingTitle ? ` para ${listingTitle}` : ''}. Te escribiremos por
+          Guardamos tu solicitud{listingTitle ? ` para ${listingTitle}` : ''}. Te escribiremos por
           WhatsApp o correo para confirmar la visita y los siguientes pasos. El plazo indicado es de{' '}
           {form.plazo} meses.
         </p>
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-8 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper sm:w-auto"
+        >
+          Continuar por WhatsApp
+        </a>
         <button
           type="button"
-          className="mt-8 border border-ink px-4 py-2 text-sm text-ink"
+          className="mt-4 block border border-ink px-4 py-2 text-sm text-ink"
           onClick={() => {
             setSubmitted(false)
             setForm(initialState)
@@ -80,7 +149,7 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
   }
 
   return (
-    <form className="border border-line bg-white px-6 py-8" onSubmit={handleSubmit}>
+    <form className="border border-line bg-white px-6 py-8" onSubmit={(event) => void handleSubmit(event)}>
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Agendar visita</p>
       <h3 className="mt-3 font-display text-2xl text-ink">Solicitar información</h3>
       <p className="mt-3 text-sm leading-6 text-muted">{intro}</p>
@@ -133,10 +202,25 @@ export function InquiryForm({ listingTitle, defaultZone, showContact = true }: I
         </label>
       </div>
 
-      {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
+      {error ? <p className="mt-4 text-sm leading-6 text-ink">{error}</p> : null}
 
-      <button type="submit" className="mt-6 w-full bg-ink px-5 py-3 text-sm text-paper">
-        Agendar visita / Solicitar información
+      {saveFailed ? (
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper"
+        >
+          Continuar por WhatsApp
+        </a>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="mt-6 w-full bg-ink px-5 py-3 text-sm text-paper disabled:opacity-60"
+      >
+        {submitting ? 'Enviando solicitud…' : 'Agendar visita / Solicitar información'}
       </button>
       {showContact ? (
         <div className="mt-8 border-t border-line pt-6">
