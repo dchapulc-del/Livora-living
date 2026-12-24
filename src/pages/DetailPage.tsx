@@ -63,80 +63,102 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
   }, [imageCount, lightbox])
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
+    <main className="mx-auto max-w-6xl px-5 pb-14 pt-24 lg:px-8">
       <DocumentTitle title={`${listing.title} | ${brandName}`} />
       <Link to="/hogares" className="text-sm text-muted hover:text-ink">
         ← Volver a hogares
       </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <button
-            type="button"
-            className="block w-full overflow-hidden bg-stone"
-            onClick={() => setLightbox(true)}
-          >
-            <div className="aspect-[4/3]">
-              <SafeImage
-                src={image.src}
-                fallback={image.fallback}
-                alt={image.alt}
-                className="h-full w-full object-cover"
-              />
+      <div className="mt-4 flex flex-col gap-6 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-x-8">
+        <div className="contents lg:col-start-1 lg:flex lg:flex-col lg:gap-5">
+          <div className="order-1 min-w-0">
+            <button
+              type="button"
+              className="block w-full overflow-hidden bg-stone"
+              onClick={() => setLightbox(true)}
+            >
+              <div className="aspect-[4/3]">
+                <SafeImage
+                  src={image.src}
+                  fallback={image.fallback}
+                  alt={image.alt}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </button>
+            <div className="mt-2.5 grid grid-cols-4 gap-2 sm:grid-cols-6">
+              {(listing.images.length > 0 ? listing.images : [image]).map((item, index) => (
+                <button
+                  key={`${item.src}-${index}`}
+                  type="button"
+                  onClick={() => setActive(index)}
+                  aria-label={`Ver fotografía ${index + 1} de ${listing.title}`}
+                  className={`overflow-hidden border ${index === active ? 'border-ink' : 'border-line'}`}
+                >
+                  <div className="aspect-square">
+                    <SafeImage
+                      src={item.src}
+                      fallback={item.fallback}
+                      alt={item.alt}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </button>
+              ))}
             </div>
-          </button>
-          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
-            {(listing.images.length > 0 ? listing.images : [image]).map((item, index) => (
-              <button
-                key={`${item.src}-${index}`}
-                type="button"
-                onClick={() => setActive(index)}
-                aria-label={`Ver fotografía ${index + 1} de ${listing.title}`}
-                className={`overflow-hidden border ${index === active ? 'border-ink' : 'border-line'}`}
-              >
-                <div className="aspect-square">
-                  <SafeImage
-                    src={item.src}
-                    fallback={item.fallback}
-                    alt={item.alt}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </button>
-            ))}
+          </div>
+
+          <PropertyMap
+            className="order-2 min-w-0"
+            title={listing.title}
+            address={listing.address}
+            lat={listing.lat}
+            lng={listing.lng}
+            nearbyPoints={listing.nearbyPoints}
+          />
+
+          <div className="order-4 min-w-0">
+            <h2 className="font-display text-2xl text-ink">Amenidades</h2>
+            <ul className="mt-3 grid gap-1.5 text-sm text-muted sm:grid-cols-2">
+              {listing.amenities.map((amenity) => (
+                <li key={amenity} className="border-b border-line py-2">
+                  {amenity}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div>
+        <div className="order-3 min-w-0 lg:col-start-2 lg:row-start-1">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
             {listing.zone} · {listing.neighborhood}
           </p>
-          <h1 className="mt-3 font-display text-3xl leading-tight text-ink md:text-4xl">
+          <h1 className="mt-2 font-display text-3xl leading-tight text-ink md:text-4xl">
             {listing.title}
           </h1>
-          <p className="mt-5 text-2xl text-ink">
+          <p className="mt-3 text-2xl text-ink">
             {formatPrice(listing.price)}
             <span className="text-base text-muted"> / mes</span>
           </p>
           {listing.promoBadge?.trim() || listing.promoDetails?.trim() ? (
-            <div className="mt-5 border border-line bg-stone px-4 py-4">
+            <div className="mt-4 border border-line bg-stone px-4 py-3.5">
               <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Promoción</p>
               {listing.promoBadge?.trim() ? (
-                <p className="mt-2 font-display text-xl leading-snug text-ink">{listing.promoBadge}</p>
+                <p className="mt-1.5 font-display text-xl leading-snug text-ink">{listing.promoBadge}</p>
               ) : null}
               {listing.promoDetails?.trim() ? (
-                <p className="mt-2 text-sm leading-7 text-muted">{listing.promoDetails}</p>
+                <p className="mt-1.5 text-sm leading-6 text-muted">{listing.promoDetails}</p>
               ) : null}
             </div>
           ) : null}
-          <div className="mt-4">
+          <div className="mt-3">
             <AvailabilityBadge availableFrom={listing.availableFrom} />
           </div>
-          <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
-          <p className="mt-2 text-sm text-muted">{listing.address}</p>
+          <p className="mt-2.5 text-sm text-muted">{listing.areaLabel}</p>
+          <p className="mt-1.5 text-sm text-muted">{listing.address}</p>
           <ShareListing title={listing.title} brandName={brandName} />
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {listing.highlights.map((item) => (
               <span key={item} className="border border-line px-3 py-1.5 text-xs text-ink">
                 {item}
@@ -144,22 +166,22 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
             ))}
           </div>
 
-          <div className="mt-8 space-y-4 text-sm leading-7 text-muted">
+          <div className="mt-5 space-y-3 text-sm leading-7 text-muted">
             {listing.description.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
-          <div className="mt-8 border border-line bg-stone px-4 py-4">
+          <div className="mt-5 border border-line bg-stone px-4 py-3.5">
             <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Requisito de arrendamiento</p>
-            <p className="mt-2 text-sm leading-7 text-ink">
+            <p className="mt-1.5 text-sm leading-6 text-ink">
               {listing.requirements?.trim() || 'Aval o póliza jurídica, según el arrendador'}
             </p>
           </div>
 
-          <section className="mt-8 border-y border-line py-6">
+          <section className="mt-6 border-y border-line py-5">
             <h2 className="font-display text-2xl text-ink">Desglose y condiciones</h2>
-            <dl className="mt-5 grid gap-4 text-sm">
+            <dl className="mt-4 grid gap-3 text-sm">
               <div>
                 <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Renta mensual</dt>
                 <dd className="mt-1 text-ink">{formatPrice(listing.price)} / mes</dd>
@@ -193,33 +215,14 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
               </div>
             </dl>
           </section>
-
-          <div className="mt-8">
-            <h2 className="font-display text-2xl text-ink">Amenidades</h2>
-            <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
-              {listing.amenities.map((amenity) => (
-                <li key={amenity} className="border-b border-line py-2">
-                  {amenity}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
 
-      <PropertyMap
-        title={listing.title}
-        address={listing.address}
-        lat={listing.lat}
-        lng={listing.lng}
-        nearbyPoints={listing.nearbyPoints}
-      />
-
-      <div className="mt-16 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+      <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Visita y contacto</p>
-          <h2 className="mt-3 font-display text-3xl text-ink">Agenda o escríbenos</h2>
-          <p className="mt-4 max-w-md text-sm leading-7 text-muted">
+          <h2 className="mt-2 font-display text-3xl text-ink">Agenda o escríbenos</h2>
+          <p className="mt-3 max-w-md text-sm leading-7 text-muted">
             Puedes enviar el formulario o contactarnos directo por WhatsApp o llamada. Menciona{' '}
             {listing.title} y te confirmamos el recorrido.
           </p>
