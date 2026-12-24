@@ -24,7 +24,7 @@ export function SettingsPanel({ siteConfig, saving, error, saved, onSave }: Sett
   return (
     <main className="px-5 py-8 lg:px-10 lg:py-10">
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Sitio público</p>
-      <h1 className="mt-3 font-display text-4xl md:text-5xl">Marca y Sitio</h1>
+      <h1 className="mt-3 font-display text-3xl md:text-4xl">Marca y Sitio</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
         Estos datos se reflejan en el encabezado, el hero, los botones de contacto y el pie de página.
       </p>

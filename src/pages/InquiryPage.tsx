@@ -14,7 +14,7 @@ export function InquiryPage() {
       <DocumentTitle title={`Agendar visita | ${siteConfig.brandName}`} />
       <div>
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Visitas presenciales</p>
-        <h1 className="mt-3 font-display text-5xl text-ink">Agenda tu visita</h1>
+        <h1 className="mt-3 font-display text-4xl text-ink md:text-5xl">Agenda tu visita</h1>
         <p className="mt-5 max-w-md text-sm leading-7 text-muted">
           Recorre el departamento antes de firmar. El contrato estándar es de 12 meses. Según el
           departamento y el arrendador, se solicita aval o póliza jurídica; {siteConfig.brandName} te guía

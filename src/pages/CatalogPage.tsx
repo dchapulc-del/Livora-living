@@ -28,7 +28,7 @@ export function CatalogPage() {
       <DocumentTitle title={`Hogares en renta | ${siteConfig.brandName}`} />
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Catálogo</p>
       <div className="mt-3 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <h1 className="font-display text-5xl text-ink">Hogares en renta</h1>
+        <h1 className="font-display text-4xl text-ink md:text-5xl">Hogares en renta</h1>
         <p className="text-sm text-muted">
           {results.length} {results.length === 1 ? 'hogar' : 'hogares'} · contrato estándar de 12
           meses
@@ -85,7 +85,7 @@ export function CatalogPage() {
 
       {results.length === 0 ? (
         <div className="mt-16 border border-line bg-white px-6 py-16 text-center">
-          <h2 className="font-display text-3xl text-ink">No hay hogares con esos filtros</h2>
+          <h2 className="font-display text-2xl text-ink md:text-3xl">No hay hogares con esos filtros</h2>
           <p className="mt-3 text-sm text-muted">Prueba otra zona, otro presupuesto o limpia la búsqueda.</p>
         </div>
       ) : (

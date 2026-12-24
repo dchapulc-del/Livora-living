@@ -8,7 +8,7 @@ export function NotFoundPage() {
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
       <DocumentTitle title={`Página no encontrada | ${siteConfig.brandName}`} />
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{siteConfig.brandName}</p>
-      <h1 className="mt-3 font-display text-5xl text-ink">Esta página no existe</h1>
+      <h1 className="mt-3 font-display text-4xl text-ink">Esta página no existe</h1>
       <Link to="/" className="mt-8 inline-block text-sm underline underline-offset-4">
         Volver al inicio
       </Link>

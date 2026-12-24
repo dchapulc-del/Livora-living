@@ -15,7 +15,7 @@ export function DetailPage() {
     return (
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
         <DocumentTitle title={`Hogar no encontrado | ${siteConfig.brandName}`} />
-        <h1 className="font-display text-4xl">No encontramos ese hogar</h1>
+        <h1 className="font-display text-3xl md:text-4xl">No encontramos ese hogar</h1>
         <Link to="/hogares" className="mt-6 inline-block text-sm underline underline-offset-4">
           Volver al catálogo
         </Link>
@@ -99,7 +99,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
             {listing.zone} · {listing.neighborhood}
           </p>
-          <h1 className="mt-3 font-display text-4xl leading-none text-ink md:text-5xl">
+          <h1 className="mt-3 font-display text-3xl leading-tight text-ink md:text-4xl">
             {listing.title}
           </h1>
           <p className="mt-5 text-2xl text-ink">
@@ -110,7 +110,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
             <div className="mt-5 border border-line bg-stone px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Promoción</p>
               {listing.promoBadge?.trim() ? (
-                <p className="mt-2 font-display text-2xl leading-tight text-ink">{listing.promoBadge}</p>
+                <p className="mt-2 font-display text-xl leading-snug text-ink">{listing.promoBadge}</p>
               ) : null}
               {listing.promoDetails?.trim() ? (
                 <p className="mt-2 text-sm leading-7 text-muted">{listing.promoDetails}</p>
@@ -150,7 +150,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
           </dl>
 
           <div className="mt-8">
-            <h2 className="font-display text-3xl text-ink">Amenidades</h2>
+            <h2 className="font-display text-2xl text-ink">Amenidades</h2>
             <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
               {listing.amenities.map((amenity) => (
                 <li key={amenity} className="border-b border-line py-2">
@@ -165,7 +165,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
       <div className="mt-16 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Visita y contacto</p>
-          <h2 className="mt-3 font-display text-4xl text-ink">Agenda o escríbenos</h2>
+          <h2 className="mt-3 font-display text-3xl text-ink">Agenda o escríbenos</h2>
           <p className="mt-4 max-w-md text-sm leading-7 text-muted">
             Puedes enviar el formulario o contactarnos directo por WhatsApp o llamada. Menciona{' '}
             {listing.title} y te confirmamos el recorrido.

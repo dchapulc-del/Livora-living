@@ -32,7 +32,7 @@ export function AdminLogin({ authConfigured, apiAvailable, brandName, onSuccess 
     <main className="flex min-h-svh items-center justify-center bg-paper px-5 py-16 text-ink">
       <div className="w-full max-w-md">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Panel privado</p>
-        <h1 className="mt-3 font-display text-5xl leading-none">{brandName}</h1>
+        <h1 className="mt-3 font-display text-4xl leading-tight">{brandName}</h1>
         <p className="mt-4 text-sm leading-7 text-muted">
           Acceso exclusivo para el propietario. Administra propiedades, fotos y los datos del sitio.
         </p>

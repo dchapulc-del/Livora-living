@@ -31,7 +31,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             {listing.promoBadge}
           </p>
         ) : null}
-        <h3 className="mt-2 font-display text-[1.65rem] leading-none text-ink">{listing.title}</h3>
+        <h3 className="mt-2 font-display text-xl leading-snug text-ink">{listing.title}</h3>
         <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
         <p className="mt-4 text-base text-ink">
           {formatPrice(listing.price)}
