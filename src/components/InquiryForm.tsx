@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useSiteData } from '../context/useSiteData'
 import { inquiryWhatsappMessage, whatsappHref } from '../data/contact'
 import { ContactActions } from './ContactActions'
@@ -17,6 +18,8 @@ type FormState = {
   mudanza: string
   plazo: string
   mensaje: string
+  aceptaPrivacidad: boolean
+  website: string
 }
 
 const initialState: FormState = {
@@ -26,6 +29,8 @@ const initialState: FormState = {
   mudanza: '',
   plazo: '12',
   mensaje: '',
+  aceptaPrivacidad: false,
+  website: '',
 }
 
 export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContact = true }: InquiryFormProps) {
@@ -63,6 +68,11 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
       setSaveFailed(false)
       return
     }
+    if (!form.aceptaPrivacidad) {
+      setError('Debes aceptar el Aviso de privacidad para enviar tu solicitud.')
+      setSaveFailed(false)
+      return
+    }
 
     setSubmitting(true)
     setError('')
@@ -84,6 +94,8 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           listingSlug: listingSlug?.trim() || '',
           listingTitle: listingTitle?.trim() || '',
           sourcePath: `${window.location.pathname}${window.location.search}`,
+          aceptaPrivacidad: form.aceptaPrivacidad,
+          website: form.website,
         }),
       })
 
@@ -149,10 +161,28 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
   }
 
   return (
-    <form className="border border-line bg-white px-6 py-8" onSubmit={(event) => void handleSubmit(event)}>
+    <form
+      className="relative border border-line bg-white px-6 py-8"
+      noValidate
+      onSubmit={(event) => void handleSubmit(event)}
+    >
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Agendar visita</p>
       <h3 className="mt-3 font-display text-2xl text-ink">Solicitar información</h3>
       <p className="mt-3 text-sm leading-6 text-muted">{intro}</p>
+
+      <div className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" aria-hidden="true">
+        <label>
+          Sitio web
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.website}
+            onChange={(event) => update('website', event.target.value)}
+          />
+        </label>
+      </div>
 
       <div className="mt-8 grid gap-5">
         <Field label="Nombre" value={form.nombre} onChange={(value) => update('nombre', value)} />
@@ -199,6 +229,21 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
             value={form.mensaje}
             onChange={(event) => update('mensaje', event.target.value)}
           />
+        </label>
+        <label className="flex items-start gap-3 text-sm leading-6 text-muted">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={form.aceptaPrivacidad}
+            onChange={(event) => update('aceptaPrivacidad', event.target.checked)}
+            aria-required="true"
+          />
+          <span>
+            Acepto el{' '}
+            <Link to="/aviso-de-privacidad" className="text-ink underline underline-offset-4">
+              Aviso de privacidad
+            </Link>
+          </span>
         </label>
       </div>
 

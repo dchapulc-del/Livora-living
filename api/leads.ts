@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { appendLead, validateLeadInput, type LeadInput } from './_lib/leads.js'
+import { appendLead, isSpamSubmission, validateLeadInput, type LeadInput } from './_lib/leads.js'
 import { methodNotAllowed, noStore, readJsonBody } from './_lib/http.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -12,6 +12,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const body = readJsonBody<LeadInput>(req)
+    if (isSpamSubmission(body)) {
+      res.status(201).json({ ok: true })
+      return
+    }
+
     const parsed = validateLeadInput(body)
     if (!parsed.lead) {
       res.status(400).json({ error: parsed.error || 'Revisa los datos de tu solicitud.' })

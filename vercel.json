@@ -1,8 +1,25 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/",
+      "destination": "/api/page?pathname=/"
+    },
+    {
+      "source": "/((?!api/|assets/|images/|favicon|apple-touch-icon|index\\.html).*)",
+      "destination": "/api/page?pathname=/$1"
     }
-  ]
+  ],
+  "functions": {
+    "api/page.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  }
 }

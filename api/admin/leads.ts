@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { requireAuth, storageConfigured } from '../_lib/auth.js'
-import { isLeadStatus, readLeads, writeLeads, type LeadStatus } from '../_lib/leads.js'
+import { deleteLeadById, isLeadStatus, readLeads, updateLeadStatus, type LeadStatus } from '../_lib/leads.js'
 import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
 type LeadBody = {
@@ -42,36 +42,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return
     }
 
-    const leads = await readLeads()
-    const index = leads.findIndex((lead) => lead.id === id)
-    if (index === -1) {
-      res.status(404).json({ error: 'No encontramos esa solicitud.' })
-      return
-    }
-
     if (req.method === 'PATCH') {
       if (!isLeadStatus(body.status)) {
         res.status(400).json({ error: 'Elige un estatus válido.' })
         return
       }
       const status: LeadStatus = body.status
-      leads[index] = { ...leads[index], status }
-      const saved = await writeLeads(leads)
-      const lead = saved.find((item) => item.id === id) ?? leads[index]
-      res.status(200).json({
-        lead,
-        leads: saved,
-        newCount: saved.filter((item) => item.status === 'nuevo').length,
-      })
+      try {
+        const saved = await updateLeadStatus(id, status)
+        const lead = saved.find((item) => item.id === id)
+        res.status(200).json({
+          lead,
+          leads: saved,
+          newCount: saved.filter((item) => item.status === 'nuevo').length,
+        })
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'No se pudo actualizar la solicitud.'
+        if (message === 'No encontramos esa solicitud.') {
+          res.status(404).json({ error: message })
+          return
+        }
+        throw error
+      }
       return
     }
 
-    const next = leads.filter((lead) => lead.id !== id)
-    const saved = await writeLeads(next)
-    res.status(200).json({
-      leads: saved,
-      newCount: saved.filter((item) => item.status === 'nuevo').length,
-    })
+    try {
+      const saved = await deleteLeadById(id)
+      res.status(200).json({
+        leads: saved,
+        newCount: saved.filter((item) => item.status === 'nuevo').length,
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'No se pudo eliminar la solicitud.'
+      if (message === 'No encontramos esa solicitud.') {
+        res.status(404).json({ error: message })
+        return
+      }
+      throw error
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'No se pudieron actualizar las solicitudes.'
     res.status(500).json({ error: message })
