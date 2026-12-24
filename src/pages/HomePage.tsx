@@ -26,9 +26,12 @@ export function HomePage() {
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.42)_0%,rgba(17,17,17,0.34)_36%,rgba(17,17,17,0.7)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 lg:px-8 lg:pb-14">
-          <h1 className="max-w-[19.5rem] text-balance font-display text-[1.95rem] leading-[1.18] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.42)] sm:max-w-lg sm:text-[2.35rem] sm:leading-[1.14] md:max-w-[38rem] md:text-[2.7rem] md:leading-[1.12] lg:max-w-[44rem] lg:text-[2.95rem]">
-            Un proceso de renta directo y transparente, con visita presencial antes de firmar.
+          <h1 className="max-w-[16.5rem] text-balance font-display text-[2.35rem] leading-[1.05] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.42)] sm:max-w-xl sm:text-5xl sm:leading-[1.02] md:max-w-3xl md:text-6xl md:leading-[0.98] lg:text-7xl">
+            Departamentos en Ciudad de México
           </h1>
+          <p className="mt-4 max-w-[22rem] text-pretty text-[0.95rem] leading-7 text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.45)] sm:mt-5 sm:max-w-xl sm:text-base sm:leading-7 md:mt-6 md:max-w-2xl md:text-lg md:leading-8">
+            Un proceso de renta directo y transparente, con visita presencial antes de firmar.
+          </p>
           <div className="mt-8 sm:mt-10">
             <SearchBar
               tone="hero"
