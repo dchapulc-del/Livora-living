@@ -21,6 +21,7 @@ export function PropertyMap({
 }: PropertyMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const hasCoords = typeof lat === 'number' && typeof lng === 'number'
+  const nearbyKey = JSON.stringify(nearbyPoints)
 
   useEffect(() => {
     if (!hasCoords || !containerRef.current) return undefined
@@ -31,17 +32,23 @@ export function PropertyMap({
       const leaflet = await import('leaflet')
       if (cancelled || !containerRef.current || typeof lat !== 'number' || typeof lng !== 'number') return
 
-      map = leaflet.map(containerRef.current, {
+      const instance = leaflet.map(containerRef.current, {
         scrollWheelZoom: false,
         attributionControl: true,
       }).setView([lat, lng], 15)
+      map = instance
+
+      if (cancelled) {
+        instance.remove()
+        return
+      }
 
       leaflet
         .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           maxZoom: 19,
         })
-        .addTo(map)
+        .addTo(instance)
 
       const buildingIcon = leaflet.divIcon({
         className: '',
@@ -56,16 +63,16 @@ export function PropertyMap({
         iconAnchor: [5, 5],
       })
 
-      leaflet.marker([lat, lng], { icon: buildingIcon }).addTo(map).bindPopup(title)
+      leaflet.marker([lat, lng], { icon: buildingIcon }).addTo(instance).bindPopup(title)
 
       const bounds = leaflet.latLngBounds([[lat, lng]])
       for (const point of nearbyPoints) {
         if (typeof point.lat !== 'number' || typeof point.lng !== 'number') continue
-        leaflet.marker([point.lat, point.lng], { icon: nearbyIcon }).addTo(map).bindPopup(point.name)
+        leaflet.marker([point.lat, point.lng], { icon: nearbyIcon }).addTo(instance).bindPopup(point.name)
         bounds.extend([point.lat, point.lng])
       }
-      if (nearbyPoints.some((point) => typeof point.lat === 'number' && typeof point.lng === 'number')) {
-        map.fitBounds(bounds.pad(0.18))
+      if (!cancelled && nearbyPoints.some((point) => typeof point.lat === 'number' && typeof point.lng === 'number')) {
+        instance.fitBounds(bounds.pad(0.18))
       }
     }
 
@@ -73,8 +80,11 @@ export function PropertyMap({
     return () => {
       cancelled = true
       map?.remove()
+      map = null
     }
-  }, [hasCoords, lat, lng, nearbyPoints, title])
+    // nearbyKey captures nearbyPoints without retriggering on a new array identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasCoords, lat, lng, nearbyKey, title])
 
   if (!hasCoords) {
     return (
