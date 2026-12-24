@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AvailabilityBadge } from '../components/AvailabilityBadge'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { InquiryForm } from '../components/InquiryForm'
+import { PropertyMap } from '../components/PropertyMap'
 import { SafeImage } from '../components/SafeImage'
+import { ShareListing } from '../components/ShareListing'
 import { useSiteData } from '../context/useSiteData'
 import { formatPrice, getListing, type Listing } from '../data/listings'
 
@@ -126,8 +129,12 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
               ) : null}
             </div>
           ) : null}
+          <div className="mt-4">
+            <AvailabilityBadge availableFrom={listing.availableFrom} />
+          </div>
           <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
           <p className="mt-2 text-sm text-muted">{listing.address}</p>
+          <ShareListing title={listing.title} brandName={brandName} />
 
           <div className="mt-6 flex flex-wrap gap-2">
             {listing.highlights.map((item) => (
@@ -199,6 +206,14 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
           </div>
         </div>
       </div>
+
+      <PropertyMap
+        title={listing.title}
+        address={listing.address}
+        lat={listing.lat}
+        lng={listing.lng}
+        nearbyPoints={listing.nearbyPoints}
+      />
 
       <div className="mt-16 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
         <div>

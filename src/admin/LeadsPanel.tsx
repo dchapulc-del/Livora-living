@@ -5,6 +5,7 @@ import { LEAD_STATUS_LABELS, LEAD_STATUSES, type AdminLead, type LeadStatus } fr
 type LeadsPanelProps = {
   leads: AdminLead[]
   storageConfigured: boolean
+  emailAlertsConfigured: boolean
   brandName: string
   onStatusChange: (lead: AdminLead, status: LeadStatus) => void
   onDelete: (lead: AdminLead) => void
@@ -33,6 +34,7 @@ function formatMoveDate(value: string): string {
 export function LeadsPanel({
   leads,
   storageConfigured,
+  emailAlertsConfigured,
   brandName,
   onStatusChange,
   onDelete,
@@ -59,10 +61,23 @@ export function LeadsPanel({
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Solicitudes</p>
           <h1 className="mt-3 font-display text-3xl md:text-4xl">Leads</h1>
         </div>
-        <p className="text-sm text-muted">
-          {filtered.length} {filtered.length === 1 ? 'solicitud' : 'solicitudes'}
-        </p>
+        <div className="flex flex-col items-start gap-3 md:items-end">
+          <p className="text-sm text-muted">
+            {filtered.length} {filtered.length === 1 ? 'solicitud' : 'solicitudes'}
+          </p>
+          <button
+            type="button"
+            className="border border-ink px-4 py-2.5 text-sm"
+            onClick={() => exportLeadsCsv(filtered)}
+          >
+            Exportar CSV
+          </button>
+        </div>
       </div>
+
+      <p className="mt-4 text-sm text-muted">
+        Alertas por correo: {emailAlertsConfigured ? 'activas' : 'pendientes de configurar'}.
+      </p>
 
       {!storageConfigured ? (
         <p className="mt-6 border border-line bg-white px-4 py-3 text-sm text-muted">
@@ -183,6 +198,44 @@ export function LeadsPanel({
       </div>
     </main>
   )
+}
+
+function csvEscape(value: string): string {
+  if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`
+  return value
+}
+
+function exportLeadsCsv(leads: AdminLead[]) {
+  const header = [
+    'Fecha CDMX',
+    'Estatus',
+    'Nombre',
+    'WhatsApp',
+    'Correo',
+    'Propiedad',
+    'Fecha de mudanza',
+    'Mensaje',
+    'Origen',
+  ]
+  const rows = leads.map((lead) => [
+    formatLeadDate(lead.createdAt),
+    LEAD_STATUS_LABELS[lead.status],
+    lead.nombre,
+    lead.telefono,
+    lead.correo,
+    lead.listingTitle || lead.listingSlug || 'Consulta general',
+    lead.fechaMudanza,
+    lead.mensaje,
+    lead.sourcePath,
+  ])
+  const csv = `\uFEFF${[header, ...rows].map((row) => row.map((cell) => csvEscape(String(cell ?? ''))).join(',')).join('\n')}`
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'leads-livora.csv'
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 function Summary({ label, value }: { label: string; value: number }) {

@@ -1,5 +1,13 @@
 import { list, put } from '@vercel/blob'
-import { listings, type Listing, type ListingImage, type ListingStatus, type UnitType } from '../../src/data/listings.js'
+import {
+  listings,
+  seedListingBySlug,
+  type Listing,
+  type ListingImage,
+  type ListingStatus,
+  type NearbyPoint,
+  type UnitType,
+} from '../../src/data/listings.js'
 import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../../src/data/site.js'
 
 export const CATALOG_PATH = 'data/catalog.json'
@@ -10,6 +18,10 @@ export type CatalogProperty = Listing & {
   requirements: string
   furnished: boolean
   areaM2: number | null
+  availableFrom: string
+  lat: number | null
+  lng: number | null
+  nearbyPoints: NearbyPoint[]
 }
 
 export type CatalogData = {
@@ -18,6 +30,7 @@ export type CatalogData = {
 }
 
 const STATUSES: ListingStatus[] = ['available', 'paused', 'rented']
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 function parseAreaM2(listing: Listing): number | null {
   if (typeof listing.areaM2 === 'number' && Number.isFinite(listing.areaM2)) {
@@ -34,8 +47,37 @@ function inferFurnished(listing: Listing): boolean {
   return note.includes('amueblad')
 }
 
+function parseCoord(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function normalizeAvailableFrom(value: unknown, fallback = 'Inmediata'): string {
+  const raw = String(value ?? '').trim()
+  if (!raw) return fallback
+  if (/^inmediata$/i.test(raw)) return 'Inmediata'
+  if (DATE_PATTERN.test(raw)) return raw
+  return raw.slice(0, 40)
+}
+
+function normalizeNearbyPoints(input: unknown, fallback: NearbyPoint[] = []): NearbyPoint[] {
+  if (!Array.isArray(input)) return fallback
+  return input
+    .map((item) => {
+      const point = (item ?? {}) as Partial<NearbyPoint>
+      return {
+        name: String(point.name ?? '').trim(),
+        lat: parseCoord(point.lat),
+        lng: parseCoord(point.lng),
+      }
+    })
+    .filter((point) => point.name)
+}
+
 export function normalizeProperty(input: Partial<CatalogProperty> & Partial<Listing>): CatalogProperty {
   const title = (input.title ?? '').trim() || 'Propiedad sin título'
+  const seed = seedListingBySlug((input.slug ?? '').trim())
   const bedrooms = Number.isFinite(Number(input.bedrooms)) ? Number(input.bedrooms) : 0
   const bathrooms = Number.isFinite(Number(input.bathrooms)) ? Number(input.bathrooms) : 1
   const unitType: UnitType =
@@ -91,6 +133,12 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
     Array.isArray(input.highlights) && input.highlights.length > 0
       ? input.highlights
       : [`Estancia mínima: ${minStay}`, requirements, furnished ? 'Amueblado' : 'Sin amueblar']
+  const lat = input.lat === undefined ? (seed?.lat ?? null) : parseCoord(input.lat)
+  const lng = input.lng === undefined ? (seed?.lng ?? null) : parseCoord(input.lng)
+  const nearbyPoints =
+    input.nearbyPoints === undefined
+      ? (seed?.nearbyPoints ?? [])
+      : normalizeNearbyPoints(input.nearbyPoints, seed?.nearbyPoints ?? [])
 
   return {
     slug: (input.slug ?? '').trim() || slugify(title),
@@ -104,7 +152,7 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
     bathrooms,
     areaLabel,
     price: Number.isFinite(Number(input.price)) ? Number(input.price) : 0,
-    petFriendly: input.petFriendly ?? true,
+    petFriendly: typeof input.petFriendly === 'boolean' ? input.petFriendly : (seed?.petFriendly ?? false),
     parkingAvailable: input.parkingAvailable ?? false,
     parkingNote: input.parkingNote?.trim() || 'Consulta disponibilidad de estacionamiento al agendar tu visita.',
     maintenanceIncluded: input.maintenanceIncluded ?? false,
@@ -123,6 +171,10 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
     areaM2: Number.isFinite(areaM2) ? areaM2 : null,
     promoBadge: input.promoBadge?.trim() || undefined,
     promoDetails: input.promoDetails?.trim() || undefined,
+    availableFrom: normalizeAvailableFrom(input.availableFrom, seed?.availableFrom || 'Inmediata'),
+    lat,
+    lng,
+    nearbyPoints,
   }
 }
 
@@ -208,4 +260,8 @@ export function uniqueSlug(base: string, existing: CatalogProperty[], currentSlu
 
 export function publicListings(catalog: CatalogData): CatalogProperty[] {
   return catalog.listings.filter((listing) => listing.status === 'available')
+}
+
+export function emailAlertsConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim())
 }

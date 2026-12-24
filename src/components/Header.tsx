@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { User } from 'lucide-react'
-import { useSiteData } from '../context/useSiteData'
+import { BrandLogo } from './BrandLogo'
 
 const navItems = [
   { label: 'Colonias', to: '/#colonias' },
@@ -10,7 +10,6 @@ const navItems = [
 ]
 
 export function Header() {
-  const { siteConfig } = useSiteData()
   const location = useLocation()
   const isHome = location.pathname === '/'
   const [scrolled, setScrolled] = useState(false)
@@ -41,7 +40,7 @@ export function Header() {
           onClick={closeMenu}
           className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
         >
-          {siteConfig.brandName}
+          <BrandLogo imageClassName={`h-8 w-auto max-w-[180px] object-contain ${overlay ? 'brightness-0 invert' : ''}`} />
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { requireAuth, storageConfigured } from '../_lib/auth.js'
+import { emailAlertsConfigured } from '../_lib/email.js'
 import { deleteLeadById, isLeadStatus, readLeads, updateLeadStatus, type LeadStatus } from '../_lib/leads.js'
 import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
@@ -31,6 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         leads,
         newCount: leads.filter((lead) => lead.status === 'nuevo').length,
         storageConfigured: storageConfigured(),
+        emailAlertsConfigured: emailAlertsConfigured(),
       })
       return
     }

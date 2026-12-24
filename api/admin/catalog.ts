@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { requireAuth, storageConfigured } from '../_lib/auth.js'
-import { readCatalog } from '../_lib/catalog.js'
+import { emailAlertsConfigured, readCatalog } from '../_lib/catalog.js'
 import { methodNotAllowed, noStore } from '../_lib/http.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -17,5 +17,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     listings: catalog.listings,
     siteConfig: catalog.siteConfig,
     storageConfigured: storageConfigured(),
+    emailAlertsConfigured: emailAlertsConfigured(),
   })
 }

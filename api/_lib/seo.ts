@@ -18,6 +18,10 @@ export type PageMeta = {
 
 const HERO_IMAGE = '/images/hero/cdmx.jpg'
 
+function heroImage(site: SiteConfig): string {
+  return site.heroImage?.trim() || HERO_IMAGE
+}
+
 function headerValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? ''
   return value ?? ''
@@ -126,7 +130,7 @@ export async function resolvePageMeta(pathname: string, origin: string): Promise
   const site: SiteConfig = catalog.siteConfig ?? defaultSiteConfig
   const listings = publicListings(catalog)
   const path = normalizePath(pathname)
-  const hero = absoluteUrl(origin, HERO_IMAGE)
+  const hero = absoluteUrl(origin, heroImage(site))
   const brand = site.brandName || defaultSiteConfig.brandName
 
   if (path === '/') {

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { sendLeadNotification } from './_lib/email.js'
 import { appendLead, isSpamSubmission, validateLeadInput, type LeadInput } from './_lib/leads.js'
 import { methodNotAllowed, noStore, readJsonBody } from './_lib/http.js'
 
@@ -24,6 +25,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const lead = await appendLead(body)
+    try {
+      await sendLeadNotification(lead, req)
+    } catch {
+      // El lead ya quedó guardado; el aviso por correo no debe bloquear la solicitud.
+    }
     res.status(201).json({
       ok: true,
       lead: {

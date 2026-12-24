@@ -1,5 +1,6 @@
 import { useSiteData } from '../context/useSiteData'
 import { contactFromConfig, defaultWhatsappMessage, whatsappHref } from '../data/contact'
+import { trackWhatsappClick } from '../lib/analytics'
 
 type ContactActionsProps = {
   listingTitle?: string
@@ -29,6 +30,7 @@ export function ContactActions({ listingTitle, zone, tone = 'plain' }: ContactAc
           href={whatsappHref(message, siteConfig.whatsapp)}
           target="_blank"
           rel="noreferrer"
+          onClick={() => trackWhatsappClick({ listingTitle })}
           className="border border-ink px-4 py-2.5 text-sm text-ink transition hover:bg-ink hover:text-paper"
         >
           Escribir por WhatsApp

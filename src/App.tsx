@@ -1,7 +1,10 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Analytics } from './components/Analytics'
+import { BrandTheme } from './components/BrandTheme'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { ScrollManager } from './components/ScrollManager'
+import { WhatsAppFloat } from './components/WhatsAppFloat'
 import { AdminApp } from './admin/AdminApp'
 import { CatalogPage } from './pages/CatalogPage'
 import { DetailPage } from './pages/DetailPage'
@@ -14,6 +17,8 @@ import { TermsPage } from './pages/TermsPage'
 function PublicShell() {
   return (
     <div className="flex min-h-svh flex-col bg-paper text-ink">
+      <BrandTheme />
+      <Analytics />
       <Header />
       <div className="flex-1">
         <Routes>
@@ -27,6 +32,7 @@ function PublicShell() {
         </Routes>
       </div>
       <Footer />
+      <WhatsAppFloat />
     </div>
   )
 }
