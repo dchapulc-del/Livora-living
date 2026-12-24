@@ -9,13 +9,14 @@ export function InquiryPage() {
 
   return (
     <main className="mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-28 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
-      <DocumentTitle title="Agendar visita | Livora" />
+      <DocumentTitle title="Agendar visita | Livora Living" />
       <div>
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Visitas presenciales</p>
         <h1 className="mt-3 font-display text-5xl text-ink">Agenda tu visita</h1>
         <p className="mt-5 max-w-md text-sm leading-7 text-muted">
-          Recorre el departamento antes de firmar. El contrato estándar es de 12 meses y el proceso
-          no pide aval ni fiador. Te confirmamos horario por WhatsApp o correo.
+          Recorre el departamento antes de firmar. El contrato estándar es de 12 meses. Según el
+          departamento y el arrendador, se solicita aval o póliza jurídica; Livora Living te guía
+          con claridad desde el inicio. Te confirmamos horario por WhatsApp o correo.
         </p>
         <div className="mt-8 max-w-md">
           <ContactActions zone={colonia} tone="panel" />

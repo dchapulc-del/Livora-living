@@ -30,8 +30,12 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
-        <Link to="/" onClick={closeMenu} className="font-display text-[1.85rem] leading-none tracking-tight">
-          Livora
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="font-display text-[1.45rem] leading-none tracking-tight sm:text-[1.7rem] lg:text-[1.85rem]"
+        >
+          Livora Living
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

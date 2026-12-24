@@ -106,13 +106,13 @@ export const listings: Listing[] = [
     maintenanceIncluded: false,
     furnishedNote: 'El espacio se entrega listo para habitar, con sala y comedor amueblados.',
     petNote: 'Pet friendly, con pet zone en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
     amenities: toreoAmenities,
     summary:
       'Departamento de dos recámaras en Lomas de Sotelo, con vista abierta y amenidades de torre.',
     description: [
       'Ubicado en Lomas de Sotelo, a tan solo pasos de Plaza Comercial Toreo, este departamento te deja en una de las zonas más dinámicas del poniente. El acceso a Periférico y a las vías principales mantiene la ciudad a la mano.',
-      'La unidad de 2 recámaras y 2 baños se renta sin aval ni fiadores. El contrato estándar es de 12 meses; un plazo menor solo aplica si el propietario lo autoriza. Puedes visitar el departamento antes de firmar.',
+      'La unidad de 2 recámaras y 2 baños se renta con contrato estándar de 12 meses; un plazo menor solo aplica si el propietario lo autoriza. Puedes visitar el departamento antes de firmar.',
       'El desarrollo ofrece alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos, pet zone y estacionamiento para bicicletas. El cajón de estacionamiento está disponible por $1,500 al mes.',
       'Agua, luz y gas se pagan según consumo. El internet se contrata con el proveedor autorizado del edificio.',
     ],
@@ -146,12 +146,12 @@ export const listings: Listing[] = [
     maintenanceIncluded: false,
     furnishedNote: 'Loft amueblado, con sala, comedor y área de descanso integrados.',
     petNote: 'Pet friendly, con pet zone en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
     amenities: toreoAmenities,
     summary: 'Loft luminoso en Toreo, pensado para quien busca un espacio compacto y bien resuelto.',
     description: [
       'Este loft está en Lomas de Sotelo, a unos pasos de Plaza Comercial Toreo, con salida rápida a Periférico y al resto de la ciudad.',
-      'Se renta sin aval ni fiadores, con contrato estándar de 12 meses. Si necesitas un plazo más corto, lo revisamos con el propietario. Las visitas presenciales están disponibles antes de firmar.',
+      'Se renta con contrato estándar de 12 meses. Si necesitas un plazo más corto, lo revisamos con el propietario. Las visitas presenciales están disponibles antes de firmar.',
       'El edificio suma alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos y pet zone. El estacionamiento se puede contratar por $1,500 al mes.',
       'Los servicios de agua, luz y gas se pagan según consumo. El internet se contrata con el proveedor autorizado.',
     ],
@@ -185,12 +185,12 @@ export const listings: Listing[] = [
     maintenanceIncluded: false,
     furnishedNote: 'Departamento amueblado, con sala y área de trabajo junto a la ventana.',
     petNote: 'Pet friendly, con pet zone en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Pet friendly'],
     amenities: toreoAmenities,
     summary: 'Una recámara en Toreo, con luz natural y amenidades completas de torre.',
     description: [
       'Departamento de 1 recámara y 1 baño en Lomas de Sotelo, junto a Plaza Comercial Toreo. La ubicación conecta con Periférico y con el resto de la zona metropolitana.',
-      'La renta es sin aval ni fiadores. El plazo estándar es de un año; una estancia más corta queda sujeta a lo que acepte el propietario. Puedes recorrer el departamento en persona antes de firmar.',
+      'El plazo estándar es de un año; una estancia más corta queda sujeta a lo que acepte el propietario. Puedes recorrer el departamento en persona antes de firmar.',
       'Como residente tienes acceso a alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos y pet zone. El cajón de estacionamiento cuesta $1,500 al mes.',
       'Agua, luz y gas se cobran según consumo. El internet se contrata con el proveedor autorizado del desarrollo.',
     ],
@@ -225,7 +225,7 @@ export const listings: Listing[] = [
     furnishedNote:
       'Cocina integral, refrigerador, lavadora y secadora. El mobiliario se puede agregar por un 20% adicional sobre la renta.',
     petNote: 'Pet friendly. Depósito por mascota: $3,000.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: [
       ...bucareliAmenities,
       'Cocina integral',
@@ -236,7 +236,7 @@ export const listings: Listing[] = [
     description: [
       'Ven a conocer Bucareli 35, en la colonia Juárez, a minutos de Paseo de la Reforma, el Monumento a la Revolución y Avenida Insurgentes. Es un edificio nuevo, bien conectado y con amenidades actuales.',
       'El departamento de 2 recámaras y 2 baños mide alrededor de 76 m². Incluye cocina integral, refrigerador, lavadora y secadora. Si lo prefieres amueblado, el mobiliario tiene un costo adicional del 20% sobre la renta.',
-      'La renta es sin aval ni póliza jurídica. El proceso es una verificación clara y el depósito correspondiente. El contrato estándar es de 12 meses. Hay tours disponibles antes de firmar.',
+      'El proceso es una verificación clara y el depósito correspondiente. El contrato estándar es de 12 meses. Hay tours disponibles antes de firmar.',
       'El estacionamiento cuesta $2,000 al mes. Si vienes con mascota, el depósito pet friendly es de $3,000. Los servicios se pagan por consumo; el resto de lo incluido en el edificio forma parte de la estancia.',
     ],
     images: gallery('bucareli-2-habitaciones', 11, 'Bucareli – 2 Habitaciones', [
@@ -273,13 +273,13 @@ export const listings: Listing[] = [
     furnishedNote:
       'Cocina integral y refrigerador. El mobiliario se puede agregar por un 20% adicional sobre la renta.',
     petNote: 'Pet friendly. Depósito por mascota: $3,000.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: [...bucareliAmenities, 'Cocina integral', 'Refrigerador'],
     summary: 'Loft de 38 m² en Bucareli 35, a minutos de Reforma y del centro de la ciudad.',
     description: [
       'El loft de Bucareli 35 está en la colonia Juárez, cerca de Reforma, el Monumento a la Revolución e Insurgentes. El edificio es nuevo y la conexión con la ciudad es inmediata.',
       'La unidad mide alrededor de 38 m² e incluye cocina integral y refrigerador. El mobiliario es opcional, con un costo adicional del 20% sobre la renta.',
-      'Puedes rentar sin aval ni póliza jurídica. Primero agendas una visita, después hacemos la verificación y el depósito. El plazo estándar es de un año.',
+      'Primero agendas una visita, después hacemos la verificación y el depósito. El plazo estándar es de un año.',
       'El estacionamiento cuesta $2,000 al mes. El depósito por mascota es de $3,000. Los servicios se pagan por consumo.',
     ],
     images: gallery('bucareli-loft', 11, 'Bucareli – Loft', [
@@ -316,14 +316,14 @@ export const listings: Listing[] = [
     furnishedNote:
       'Cocina integral y refrigerador. El mobiliario se puede agregar por un 20% adicional sobre la renta.',
     petNote: 'Pet friendly. Depósito por mascota: $3,000.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: [...bucareliAmenities, 'Cocina integral', 'Refrigerador'],
     summary:
       'Una recámara en Bucareli 35, con cocina abierta y la colonia Juárez a la puerta.',
     description: [
       'Este departamento de 1 recámara está en Bucareli 35, colonia Juárez, a minutos de Reforma, el Monumento a la Revolución e Insurgentes.',
       'El metraje aproximado va de 47 a 51 m². Incluye cocina integral y refrigerador. Si quieres el departamento amueblado, el mobiliario se cotiza como un 20% adicional sobre la renta.',
-      'La renta es sin aval ni póliza jurídica. El proceso combina visita presencial, verificación y depósito. El contrato estándar es de 12 meses.',
+      'El proceso combina visita presencial, verificación y depósito. El contrato estándar es de 12 meses.',
       'Estacionamiento: $2,000 al mes. Depósito por mascota: $3,000. Los servicios se pagan por consumo; el edificio cuenta con alberca, gimnasio, coworking, terraza y seguridad las 24 horas.',
     ],
     images: gallery('bucareli-1-habitacion', 12, 'Bucareli – 1 Habitación', [
@@ -360,13 +360,13 @@ export const listings: Listing[] = [
     maintenanceIncluded: true,
     furnishedNote: 'Opción a amueblar con costo extra.',
     petNote: 'Pet friendly, con área para mascotas en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: losPinosAmenities,
     summary:
       'Dos recámaras en Los Pinos, con acabados nuevos, mantenimiento incluido y salida directa a Periférico.',
     description: [
       'Los Pinos ofrece departamentos de 1 y 2 recámaras, además de lofts, todos con acabados nuevos y amenidades modernas. La ubicación sobre Periférico facilita el acceso al resto de la ciudad.',
-      'Esta unidad de 2 recámaras y 2 baños se renta sin aval ni póliza jurídica. El mantenimiento está incluido. Hay opción de amueblar con costo extra.',
+      'Esta unidad de 2 recámaras y 2 baños incluye mantenimiento. Hay opción de amueblar con costo extra.',
       'El contrato estándar es de 12 meses. Un plazo menor solo aplica si el propietario lo acepta. Los tours se pueden agendar sin costo antes de firmar.',
       'El desarrollo cuenta con salón de juegos, lavandería, área para mascotas, salón de eventos, gimnasio, roof garden, elevador, alberca y coworking.',
     ],
@@ -391,13 +391,13 @@ export const listings: Listing[] = [
     maintenanceIncluded: true,
     furnishedNote: 'Opción a amueblar con costo extra.',
     petNote: 'Pet friendly, con área para mascotas en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: losPinosAmenities,
     summary:
       'Una recámara y baño y medio en Los Pinos, con mantenimiento incluido y amenidades de conjunto.',
     description: [
       'Departamento de 1 recámara y 1.5 baños en Los Pinos, sobre Periférico, con acabados nuevos y una distribución pensada para el día a día.',
-      'No pedimos aval ni póliza jurídica. El mantenimiento está incluido y puedes amueblar el departamento con un costo extra.',
+      'El mantenimiento está incluido y puedes amueblar el departamento con un costo extra.',
       'La estancia estándar es de un año. Si buscas un plazo distinto, lo confirmamos con el propietario. Las visitas se pueden agendar sin costo.',
       'Como residente tienes acceso a gimnasio, roof garden, alberca, coworking, lavandería, salón de juegos, salón de eventos y área para mascotas.',
     ],
@@ -422,12 +422,12 @@ export const listings: Listing[] = [
     maintenanceIncluded: true,
     furnishedNote: 'Por ahora, las unidades loft se entregan sin amueblar.',
     petNote: 'Pet friendly, con área para mascotas en el desarrollo.',
-    highlights: ['Sin aval ni fiador', 'Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
+    highlights: ['Contrato a 1 año', 'Visitas presenciales', 'Mantenimiento incluido'],
     amenities: losPinosAmenities,
     summary: 'Loft en Los Pinos, la entrada más accesible del catálogo, con mantenimiento incluido.',
     description: [
       'El loft de Los Pinos está sobre Periférico, con acabados nuevos y acceso rápido al resto de la ciudad.',
-      'Por el momento, las unidades loft se ofrecen sin amueblar. El mantenimiento está incluido y la renta es sin aval ni póliza jurídica.',
+      'Por el momento, las unidades loft se ofrecen sin amueblar. El mantenimiento está incluido.',
       'El contrato estándar es de 12 meses. Puedes agendar un tour sin costo antes de firmar y completar la verificación con documentos claros.',
       'El desarrollo incluye elevador, gimnasio, roof garden, espacio pet friendly y seguridad.',
     ],

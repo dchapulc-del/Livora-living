@@ -17,5 +17,5 @@ export function defaultWhatsappMessage(options?: {
   if (options?.zone) {
     return `Hola, me gustaría agendar una visita en ${options.zone}.`
   }
-  return 'Hola, me gustaría agendar una visita con Livora.'
+  return 'Hola, me gustaría agendar una visita con Livora Living.'
 }

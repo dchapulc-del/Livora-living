@@ -12,7 +12,7 @@ export function DetailPage() {
   if (!listing) {
     return (
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
-        <DocumentTitle title="Hogar no encontrado | Livora" />
+        <DocumentTitle title="Hogar no encontrado | Livora Living" />
         <h1 className="font-display text-4xl">No encontramos ese hogar</h1>
         <Link to="/hogares" className="mt-6 inline-block text-sm underline underline-offset-4">
           Volver al catálogo
@@ -46,7 +46,7 @@ function DetailView({ listing }: { listing: Listing }) {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
-      <DocumentTitle title={`${listing.title} | Livora`} />
+      <DocumentTitle title={`${listing.title} | Livora Living`} />
       <Link to="/hogares" className="text-sm text-muted hover:text-ink">
         ← Volver a hogares
       </Link>

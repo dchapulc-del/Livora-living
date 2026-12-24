@@ -51,6 +51,11 @@ button {
   font: inherit;
 }
 
+select option {
+  color: #111111;
+  background-color: #fbfbf9;
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.55;
 }
