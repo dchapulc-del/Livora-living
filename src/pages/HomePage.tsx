@@ -5,18 +5,19 @@ import { FaqAccordion } from '../components/FaqAccordion'
 import { ListingCard } from '../components/ListingCard'
 import { SafeImage } from '../components/SafeImage'
 import { SearchBar } from '../components/SearchBar'
+import { useSiteData } from '../context/useSiteData'
 import { colonias, steps } from '../data/content'
-import { listings } from '../data/listings'
 import { catalogPath, emptyFilters, type CatalogFilters } from '../lib/filters'
 
 export function HomePage() {
   const navigate = useNavigate()
+  const { listings, siteConfig } = useSiteData()
   const [filters, setFilters] = useState<CatalogFilters>(emptyFilters)
   const featured = listings.filter((listing) => listing.featured)
 
   return (
     <main>
-      <DocumentTitle title="Livora Living | Departamentos en Ciudad de México" />
+      <DocumentTitle title={`${siteConfig.brandName} | ${siteConfig.heroHeadline}`} />
       <section className="relative min-h-[100svh] overflow-hidden">
         <SafeImage
           src="/images/hero/cdmx.jpg"
@@ -27,10 +28,10 @@ export function HomePage() {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.46)_0%,rgba(17,17,17,0.4)_34%,rgba(17,17,17,0.8)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 lg:px-8 lg:pb-14">
           <h1 className="max-w-[21.5rem] text-balance font-display text-[2.2rem] leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_4px_22px_rgba(0,0,0,0.45)] sm:max-w-2xl sm:text-5xl sm:leading-[1.02] md:max-w-3xl md:text-6xl md:leading-[0.98] lg:text-7xl">
-            Departamentos en Ciudad de México
+            {siteConfig.heroHeadline}
           </h1>
           <p className="mt-4 max-w-[22.5rem] text-pretty text-[0.98rem] font-medium leading-7 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_2px_14px_rgba(0,0,0,0.55)] sm:mt-5 sm:max-w-xl sm:text-base sm:leading-7 md:mt-6 md:max-w-2xl md:text-lg md:leading-8">
-            Un proceso de renta directo y transparente, con visita presencial antes de firmar.
+            {siteConfig.heroSubtitle}
           </p>
           <div className="mt-8 sm:mt-10">
             <SearchBar
@@ -46,7 +47,9 @@ export function HomePage() {
       <section className="mx-auto max-w-6xl px-5 py-20 lg:px-8 lg:py-28">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Selección Livora Living</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
+              Selección {siteConfig.brandName}
+            </p>
             <h2 className="mt-3 font-display text-4xl text-ink md:text-5xl">Hogares sugeridos</h2>
           </div>
           <Link to="/hogares" className="text-sm text-ink underline decoration-line underline-offset-4">

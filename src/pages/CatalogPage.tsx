@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { ListingCard } from '../components/ListingCard'
 import { SearchBar } from '../components/SearchBar'
+import { useSiteData } from '../context/useSiteData'
 import { budgetOptions, typeOptions } from '../data/content'
 import {
   emptyFilters,
@@ -13,9 +14,10 @@ import {
 } from '../lib/filters'
 
 export function CatalogPage() {
+  const { listings, siteConfig } = useSiteData()
   const [params, setParams] = useSearchParams()
   const filters = useMemo(() => parseFilters(params), [params])
-  const results = useMemo(() => filterListings(filters), [filters])
+  const results = useMemo(() => filterListings(filters, listings), [filters, listings])
 
   function update(next: CatalogFilters) {
     setParams(filtersToParams(next), { replace: true })
@@ -23,7 +25,7 @@ export function CatalogPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
-      <DocumentTitle title="Hogares en renta | Livora Living" />
+      <DocumentTitle title={`Hogares en renta | ${siteConfig.brandName}`} />
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Catálogo</p>
       <div className="mt-3 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <h1 className="font-display text-5xl text-ink">Hogares en renta</h1>

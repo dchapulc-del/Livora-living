@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useSiteData } from '../context/useSiteData'
 
 const navItems = [
   { label: 'Colonias', to: '/#colonias' },
@@ -8,6 +9,7 @@ const navItems = [
 ]
 
 export function Header() {
+  const { siteConfig } = useSiteData()
   const location = useLocation()
   const isHome = location.pathname === '/'
   const [scrolled, setScrolled] = useState(false)
@@ -35,7 +37,7 @@ export function Header() {
           onClick={closeMenu}
           className="font-display text-[1.45rem] leading-none tracking-tight sm:text-[1.7rem] lg:text-[1.85rem]"
         >
-          Livora Living
+          {siteConfig.brandName}
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

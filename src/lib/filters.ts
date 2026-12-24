@@ -1,4 +1,4 @@
-import { listings, type Listing, type UnitType, type ZoneId } from '../data/listings'
+import { listings as defaultListings, type Listing, type UnitType, type ZoneId } from '../data/listings'
 
 export type CatalogFilters = {
   zona: string
@@ -74,8 +74,8 @@ export function matchesFilters(listing: Listing, filters: CatalogFilters): boole
   return true
 }
 
-export function filterListings(filters: CatalogFilters): Listing[] {
-  const result = listings.filter((listing) => matchesFilters(listing, filters))
+export function filterListings(filters: CatalogFilters, source: Listing[] = defaultListings): Listing[] {
+  const result = source.filter((listing) => matchesFilters(listing, filters))
   if (filters.orden === 'precio-asc') {
     return [...result].sort((a, b) => a.price - b.price)
   }

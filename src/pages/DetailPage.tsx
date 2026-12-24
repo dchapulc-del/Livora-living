@@ -3,16 +3,18 @@ import { Link, useParams } from 'react-router-dom'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { InquiryForm } from '../components/InquiryForm'
 import { SafeImage } from '../components/SafeImage'
+import { useSiteData } from '../context/useSiteData'
 import { formatPrice, getListing, type Listing } from '../data/listings'
 
 export function DetailPage() {
   const { slug } = useParams()
-  const listing = slug ? getListing(slug) : undefined
+  const { listings, siteConfig } = useSiteData()
+  const listing = slug ? getListing(slug, listings) : undefined
 
   if (!listing) {
     return (
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
-        <DocumentTitle title="Hogar no encontrado | Livora Living" />
+        <DocumentTitle title={`Hogar no encontrado | ${siteConfig.brandName}`} />
         <h1 className="font-display text-4xl">No encontramos ese hogar</h1>
         <Link to="/hogares" className="mt-6 inline-block text-sm underline underline-offset-4">
           Volver al catálogo
@@ -21,32 +23,36 @@ export function DetailPage() {
     )
   }
 
-  return <DetailView key={listing.slug} listing={listing} />
+  return <DetailView key={listing.slug} listing={listing} brandName={siteConfig.brandName} />
 }
 
-function DetailView({ listing }: { listing: Listing }) {
+function DetailView({ listing, brandName }: { listing: Listing; brandName: string }) {
   const [active, setActive] = useState(0)
   const [lightbox, setLightbox] = useState(false)
-  const image = listing.images[active] ?? listing.images[0]
+  const image = listing.images[active] ?? listing.images[0] ?? {
+    src: '/images/placeholder.svg',
+    alt: listing.title,
+  }
+  const imageCount = Math.max(listing.images.length, 1)
 
   useEffect(() => {
     if (!lightbox) return undefined
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLightbox(false)
       if (event.key === 'ArrowRight') {
-        setActive((current) => (current + 1) % listing.images.length)
+        setActive((current) => (current + 1) % imageCount)
       }
       if (event.key === 'ArrowLeft') {
-        setActive((current) => (current - 1 + listing.images.length) % listing.images.length)
+        setActive((current) => (current - 1 + imageCount) % imageCount)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [lightbox, listing.images.length])
+  }, [imageCount, lightbox])
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
-      <DocumentTitle title={`${listing.title} | Livora Living`} />
+      <DocumentTitle title={`${listing.title} | ${brandName}`} />
       <Link to="/hogares" className="text-sm text-muted hover:text-ink">
         ← Volver a hogares
       </Link>
@@ -68,9 +74,9 @@ function DetailView({ listing }: { listing: Listing }) {
             </div>
           </button>
           <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
-            {listing.images.map((item, index) => (
+            {(listing.images.length > 0 ? listing.images : [image]).map((item, index) => (
               <button
-                key={item.src}
+                key={`${item.src}-${index}`}
                 type="button"
                 onClick={() => setActive(index)}
                 aria-label={`Ver fotografía ${index + 1} de ${listing.title}`}
@@ -100,6 +106,17 @@ function DetailView({ listing }: { listing: Listing }) {
             {formatPrice(listing.price)}
             <span className="text-base text-muted"> / mes</span>
           </p>
+          {listing.promoBadge?.trim() || listing.promoDetails?.trim() ? (
+            <div className="mt-5 border border-line bg-stone px-4 py-4">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Promoción</p>
+              {listing.promoBadge?.trim() ? (
+                <p className="mt-2 font-display text-2xl leading-tight text-ink">{listing.promoBadge}</p>
+              ) : null}
+              {listing.promoDetails?.trim() ? (
+                <p className="mt-2 text-sm leading-7 text-muted">{listing.promoDetails}</p>
+              ) : null}
+            </div>
+          ) : null}
           <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
           <p className="mt-2 text-sm text-muted">{listing.address}</p>
 
@@ -174,7 +191,7 @@ function DetailView({ listing }: { listing: Listing }) {
             className="absolute left-5 top-1/2 -translate-y-1/2 text-sm text-white"
             onClick={(event) => {
               event.stopPropagation()
-              setActive((current) => (current - 1 + listing.images.length) % listing.images.length)
+              setActive((current) => (current - 1 + imageCount) % imageCount)
             }}
           >
             Anterior
@@ -184,7 +201,7 @@ function DetailView({ listing }: { listing: Listing }) {
             className="absolute right-5 top-1/2 -translate-y-1/2 text-sm text-white"
             onClick={(event) => {
               event.stopPropagation()
-              setActive((current) => (current + 1) % listing.images.length)
+              setActive((current) => (current + 1) % imageCount)
             }}
           >
             Siguiente

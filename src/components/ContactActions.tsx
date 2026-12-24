@@ -1,10 +1,5 @@
-import {
-  CONTACT_PHONE_DISPLAY,
-  CONTACT_PHONE_INTERNATIONAL,
-  CONTACT_TEL_HREF,
-  defaultWhatsappMessage,
-  whatsappHref,
-} from '../data/contact'
+import { useSiteData } from '../context/useSiteData'
+import { contactFromConfig, defaultWhatsappMessage, whatsappHref } from '../data/contact'
 
 type ContactActionsProps = {
   listingTitle?: string
@@ -13,18 +8,25 @@ type ContactActionsProps = {
 }
 
 export function ContactActions({ listingTitle, zone, tone = 'plain' }: ContactActionsProps) {
-  const message = defaultWhatsappMessage({ listingTitle, zone })
+  const { siteConfig } = useSiteData()
+  const contact = contactFromConfig(siteConfig)
+  const message = defaultWhatsappMessage({
+    listingTitle,
+    zone,
+    brandName: siteConfig.brandName,
+  })
 
   return (
     <div className={tone === 'panel' ? 'border border-line bg-white px-6 py-6' : ''}>
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Contacto directo</p>
-      <a href={CONTACT_TEL_HREF} className="mt-3 block font-display text-3xl text-ink">
-        {CONTACT_PHONE_DISPLAY}
+      <a href={contact.telHref} className="mt-3 block font-display text-3xl text-ink">
+        {contact.phoneDisplay}
       </a>
-      <p className="mt-1 text-sm text-muted">{CONTACT_PHONE_INTERNATIONAL}</p>
+      <p className="mt-1 text-sm text-muted">{contact.phoneInternational}</p>
+      {siteConfig.email ? <p className="mt-1 text-sm text-muted">{siteConfig.email}</p> : null}
       <div className="mt-5 flex flex-wrap gap-3">
         <a
-          href={whatsappHref(message)}
+          href={whatsappHref(message, siteConfig.whatsapp)}
           target="_blank"
           rel="noreferrer"
           className="border border-ink px-4 py-2.5 text-sm text-ink transition hover:bg-ink hover:text-paper"
@@ -32,7 +34,7 @@ export function ContactActions({ listingTitle, zone, tone = 'plain' }: ContactAc
           Escribir por WhatsApp
         </a>
         <a
-          href={CONTACT_TEL_HREF}
+          href={contact.telHref}
           className="border border-line px-4 py-2.5 text-sm text-ink transition hover:border-ink"
         >
           Llamar
