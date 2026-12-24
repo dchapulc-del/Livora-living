@@ -5,8 +5,8 @@ import {
   emailsMatch,
   sessionCookie,
   verifyPassword,
-} from '../_lib/auth'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http'
+} from '../_lib/auth.js'
+import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
 type LoginBody = {
   email?: string

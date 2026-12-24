@@ -1,6 +1,6 @@
 import { list, put } from '@vercel/blob'
-import { listings, type Listing, type ListingImage, type ListingStatus, type UnitType } from '../../src/data/listings'
-import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../../src/data/site'
+import { listings, type Listing, type ListingImage, type ListingStatus, type UnitType } from '../../src/data/listings.js'
+import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../../src/data/site.js'
 
 export const CATALOG_PATH = 'data/catalog.json'
 

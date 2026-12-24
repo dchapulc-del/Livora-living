@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { put } from '@vercel/blob'
-import { requireAuth } from '../_lib/auth'
-import { slugify } from '../_lib/catalog'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http'
+import { requireAuth } from '../_lib/auth.js'
+import { slugify } from '../_lib/catalog.js'
+import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_BYTES = 4 * 1024 * 1024

@@ -1,13 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { requireAuth } from '../_lib/auth'
+import { requireAuth } from '../_lib/auth.js'
 import {
   normalizeProperty,
   readCatalog,
   uniqueSlug,
   writeCatalog,
   type CatalogProperty,
-} from '../_lib/catalog'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http'
+} from '../_lib/catalog.js'
+import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
 type PropertyBody = Partial<CatalogProperty> & {
   slug?: string

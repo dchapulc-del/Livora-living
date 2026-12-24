@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { publicListings, readCatalog } from './_lib/catalog'
-import { methodNotAllowed, noStore } from './_lib/http'
+import { publicListings, readCatalog } from './_lib/catalog.js'
+import { methodNotAllowed, noStore } from './_lib/http.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {

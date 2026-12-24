@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { requireAuth } from '../_lib/auth'
-import { readCatalog, writeCatalog } from '../_lib/catalog'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http'
-import { mergeSiteConfig, type SiteConfig } from '../../src/data/site'
+import { requireAuth } from '../_lib/auth.js'
+import { readCatalog, writeCatalog } from '../_lib/catalog.js'
+import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { mergeSiteConfig, type SiteConfig } from '../../src/data/site.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'PUT') {
