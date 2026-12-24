@@ -8,9 +8,17 @@ type PropertyMapProps = {
   lat?: number | null
   lng?: number | null
   nearbyPoints?: NearbyPoint[]
+  className?: string
 }
 
-export function PropertyMap({ title, address, lat, lng, nearbyPoints = [] }: PropertyMapProps) {
+export function PropertyMap({
+  title,
+  address,
+  lat,
+  lng,
+  nearbyPoints = [],
+  className = '',
+}: PropertyMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const hasCoords = typeof lat === 'number' && typeof lng === 'number'
 
@@ -70,10 +78,10 @@ export function PropertyMap({ title, address, lat, lng, nearbyPoints = [] }: Pro
 
   if (!hasCoords) {
     return (
-      <section className="mt-10 border border-line bg-white px-5 py-6">
+      <section className={`border border-line bg-white px-5 py-5 ${className}`.trim()}>
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
-        <h2 className="mt-3 font-display text-2xl text-ink">Cómo llegar</h2>
-        <p className="mt-3 text-sm leading-7 text-muted">{address}</p>
+        <h2 className="mt-2 font-display text-2xl text-ink">Cómo llegar</h2>
+        <p className="mt-2 text-sm leading-7 text-muted">{address}</p>
       </section>
     )
   }
@@ -81,12 +89,12 @@ export function PropertyMap({ title, address, lat, lng, nearbyPoints = [] }: Pro
   const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
 
   return (
-    <section className="mt-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section className={className}>
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
-          <h2 className="mt-3 font-display text-2xl text-ink">Mapa y puntos cercanos</h2>
-          <p className="mt-2 text-sm text-muted">{address}</p>
+          <h2 className="mt-2 font-display text-2xl text-ink">Mapa y puntos cercanos</h2>
+          <p className="mt-1.5 text-sm text-muted">{address}</p>
         </div>
         <a
           href={mapsUrl}
@@ -97,9 +105,9 @@ export function PropertyMap({ title, address, lat, lng, nearbyPoints = [] }: Pro
           Abrir en Google Maps
         </a>
       </div>
-      <div ref={containerRef} className="mt-5 h-[320px] w-full border border-line bg-stone md:h-[380px]" />
+      <div ref={containerRef} className="mt-4 h-[280px] w-full border border-line bg-stone sm:h-[320px] lg:h-[340px]" />
       {nearbyPoints.length > 0 ? (
-        <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
+        <ul className="mt-3 grid gap-1.5 text-sm text-muted sm:grid-cols-2">
           {nearbyPoints.map((point) => (
             <li key={`${point.name}-${point.lat}-${point.lng}`} className="border-b border-line py-2">
               {point.name}

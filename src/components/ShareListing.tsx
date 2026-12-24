@@ -32,7 +32,7 @@ export function ShareListing({ title, brandName }: ShareListingProps) {
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
+    <div className="mt-4 flex flex-wrap items-center gap-3">
       <button type="button" onClick={() => void shareNative()} className="border border-ink px-4 py-2.5 text-sm text-ink">
         Compartir
       </button>
