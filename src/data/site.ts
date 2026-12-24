@@ -1,4 +1,4 @@
-import { colonias as defaultColonias, faqs as defaultFaqs, type ColoniaItem, type FaqItem, type Testimonial } from './content'
+import { colonias as defaultColonias, faqs as defaultFaqs, type ColoniaItem, type FaqItem, type Testimonial } from './content.js'
 
 export type { ColoniaItem, FaqItem, Testimonial }
 
