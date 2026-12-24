@@ -1,0 +1,41 @@
+import { Link } from 'react-router-dom'
+import { formatPrice, type Listing } from '../data/listings'
+import { SafeImage } from './SafeImage'
+
+type ListingCardProps = {
+  listing: Listing
+}
+
+export function ListingCard({ listing }: ListingCardProps) {
+  const cover = listing.images[0]
+
+  return (
+    <article className="group flex flex-col">
+      <Link to={`/hogares/${listing.slug}`} className="block overflow-hidden bg-stone">
+        <div className="aspect-[4/5] overflow-hidden">
+          <SafeImage
+            src={cover.src}
+            fallback={cover.fallback}
+            alt={cover.alt}
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+          />
+        </div>
+      </Link>
+      <div className="flex flex-1 flex-col border-x border-b border-line px-5 py-5">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{listing.zone}</p>
+        <h3 className="mt-2 font-display text-[1.65rem] leading-none text-ink">{listing.title}</h3>
+        <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
+        <p className="mt-4 text-base text-ink">
+          {formatPrice(listing.price)}
+          <span className="text-sm text-muted"> / mes</span>
+        </p>
+        <Link
+          to={`/hogares/${listing.slug}`}
+          className="mt-5 inline-flex text-sm text-ink underline decoration-line underline-offset-4 transition hover:decoration-ink"
+        >
+          Ver hogar
+        </Link>
+      </div>
+    </article>
+  )
+}
