@@ -1,0 +1,204 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { DocumentTitle } from '../components/DocumentTitle'
+import { InquiryForm } from '../components/InquiryForm'
+import { SafeImage } from '../components/SafeImage'
+import { formatPrice, getListing, type Listing } from '../data/listings'
+
+export function DetailPage() {
+  const { slug } = useParams()
+  const listing = slug ? getListing(slug) : undefined
+
+  if (!listing) {
+    return (
+      <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
+        <DocumentTitle title="Hogar no encontrado | Livora" />
+        <h1 className="font-display text-4xl">No encontramos ese hogar</h1>
+        <Link to="/hogares" className="mt-6 inline-block text-sm underline underline-offset-4">
+          Volver al catálogo
+        </Link>
+      </main>
+    )
+  }
+
+  return <DetailView key={listing.slug} listing={listing} />
+}
+
+function DetailView({ listing }: { listing: Listing }) {
+  const [active, setActive] = useState(0)
+  const [lightbox, setLightbox] = useState(false)
+  const image = listing.images[active] ?? listing.images[0]
+
+  useEffect(() => {
+    if (!lightbox) return undefined
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(false)
+      if (event.key === 'ArrowRight') {
+        setActive((current) => (current + 1) % listing.images.length)
+      }
+      if (event.key === 'ArrowLeft') {
+        setActive((current) => (current - 1 + listing.images.length) % listing.images.length)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox, listing.images.length])
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 pb-20 pt-28 lg:px-8">
+      <DocumentTitle title={`${listing.title} | Livora`} />
+      <Link to="/hogares" className="text-sm text-muted hover:text-ink">
+        ← Volver a hogares
+      </Link>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <button
+            type="button"
+            className="block w-full overflow-hidden bg-stone"
+            onClick={() => setLightbox(true)}
+          >
+            <div className="aspect-[4/3]">
+              <SafeImage
+                src={image.src}
+                fallback={image.fallback}
+                alt={image.alt}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </button>
+          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {listing.images.map((item, index) => (
+              <button
+                key={item.src}
+                type="button"
+                onClick={() => setActive(index)}
+                aria-label={`Ver fotografía ${index + 1} de ${listing.title}`}
+                className={`overflow-hidden border ${index === active ? 'border-ink' : 'border-line'}`}
+              >
+                <div className="aspect-square">
+                  <SafeImage
+                    src={item.src}
+                    fallback={item.fallback}
+                    alt={item.alt}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
+            {listing.zone} · {listing.neighborhood}
+          </p>
+          <h1 className="mt-3 font-display text-4xl leading-none text-ink md:text-5xl">
+            {listing.title}
+          </h1>
+          <p className="mt-5 text-2xl text-ink">
+            {formatPrice(listing.price)}
+            <span className="text-base text-muted"> / mes</span>
+          </p>
+          <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
+          <p className="mt-2 text-sm text-muted">{listing.address}</p>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {listing.highlights.map((item) => (
+              <span key={item} className="border border-line px-3 py-1.5 text-xs text-ink">
+                {item}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-8 space-y-4 text-sm leading-7 text-muted">
+            {listing.description.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+
+          <dl className="mt-8 grid gap-4 border-y border-line py-6 text-sm">
+            <div>
+              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Estacionamiento</dt>
+              <dd className="mt-1 text-ink">{listing.parkingNote}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mascotas</dt>
+              <dd className="mt-1 text-ink">{listing.petNote}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mobiliario</dt>
+              <dd className="mt-1 text-ink">{listing.furnishedNote}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-8">
+            <h2 className="font-display text-3xl text-ink">Amenidades</h2>
+            <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
+              {listing.amenities.map((amenity) => (
+                <li key={amenity} className="border-b border-line py-2">
+                  {amenity}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-16 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Visita y contacto</p>
+          <h2 className="mt-3 font-display text-4xl text-ink">Agenda o escríbenos</h2>
+          <p className="mt-4 max-w-md text-sm leading-7 text-muted">
+            Puedes enviar el formulario o contactarnos directo por WhatsApp o llamada. Menciona{' '}
+            {listing.title} y te confirmamos el recorrido.
+          </p>
+        </div>
+        <InquiryForm listingTitle={listing.title} />
+      </div>
+
+      {lightbox ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/90 p-4"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            className="absolute right-5 top-5 text-sm text-white"
+            onClick={() => setLightbox(false)}
+          >
+            Cerrar
+          </button>
+          <button
+            type="button"
+            className="absolute left-5 top-1/2 -translate-y-1/2 text-sm text-white"
+            onClick={(event) => {
+              event.stopPropagation()
+              setActive((current) => (current - 1 + listing.images.length) % listing.images.length)
+            }}
+          >
+            Anterior
+          </button>
+          <button
+            type="button"
+            className="absolute right-5 top-1/2 -translate-y-1/2 text-sm text-white"
+            onClick={(event) => {
+              event.stopPropagation()
+              setActive((current) => (current + 1) % listing.images.length)
+            }}
+          >
+            Siguiente
+          </button>
+          <div className="max-h-[88vh] max-w-5xl" onClick={(event) => event.stopPropagation()}>
+            <SafeImage
+              src={image.src}
+              fallback={image.fallback}
+              alt={image.alt}
+              className="max-h-[88vh] w-full object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
+    </main>
+  )
+}

@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+
+const navItems = [
+  { label: 'Colonias', to: '/#colonias' },
+  { label: 'Cómo funciona', to: '/#como-funciona' },
+  { label: 'Preguntas frecuentes', to: '/#preguntas' },
+]
+
+export function Header() {
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const overlay = isHome && !scrolled && !open
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const closeMenu = () => setOpen(false)
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition ${
+        overlay ? 'bg-transparent text-white' : 'border-b border-line bg-paper/95 text-ink backdrop-blur'
+      }`}
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+        <Link to="/" onClick={closeMenu} className="font-display text-[1.85rem] leading-none tracking-tight">
+          Livora
+        </Link>
+
+        <nav className="hidden items-center gap-7 lg:flex">
+          {navItems.map((item) => (
+            <a
+              key={item.to}
+              href={item.to}
+              className={`text-sm ${overlay ? 'text-white/85 hover:text-white' : 'text-muted hover:text-ink'}`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 lg:flex">
+          <NavLink
+            to="/agendar"
+            className={`text-sm ${overlay ? 'text-white/85 hover:text-white' : 'text-muted hover:text-ink'}`}
+          >
+            Agendar visita
+          </NavLink>
+          <Link
+            to="/hogares"
+            className={`px-4 py-2.5 text-sm ${
+              overlay ? 'bg-white text-ink' : 'bg-ink text-paper'
+            }`}
+          >
+            Ver hogares
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            to="/hogares"
+            onClick={closeMenu}
+            className={`px-3 py-2 text-sm ${overlay ? 'bg-white text-ink' : 'bg-ink text-paper'}`}
+          >
+            Ver hogares
+          </Link>
+          <button
+            type="button"
+            className={`border px-3 py-2 text-sm ${overlay ? 'border-white/40' : 'border-line'}`}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            Menú
+          </button>
+        </div>
+      </div>
+
+      {open ? (
+        <div className="border-t border-line bg-paper px-5 py-5 text-ink lg:hidden">
+          <div className="flex flex-col gap-4">
+            {navItems.map((item) => (
+              <a key={item.to} href={item.to} className="text-base" onClick={closeMenu}>
+                {item.label}
+              </a>
+            ))}
+            <Link to="/agendar" className="text-base" onClick={closeMenu}>
+              Agendar visita
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </header>
+  )
+}

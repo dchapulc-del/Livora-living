@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+import { DocumentTitle } from '../components/DocumentTitle'
+
+export function NotFoundPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
+      <DocumentTitle title="Página no encontrada | Livora" />
+      <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Livora</p>
+      <h1 className="mt-3 font-display text-5xl text-ink">Esta página no existe</h1>
+      <Link to="/" className="mt-8 inline-block text-sm underline underline-offset-4">
+        Volver al inicio
+      </Link>
+    </main>
+  )
+}
