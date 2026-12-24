@@ -20,7 +20,7 @@ export function HomePage() {
   return (
     <main>
       <DocumentTitle title={`${siteConfig.brandName} | ${siteConfig.heroHeadline}`} />
-      <section className="relative min-h-[100svh] overflow-hidden">
+      <section className="relative overflow-hidden">
         <SafeImage
           src={siteConfig.heroImage}
           alt="Vista de la Ciudad de México"
@@ -28,14 +28,14 @@ export function HomePage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.46)_0%,rgba(17,17,17,0.4)_34%,rgba(17,17,17,0.8)_100%)]" />
-        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-start px-5 pb-12 pt-[clamp(7.25rem,22vh,13.5rem)] lg:px-8 lg:pb-16">
+        <div className="relative mx-auto flex max-w-6xl flex-col justify-center px-5 pb-12 pt-28 sm:pt-32 sm:pb-16 lg:min-h-[640px] lg:px-8 lg:pt-36 lg:pb-16">
           <h1 className="max-w-[21.5rem] text-balance font-display text-[2rem] leading-[1.12] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55),0_4px_22px_rgba(0,0,0,0.45)] sm:max-w-2xl sm:text-[2.75rem] sm:leading-[1.08] md:max-w-3xl md:text-5xl md:leading-[1.06] lg:text-[3.5rem]">
             {siteConfig.heroHeadline}
           </h1>
-          <p className="mt-6 max-w-2xl text-pretty text-[0.98rem] font-medium leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_2px_14px_rgba(0,0,0,0.55)] sm:mt-7 sm:text-base md:mt-8 md:text-lg md:leading-normal">
+          <p className="mt-5 max-w-2xl text-pretty text-[0.98rem] font-medium leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_2px_14px_rgba(0,0,0,0.55)] sm:mt-6 sm:text-base md:mt-7 md:text-lg md:leading-normal">
             {siteConfig.heroSubtitle}
           </p>
-          <div className="mt-10 sm:mt-12">
+          <div className="mt-8 sm:mt-10">
             <SearchBar
               tone="hero"
               filters={filters}
