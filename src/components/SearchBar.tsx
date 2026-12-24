@@ -1,5 +1,6 @@
+import { useSiteData } from '../context/useSiteData'
 import { budgetOptions, typeOptions } from '../data/content'
-import { zones } from '../data/listings'
+import { zonesFromListings } from '../data/listings'
 import { filterListings, type CatalogFilters } from '../lib/filters'
 
 type SearchBarProps = {
@@ -10,7 +11,9 @@ type SearchBarProps = {
 }
 
 export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: SearchBarProps) {
-  const matches = filterListings(filters).length
+  const { listings } = useSiteData()
+  const matches = filterListings(filters, listings).length
+  const zones = zonesFromListings(listings)
   const isHero = tone === 'hero'
   const fieldClass = isHero
     ? 'w-full appearance-none border-0 bg-transparent px-0 py-2 pr-6 text-sm text-[#f7f4ee] outline-none'

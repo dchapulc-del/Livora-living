@@ -7,7 +7,10 @@ type ListingCardProps = {
 }
 
 export function ListingCard({ listing }: ListingCardProps) {
-  const cover = listing.images[0]
+  const cover = listing.images[0] ?? {
+    src: '/images/placeholder.svg',
+    alt: listing.title,
+  }
 
   return (
     <article className="group flex flex-col">
@@ -23,6 +26,11 @@ export function ListingCard({ listing }: ListingCardProps) {
       </Link>
       <div className="flex flex-1 flex-col border-x border-b border-line px-5 py-5">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{listing.zone}</p>
+        {listing.promoBadge?.trim() ? (
+          <p className="mt-3 inline-flex border border-line px-2.5 py-1 text-[11px] tracking-[0.04em] text-ink">
+            {listing.promoBadge}
+          </p>
+        ) : null}
         <h3 className="mt-2 font-display text-[1.65rem] leading-none text-ink">{listing.title}</h3>
         <p className="mt-3 text-sm text-muted">{listing.areaLabel}</p>
         <p className="mt-4 text-base text-ink">

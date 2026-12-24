@@ -17,3 +17,12 @@ npm run preview
 ```
 
 El catálogo usa los 9 hogares reales de Toreo, Bucareli y Los Pinos, con precios mensuales en MXN.
+
+## Panel del propietario
+
+El acceso privado está en `/admin`. En Vercel deben existir:
+
+- `BLOB_READ_WRITE_TOKEN`
+- `ADMIN_SESSION_SECRET`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD_HASH` con formato `scrypt:<saltHex>:<hashHex>`

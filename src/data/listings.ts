@@ -1,5 +1,6 @@
-export type ZoneId = 'Toreo' | 'Bucareli' | 'Los Pinos'
+export type ZoneId = string
 export type UnitType = 'loft' | '1' | '2'
+export type ListingStatus = 'available' | 'paused' | 'rented'
 
 export type ListingImage = {
   src: string
@@ -31,7 +32,18 @@ export type Listing = {
   description: string[]
   images: ListingImage[]
   featured: boolean
+  status?: ListingStatus
+  minStay?: string
+  requirements?: string
+  furnished?: boolean
+  areaM2?: number | null
+  promoBadge?: string
+  promoDetails?: string
 }
+
+export const BUCARELI_PROMO_BADGE = 'Múdate en diciembre, paga hasta enero'
+export const BUCARELI_PROMO_DETAILS =
+  'Renta de diciembre en $0 pagando únicamente los depósitos al firmar. Aplica para mudanzas entre el 20 y el 30 de diciembre en contratos a 12 meses.'
 
 function gallery(
   slug: string,
@@ -217,7 +229,9 @@ export const listings: Listing[] = [
     bedrooms: 2,
     bathrooms: 2,
     areaLabel: '2 recámaras · 2 baños · 76 m² aprox.',
-    price: 35253,
+    price: 36488.07,
+    promoBadge: BUCARELI_PROMO_BADGE,
+    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
@@ -265,7 +279,9 @@ export const listings: Listing[] = [
     bedrooms: 0,
     bathrooms: 1,
     areaLabel: 'Loft · 1 baño · 38 m² aprox.',
-    price: 17515,
+    price: 19851.08,
+    promoBadge: BUCARELI_PROMO_BADGE,
+    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
@@ -308,7 +324,9 @@ export const listings: Listing[] = [
     bedrooms: 1,
     bathrooms: 1,
     areaLabel: '1 recámara · 1 baño · 47–51 m² aprox.',
-    price: 21922,
+    price: 23683.48,
+    promoBadge: BUCARELI_PROMO_BADGE,
+    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
@@ -438,8 +456,23 @@ export const listings: Listing[] = [
 
 export const zones: Array<ZoneId | 'Todas'> = ['Todas', 'Toreo', 'Bucareli', 'Los Pinos']
 
-export function getListing(slug: string): Listing | undefined {
-  return listings.find((listing) => listing.slug === slug)
+export function listingStatus(listing: Listing): ListingStatus {
+  return listing.status ?? 'available'
+}
+
+export function isPublicListing(listing: Listing): boolean {
+  return listingStatus(listing) === 'available'
+}
+
+export function getListing(slug: string, source: Listing[] = listings): Listing | undefined {
+  return source.find((listing) => listing.slug === slug)
+}
+
+export function zonesFromListings(source: Listing[]): string[] {
+  const extras = source
+    .map((listing) => listing.zone)
+    .filter((zone) => zone && !zones.includes(zone))
+  return ['Todas', 'Toreo', 'Bucareli', 'Los Pinos', ...Array.from(new Set(extras))]
 }
 
 export function formatPrice(price: number): string {
