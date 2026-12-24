@@ -1,57 +1,87 @@
-export const colonias = [
+export type ColoniaAction = 'inquire' | 'catalog'
+
+export type ColoniaItem = {
+  id: string
+  name: string
+  image: string
+  copy: string
+  action: ColoniaAction
+  href: string
+  cta: string
+  enabled: boolean
+}
+
+export type FaqItem = {
+  question: string
+  answer: string
+}
+
+export type Testimonial = {
+  name: string
+  profile: string
+  comment: string
+}
+
+export const colonias: ColoniaItem[] = [
   {
     id: 'polanco',
     name: 'Polanco',
     image: '/images/colonias/polanco.jpg',
     copy: 'Calles arboladas, museos y una vida de barrio que se siente contenida. Ideal si buscas calma sin salir del poniente.',
-    action: 'inquire' as const,
+    action: 'inquire',
     href: '/agendar?colonia=Polanco',
     cta: 'Consultar esta zona',
+    enabled: true,
   },
   {
     id: 'condesa-roma',
     name: 'Condesa & Roma',
     image: '/images/colonias/condesa-roma.jpg',
     copy: 'Fachadas porfirianas, cafés de banqueta y un ritmo peatonal. El centro cultural de quienes quieren vivir la ciudad a pie.',
-    action: 'inquire' as const,
+    action: 'inquire',
     href: '/agendar?colonia=Condesa%20%26%20Roma',
     cta: 'Consultar esta zona',
+    enabled: true,
   },
   {
     id: 'juarez-bucareli',
     name: 'Juárez & Bucareli',
     image: '/images/colonias/juarez-bucareli.jpg',
     copy: 'A minutos de Reforma, con edificios nuevos y la ciudad histórica alrededor. Aquí están nuestros hogares en Bucareli 35.',
-    action: 'catalog' as const,
+    action: 'catalog',
     href: '/hogares?zona=Bucareli',
     cta: 'Ver hogares en Bucareli',
+    enabled: true,
   },
   {
     id: 'napoles-los-pinos',
     name: 'Nápoles & Los Pinos',
     image: '/images/colonias/napoles-los-pinos.jpg',
     copy: 'Residencial, bien conectado y con Periférico a la mano. Los Pinos suma mantenimiento incluido y amenidades de conjunto.',
-    action: 'catalog' as const,
+    action: 'catalog',
     href: '/hogares?zona=Los%20Pinos',
     cta: 'Ver hogares en Los Pinos',
+    enabled: true,
   },
   {
     id: 'toreo',
     name: 'Toreo',
     image: '/images/colonias/toreo.jpg',
     copy: 'Lomas de Sotelo, junto a Plaza Toreo. Torres con vista abierta, alberca climatizada y salida rápida a Periférico.',
-    action: 'catalog' as const,
+    action: 'catalog',
     href: '/hogares?zona=Toreo',
     cta: 'Ver hogares en Toreo',
+    enabled: true,
   },
   {
     id: 'santa-fe-coyoacan',
     name: 'Santa Fe & Coyoacán',
     image: '/images/colonias/santa-fe-coyoacan.jpg',
     copy: 'Dos ritmos distintos: corporativo y vertical al poniente, o barrio, plazas y sombra al sur. Te ayudamos a ubicar la siguiente opción.',
-    action: 'inquire' as const,
+    action: 'inquire',
     href: '/agendar?colonia=Santa%20Fe%20%26%20Coyoac%C3%A1n',
     cta: 'Consultar esta zona',
+    enabled: true,
   },
 ]
 
@@ -78,7 +108,7 @@ export const steps = [
   },
 ]
 
-export const faqs = [
+export const faqs: FaqItem[] = [
   {
     question: '¿Qué es Livora Living?',
     answer:

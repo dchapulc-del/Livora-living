@@ -20,6 +20,7 @@ export type AdminCatalog = {
   listings: AdminProperty[]
   siteConfig: SiteConfig
   storageConfigured: boolean
+  emailAlertsConfigured: boolean
 }
 
 export type PropertyDraft = {
@@ -41,6 +42,17 @@ export type PropertyDraft = {
   images: ListingImage[]
   promoBadge: string
   promoDetails: string
+  featured: boolean
+  petFriendly: boolean
+  parkingAvailable: boolean
+  maintenanceIncluded: boolean
+  parkingNote: string
+  petNote: string
+  furnishedNote: string
+  availableFrom: string
+  lat: string
+  lng: string
+  nearbyPoints: string
 }
 
 export const STATUS_LABELS: Record<ListingStatus, string> = {
@@ -72,6 +84,7 @@ export type AdminLeadsResponse = {
   leads: AdminLead[]
   newCount: number
   storageConfigured: boolean
+  emailAlertsConfigured: boolean
 }
 
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {

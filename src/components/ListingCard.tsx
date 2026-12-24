@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatPrice, type Listing } from '../data/listings'
+import { AvailabilityBadge } from './AvailabilityBadge'
 import { SafeImage } from './SafeImage'
 
 type ListingCardProps = {
@@ -26,6 +27,9 @@ export function ListingCard({ listing }: ListingCardProps) {
       </Link>
       <div className="flex flex-1 flex-col border-x border-b border-line px-5 py-5">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{listing.zone}</p>
+        <div className="mt-3">
+          <AvailabilityBadge availableFrom={listing.availableFrom} />
+        </div>
         {listing.promoBadge?.trim() ? (
           <p className="mt-3 inline-flex border border-line px-2.5 py-1 text-[11px] tracking-[0.04em] text-ink">
             {listing.promoBadge}

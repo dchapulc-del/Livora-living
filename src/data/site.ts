@@ -1,3 +1,7 @@
+import { colonias as defaultColonias, faqs as defaultFaqs, type ColoniaItem, type FaqItem, type Testimonial } from './content.js'
+
+export type { ColoniaItem, FaqItem, Testimonial }
+
 export type SiteConfig = {
   brandName: string
   phone: string
@@ -7,7 +11,20 @@ export type SiteConfig = {
   heroSubtitle: string
   footerText: string
   footerNote: string
+  logoUrl: string
+  accentColor: string
+  darkColor: string
+  heroImage: string
+  ga4MeasurementId: string
+  metaPixelId: string
+  faqs: FaqItem[]
+  colonias: ColoniaItem[]
+  testimonials: Testimonial[]
 }
+
+export const DEFAULT_ACCENT_COLOR = '#111111'
+export const DEFAULT_DARK_COLOR = '#f5f5f0'
+export const DEFAULT_HERO_IMAGE = '/images/hero/cdmx.jpg'
 
 export const defaultSiteConfig: SiteConfig = {
   brandName: 'Livora Living',
@@ -19,6 +36,91 @@ export const defaultSiteConfig: SiteConfig = {
   footerText:
     'Departamentos en Ciudad de México para estancias de un año. Un proceso de renta directo, con visitas presenciales y requisitos claros desde el inicio.',
   footerNote: 'Toreo · Bucareli · Los Pinos\nAtención para estancias de 12 meses.',
+  logoUrl: '',
+  accentColor: DEFAULT_ACCENT_COLOR,
+  darkColor: DEFAULT_DARK_COLOR,
+  heroImage: DEFAULT_HERO_IMAGE,
+  ga4MeasurementId: '',
+  metaPixelId: '',
+  faqs: defaultFaqs,
+  colonias: defaultColonias,
+  testimonials: [],
+}
+
+const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+
+function asHexColor(value: string | undefined, fallback: string): string {
+  const next = value?.trim() || ''
+  return HEX_COLOR.test(next) ? next : fallback
+}
+
+function slugifyId(value: string, fallback: string): string {
+  const slug = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+  return slug || fallback
+}
+
+function normalizeFaqs(input: unknown): FaqItem[] {
+  if (!Array.isArray(input)) return defaultSiteConfig.faqs
+  return input
+    .map((item) => {
+      const faq = (item ?? {}) as Partial<FaqItem>
+      return {
+        question: String(faq.question ?? '').trim(),
+        answer: String(faq.answer ?? '').trim(),
+      }
+    })
+    .filter((item) => item.question && item.answer)
+}
+
+function coloniaHref(item: Partial<ColoniaItem>): string {
+  const href = String(item.href ?? '').trim()
+  if (href.startsWith('/')) return href
+  const name = String(item.name ?? '').trim()
+  if (item.action === 'catalog') {
+    return `/hogares?zona=${encodeURIComponent(name)}`
+  }
+  return `/agendar?colonia=${encodeURIComponent(name)}`
+}
+
+function normalizeColonias(input: unknown): ColoniaItem[] {
+  if (!Array.isArray(input)) return defaultSiteConfig.colonias
+  return input
+    .map((item, index) => {
+      const colonia = (item ?? {}) as Partial<ColoniaItem>
+      const name = String(colonia.name ?? '').trim()
+      const action = colonia.action === 'catalog' ? 'catalog' : 'inquire'
+      return {
+        id: String(colonia.id ?? '').trim() || slugifyId(name, `colonia-${index + 1}`),
+        name,
+        image: String(colonia.image ?? '').trim(),
+        copy: String(colonia.copy ?? '').trim(),
+        action,
+        href: coloniaHref({ ...colonia, name, action }),
+        cta: String(colonia.cta ?? '').trim() || (action === 'catalog' ? 'Ver hogares' : 'Consultar esta zona'),
+        enabled: colonia.enabled !== false,
+      } satisfies ColoniaItem
+    })
+    .filter((item) => item.name)
+}
+
+function normalizeTestimonials(input: unknown): Testimonial[] {
+  if (!Array.isArray(input)) return []
+  return input
+    .map((item) => {
+      const testimonial = (item ?? {}) as Partial<Testimonial>
+      return {
+        name: String(testimonial.name ?? '').trim(),
+        profile: String(testimonial.profile ?? '').trim(),
+        comment: String(testimonial.comment ?? '').trim(),
+      }
+    })
+    .filter((item) => item.name && item.comment)
 }
 
 export function mergeSiteConfig(input?: Partial<SiteConfig> | null): SiteConfig {
@@ -33,5 +135,25 @@ export function mergeSiteConfig(input?: Partial<SiteConfig> | null): SiteConfig 
     heroSubtitle: input?.heroSubtitle?.trim() || defaultSiteConfig.heroSubtitle,
     footerText: input?.footerText?.trim() || defaultSiteConfig.footerText,
     footerNote: input?.footerNote?.trim() || defaultSiteConfig.footerNote,
+    logoUrl: input?.logoUrl?.trim() ?? defaultSiteConfig.logoUrl,
+    accentColor: asHexColor(input?.accentColor, defaultSiteConfig.accentColor),
+    darkColor: asHexColor(input?.darkColor, defaultSiteConfig.darkColor),
+    heroImage: input?.heroImage?.trim() || defaultSiteConfig.heroImage,
+    ga4MeasurementId: input?.ga4MeasurementId?.trim() ?? defaultSiteConfig.ga4MeasurementId,
+    metaPixelId: input?.metaPixelId?.trim() ?? defaultSiteConfig.metaPixelId,
+    faqs: input && 'faqs' in input ? normalizeFaqs(input.faqs) : defaultSiteConfig.faqs,
+    colonias: input && 'colonias' in input ? normalizeColonias(input.colonias) : defaultSiteConfig.colonias,
+    testimonials:
+      input && 'testimonials' in input ? normalizeTestimonials(input.testimonials) : defaultSiteConfig.testimonials,
   }
+}
+
+export function isDarkColor(value: string): boolean {
+  const hex = value.replace('#', '')
+  const full = hex.length === 3 ? hex.split('').map((char) => char + char).join('') : hex
+  if (full.length !== 6) return false
+  const r = Number.parseInt(full.slice(0, 2), 16)
+  const g = Number.parseInt(full.slice(2, 4), 16)
+  const b = Number.parseInt(full.slice(4, 6), 16)
+  return (r * 299 + g * 587 + b * 114) / 1000 < 150
 }

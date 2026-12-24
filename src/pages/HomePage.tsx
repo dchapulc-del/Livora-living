@@ -6,7 +6,7 @@ import { ListingCard } from '../components/ListingCard'
 import { SafeImage } from '../components/SafeImage'
 import { SearchBar } from '../components/SearchBar'
 import { useSiteData } from '../context/useSiteData'
-import { colonias, steps } from '../data/content'
+import { steps } from '../data/content'
 import { catalogPath, emptyFilters, type CatalogFilters } from '../lib/filters'
 
 export function HomePage() {
@@ -14,13 +14,15 @@ export function HomePage() {
   const { listings, siteConfig } = useSiteData()
   const [filters, setFilters] = useState<CatalogFilters>(emptyFilters)
   const featured = listings.filter((listing) => listing.featured)
+  const colonias = siteConfig.colonias.filter((colonia) => colonia.enabled)
+  const testimonials = siteConfig.testimonials
 
   return (
     <main>
       <DocumentTitle title={`${siteConfig.brandName} | ${siteConfig.heroHeadline}`} />
       <section className="relative min-h-[100svh] overflow-hidden">
         <SafeImage
-          src="/images/hero/cdmx.jpg"
+          src={siteConfig.heroImage}
           alt="Vista de la Ciudad de México"
           loading="eager"
           className="absolute inset-0 h-full w-full object-cover"
@@ -109,12 +111,30 @@ export function HomePage() {
         </div>
       </section>
 
+      {testimonials.length > 0 ? (
+        <section className="bg-stone py-20 lg:py-28">
+          <div className="mx-auto max-w-6xl px-5 lg:px-8">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Voces de quienes ya rentaron</p>
+            <h2 className="mt-3 font-display text-3xl text-ink md:text-4xl">Testimonios</h2>
+            <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {testimonials.map((item) => (
+                <article key={`${item.name}-${item.comment}`} className="border border-line bg-paper px-6 py-7">
+                  <p className="text-sm leading-7 text-muted">“{item.comment}”</p>
+                  <p className="mt-6 font-display text-xl text-ink">{item.name}</p>
+                  {item.profile ? <p className="mt-1 text-sm text-muted">{item.profile}</p> : null}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section id="preguntas" className="scroll-mt-24 bg-stone py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-5 lg:px-8">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Dudas frecuentes</p>
           <h2 className="mt-3 font-display text-3xl text-ink md:text-4xl">Preguntas frecuentes</h2>
           <div className="mt-10">
-            <FaqAccordion />
+            <FaqAccordion items={siteConfig.faqs} />
           </div>
         </div>
       </section>

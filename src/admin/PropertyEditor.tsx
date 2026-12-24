@@ -19,6 +19,7 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
   const [uploading, setUploading] = useState(false)
   const [photoError, setPhotoError] = useState('')
   const [manualUrl, setManualUrl] = useState('')
+  const [uploadNote, setUploadNote] = useState('')
 
   function update<K extends keyof PropertyDraft>(key: K, value: PropertyDraft[K]) {
     onChange({ ...draft, [key]: value })
@@ -34,14 +35,12 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
           throw new Error('Solo se aceptan imágenes JPG, PNG o WebP.')
         }
-        if (file.size > 4 * 1024 * 1024) {
-          throw new Error('Cada imagen debe pesar máximo 4 MB.')
-        }
-        const url = await uploadImage(file)
+        const uploadedImage = await uploadImage(file, 'photo')
         uploaded.push({
-          src: url,
+          src: uploadedImage.url,
           alt: `${draft.title || 'Propiedad'}, fotografía`,
         })
+        if (uploadedImage.savedLabel) setUploadNote(uploadedImage.savedLabel)
       }
       update('images', [...draft.images, ...uploaded])
     } catch (err) {
@@ -186,7 +185,64 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
               <option value="rented">Rentada</option>
             </select>
           </label>
+          <Field
+            label="Disponibilidad"
+            value={draft.availableFrom}
+            onChange={(value) => update('availableFrom', value)}
+          />
+          <Field label="Latitud" value={draft.lat} onChange={(value) => update('lat', value)} />
+          <Field label="Longitud" value={draft.lng} onChange={(value) => update('lng', value)} />
         </div>
+
+        <div className="mt-5 grid gap-3 border border-line bg-white px-4 py-4 sm:grid-cols-2">
+          <Check label="Propiedad sugerida / destacada" checked={draft.featured} onChange={(value) => update('featured', value)} />
+          <Check label="Pet friendly" checked={draft.petFriendly} onChange={(value) => update('petFriendly', value)} />
+          <Check
+            label="Estacionamiento incluido"
+            checked={draft.parkingAvailable}
+            onChange={(value) => update('parkingAvailable', value)}
+          />
+          <Check
+            label="Mantenimiento incluido"
+            checked={draft.maintenanceIncluded}
+            onChange={(value) => update('maintenanceIncluded', value)}
+          />
+        </div>
+
+        <label className="mt-5 block">
+          <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Estacionamiento</span>
+          <textarea
+            value={draft.parkingNote}
+            onChange={(event) => update('parkingNote', event.target.value)}
+            className="min-h-20 w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+          />
+        </label>
+        <label className="mt-5 block">
+          <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Política de mascotas</span>
+          <textarea
+            value={draft.petNote}
+            onChange={(event) => update('petNote', event.target.value)}
+            className="min-h-20 w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+          />
+        </label>
+        <label className="mt-5 block">
+          <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Mobiliario</span>
+          <textarea
+            value={draft.furnishedNote}
+            onChange={(event) => update('furnishedNote', event.target.value)}
+            className="min-h-20 w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+          />
+        </label>
+        <label className="mt-5 block">
+          <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">
+            Puntos cercanos, uno por línea: nombre | lat | lng
+          </span>
+          <textarea
+            value={draft.nearbyPoints}
+            onChange={(event) => update('nearbyPoints', event.target.value)}
+            className="min-h-28 w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+          />
+        </label>
 
         <div className="mt-5 border border-line bg-white px-4 py-4">
           <div className="flex items-start justify-between gap-4">
@@ -278,6 +334,7 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
           </div>
 
           {photoError ? <p className="mt-3 text-sm">{photoError}</p> : null}
+          {uploadNote ? <p className="mt-3 text-sm text-muted">{uploadNote}</p> : null}
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {draft.images.map((image, index) => (
@@ -315,6 +372,23 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
         </div>
       </form>
     </div>
+  )
+}
+
+function Check({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (value: boolean) => void
+}) {
+  return (
+    <label className="flex items-center gap-3 text-sm">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      {label}
+    </label>
   )
 }
 

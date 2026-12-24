@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useSiteData } from '../context/useSiteData'
 import { inquiryWhatsappMessage, whatsappHref } from '../data/contact'
+import { trackLead, trackWhatsappClick } from '../lib/analytics'
 import { ContactActions } from './ContactActions'
 
 type InquiryFormProps = {
@@ -108,6 +109,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
         throw new Error(data.error || 'No pudimos guardar tu solicitud.')
       }
 
+      trackLead({ listingTitle, listingSlug })
       setSubmitted(true)
     } catch (err) {
       const message =
@@ -137,6 +139,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           href={whatsappLink}
           target="_blank"
           rel="noreferrer"
+          onClick={() => trackWhatsappClick({ listingTitle })}
           className="mt-8 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper sm:w-auto"
         >
           Continuar por WhatsApp
@@ -254,6 +257,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           href={whatsappLink}
           target="_blank"
           rel="noreferrer"
+          onClick={() => trackWhatsappClick({ listingTitle })}
           className="mt-4 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper"
         >
           Continuar por WhatsApp

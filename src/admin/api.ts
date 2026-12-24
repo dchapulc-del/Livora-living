@@ -1,4 +1,5 @@
-import type { ListingImage, ListingStatus } from '../data/listings'
+import type { ListingImage, ListingStatus, NearbyPoint } from '../data/listings'
+import { compressImage, type CompressKind } from './compressImage'
 import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../data/site'
 import type {
   AdminCatalog,
@@ -52,6 +53,7 @@ export async function fetchAdminCatalog(): Promise<AdminCatalog> {
     listings: data.listings ?? [],
     siteConfig: mergeSiteConfig(data.siteConfig ?? defaultSiteConfig),
     storageConfigured: Boolean(data.storageConfigured),
+    emailAlertsConfigured: Boolean(data.emailAlertsConfigured),
   }
 }
 
@@ -94,6 +96,7 @@ export async function fetchAdminLeads(): Promise<AdminLeadsResponse> {
     leads: data.leads ?? [],
     newCount: data.newCount ?? 0,
     storageConfigured: Boolean(data.storageConfigured),
+    emailAlertsConfigured: Boolean(data.emailAlertsConfigured),
   }
 }
 
@@ -109,6 +112,7 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
     leads: data.leads ?? [],
     newCount: data.newCount ?? 0,
     storageConfigured: true,
+    emailAlertsConfigured: false,
   }
 }
 
@@ -124,6 +128,7 @@ export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
     leads: data.leads ?? [],
     newCount: data.newCount ?? 0,
     storageConfigured: true,
+    emailAlertsConfigured: false,
   }
 }
 
@@ -138,20 +143,47 @@ export async function saveSettings(siteConfig: SiteConfig): Promise<SiteConfig> 
   return mergeSiteConfig(data.siteConfig)
 }
 
-export async function uploadImage(file: File): Promise<string> {
-  const dataBase64 = await fileToBase64(file)
+export async function uploadImage(
+  file: File,
+  kind: CompressKind = 'photo',
+): Promise<{ url: string; savedLabel: string }> {
+  const compressed = await compressImage(file, kind)
+  const dataBase64 = await fileToBase64(compressed.file)
   const response = await fetch('/api/admin/upload', {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      filename: file.name,
-      contentType: file.type,
+      filename: compressed.file.name,
+      contentType: compressed.file.type,
       dataBase64,
     }),
   })
   const data = await parseResponse<{ url: string }>(response)
-  return data.url
+  return { url: data.url, savedLabel: compressed.savedLabel }
+}
+
+function parseNearbyPoints(value: string): NearbyPoint[] {
+  return value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, lat, lng] = line.split('|').map((part) => part.trim())
+      const parsedLat = lat ? Number(lat) : Number.NaN
+      const parsedLng = lng ? Number(lng) : Number.NaN
+      return {
+        name: name || line,
+        lat: Number.isFinite(parsedLat) ? parsedLat : null,
+        lng: Number.isFinite(parsedLng) ? parsedLng : null,
+      }
+    })
+}
+
+function nearbyPointsToText(points?: NearbyPoint[]): string {
+  return (points ?? [])
+    .map((point) => [point.name, point.lat ?? '', point.lng ?? ''].join(' | '))
+    .join('\n')
 }
 
 function fileToBase64(file: File): Promise<string> {
@@ -186,6 +218,17 @@ export function propertyToDraft(property?: AdminProperty): PropertyDraft {
     images: property?.images ?? [],
     promoBadge: property?.promoBadge ?? '',
     promoDetails: property?.promoDetails ?? '',
+    featured: property?.featured ?? false,
+    petFriendly: property?.petFriendly ?? false,
+    parkingAvailable: property?.parkingAvailable ?? false,
+    maintenanceIncluded: property?.maintenanceIncluded ?? false,
+    parkingNote: property?.parkingNote ?? '',
+    petNote: property?.petNote ?? '',
+    furnishedNote: property?.furnishedNote ?? '',
+    availableFrom: property?.availableFrom ?? 'Inmediata',
+    lat: property?.lat != null ? String(property.lat) : '',
+    lng: property?.lng != null ? String(property.lng) : '',
+    nearbyPoints: nearbyPointsToText(property?.nearbyPoints),
   }
 }
 
@@ -212,9 +255,11 @@ export function draftToProperty(draft: PropertyDraft, current?: AdminProperty): 
     minStay: draft.minStay.trim() || '12 meses',
     requirements: draft.requirements.trim() || 'Aval o póliza jurídica',
     furnished: draft.furnished,
-    furnishedNote: draft.furnished
-      ? current?.furnishedNote || 'Departamento amueblado.'
-      : current?.furnishedNote || 'Consulta opciones de mobiliario al agendar tu visita.',
+    furnishedNote:
+      draft.furnishedNote.trim() ||
+      (draft.furnished
+        ? 'Departamento amueblado.'
+        : 'Consulta opciones de mobiliario al agendar tu visita.'),
     status: draft.status as ListingStatus,
     description: draft.description
       .split(/\n{2,}/)
@@ -228,5 +273,15 @@ export function draftToProperty(draft: PropertyDraft, current?: AdminProperty): 
     summary: current?.summary || draft.description.split('\n')[0] || draft.title,
     promoBadge: draft.promoBadge.trim(),
     promoDetails: draft.promoDetails.trim(),
+    featured: draft.featured,
+    petFriendly: draft.petFriendly,
+    parkingAvailable: draft.parkingAvailable,
+    maintenanceIncluded: draft.maintenanceIncluded,
+    parkingNote: draft.parkingNote.trim(),
+    petNote: draft.petNote.trim(),
+    availableFrom: draft.availableFrom.trim() || 'Inmediata',
+    lat: draft.lat.trim() ? Number(draft.lat) : null,
+    lng: draft.lng.trim() ? Number(draft.lng) : null,
+    nearbyPoints: parseNearbyPoints(draft.nearbyPoints),
   }
 }

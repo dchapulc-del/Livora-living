@@ -8,6 +8,12 @@ export type ListingImage = {
   alt: string
 }
 
+export type NearbyPoint = {
+  name: string
+  lat: number | null
+  lng: number | null
+}
+
 export type Listing = {
   slug: string
   title: string
@@ -39,6 +45,10 @@ export type Listing = {
   areaM2?: number | null
   promoBadge?: string
   promoDetails?: string
+  availableFrom?: string
+  lat?: number | null
+  lng?: number | null
+  nearbyPoints?: NearbyPoint[]
 }
 
 export const BUCARELI_PROMO_BADGE = 'Múdate en diciembre, paga hasta enero'
@@ -99,7 +109,40 @@ const losPinosAmenities = [
   'Seguridad',
 ]
 
-export const listings: Listing[] = [
+const bucareliLocation = {
+  lat: 19.433252,
+  lng: -99.150835,
+  nearbyPoints: [
+    { name: 'Metro Juárez (Línea 3)', lat: 19.433167, lng: -99.147792 },
+    { name: 'Metro Hidalgo (Líneas 2 y 3)', lat: 19.437295, lng: -99.147105 },
+    { name: 'Metro Revolución (Línea 2)', lat: 19.4392, lng: -99.154347 },
+    { name: 'Monumento a la Revolución', lat: 19.436179, lng: -99.154629 },
+    { name: 'Alameda Central', lat: 19.435556, lng: -99.143889 },
+  ] satisfies NearbyPoint[],
+}
+
+const toreoLocation = {
+  lat: 19.4544,
+  lng: -99.2191,
+  nearbyPoints: [
+    { name: 'Metro Cuatro Caminos / Toreo (Línea 2)', lat: 19.459592, lng: -99.215899 },
+    { name: 'Toreo Parque Central', lat: 19.453979, lng: -99.219054 },
+    { name: 'Periférico Blvd. Manuel Ávila Camacho', lat: 19.454722, lng: -99.219123 },
+  ] satisfies NearbyPoint[],
+}
+
+const losPinosLocation = {
+  lat: 19.391851,
+  lng: -99.189211,
+  nearbyPoints: [
+    { name: 'Metro San Pedro de los Pinos (Línea 7)', lat: 19.391275, lng: -99.186051 },
+    { name: 'Metro Constituyentes (Línea 7)', lat: 19.411858, lng: -99.191265 },
+    { name: 'Metro Chapultepec (Línea 1)', lat: 19.420783, lng: -99.176288 },
+    { name: 'Los Pinos, Bosque de Chapultepec', lat: 19.41362, lng: -99.19188 },
+  ] satisfies NearbyPoint[],
+}
+
+const listingsSeed: Listing[] = [
   {
     slug: 'toreo-2-habitaciones',
     title: 'Toreo – 2 Habitaciones',
@@ -139,6 +182,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/IMG_8604-scaled.jpeg',
     ]),
     featured: true,
+    availableFrom: 'Inmediata',
+    ...toreoLocation,
   },
   {
     slug: 'toreo-loft',
@@ -178,6 +223,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/2025/04/IMG_8561-scaled.jpeg',
     ]),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...toreoLocation,
   },
   {
     slug: 'toreo-1-hab',
@@ -217,6 +264,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/IMG_8570-de-tamano-grande.jpeg',
     ]),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...toreoLocation,
   },
   {
     slug: 'bucareli-2-habitaciones',
@@ -267,6 +316,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/Nomad-Bucareli35-4674-de-tamano-grande.png',
     ]),
     featured: true,
+    availableFrom: 'Inmediata',
+    ...bucareliLocation,
   },
   {
     slug: 'bucareli-loft',
@@ -312,6 +363,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/Nomad-Bucareli35-4693-de-tamano-grande-1.png',
     ]),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...bucareliLocation,
   },
   {
     slug: 'bucareli-1-habitacion',
@@ -359,6 +412,8 @@ export const listings: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/Nomad-Bucareli35-4693-de-tamano-grande-2.png',
     ]),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...bucareliLocation,
   },
   {
     slug: 'los-pinos-2-hab',
@@ -390,6 +445,8 @@ export const listings: Listing[] = [
     ],
     images: gallery('los-pinos-2-hab', 13, 'Los Pinos – 2 Hab'),
     featured: true,
+    availableFrom: 'Inmediata',
+    ...losPinosLocation,
   },
   {
     slug: 'los-pinos-1-hab',
@@ -421,6 +478,8 @@ export const listings: Listing[] = [
     ],
     images: gallery('los-pinos-1-hab', 9, 'Los Pinos – 1 Hab'),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...losPinosLocation,
   },
   {
     slug: 'los-pinos-loft',
@@ -451,8 +510,16 @@ export const listings: Listing[] = [
     ],
     images: gallery('los-pinos-loft', 8, 'Los Pinos – Loft'),
     featured: false,
+    availableFrom: 'Inmediata',
+    ...losPinosLocation,
   },
 ]
+
+export const listings: Listing[] = listingsSeed
+
+export function seedListingBySlug(slug: string): Listing | undefined {
+  return listings.find((listing) => listing.slug === slug)
+}
 
 export const zones: Array<ZoneId | 'Todas'> = ['Todas', 'Toreo', 'Bucareli', 'Los Pinos']
 

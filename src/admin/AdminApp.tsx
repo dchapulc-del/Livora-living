@@ -33,6 +33,7 @@ export function AdminApp() {
   const [newLeadsCount, setNewLeadsCount] = useState(0)
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
   const [storageConfigured, setStorageConfigured] = useState(false)
+  const [emailAlertsConfigured, setEmailAlertsConfigured] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editor, setEditor] = useState<PropertyDraft | null>(null)
@@ -49,6 +50,7 @@ export function AdminApp() {
     setListings(catalog.listings)
     setSiteConfig(catalog.siteConfig)
     setStorageConfigured(catalog.storageConfigured)
+    setEmailAlertsConfigured(catalog.emailAlertsConfigured)
   }
 
   async function loadLeads() {
@@ -56,6 +58,7 @@ export function AdminApp() {
     setLeads(data.leads)
     setNewLeadsCount(data.newCount)
     setStorageConfigured((current) => current || data.storageConfigured)
+    setEmailAlertsConfigured(data.emailAlertsConfigured)
   }
 
   async function refreshSession() {
@@ -251,6 +254,7 @@ export function AdminApp() {
           <LeadsPanel
             leads={leads}
             storageConfigured={storageConfigured}
+            emailAlertsConfigured={emailAlertsConfigured}
             brandName={siteConfig.brandName}
             onStatusChange={(lead, status) => void handleLeadStatusChange(lead, status)}
             onDelete={setPendingLeadDelete}
@@ -262,6 +266,7 @@ export function AdminApp() {
             saving={saving}
             error={settingsError}
             saved={settingsSaved}
+            emailAlertsConfigured={emailAlertsConfigured}
             onSave={(next) => void handleSaveSettings(next)}
           />
         )}

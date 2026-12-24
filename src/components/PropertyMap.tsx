@@ -1,0 +1,112 @@
+import { useEffect, useRef } from 'react'
+import type { NearbyPoint } from '../data/listings'
+import 'leaflet/dist/leaflet.css'
+
+type PropertyMapProps = {
+  title: string
+  address: string
+  lat?: number | null
+  lng?: number | null
+  nearbyPoints?: NearbyPoint[]
+}
+
+export function PropertyMap({ title, address, lat, lng, nearbyPoints = [] }: PropertyMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const hasCoords = typeof lat === 'number' && typeof lng === 'number'
+
+  useEffect(() => {
+    if (!hasCoords || !containerRef.current) return undefined
+    let cancelled = false
+    let map: import('leaflet').Map | null = null
+
+    async function setup() {
+      const leaflet = await import('leaflet')
+      if (cancelled || !containerRef.current || typeof lat !== 'number' || typeof lng !== 'number') return
+
+      map = leaflet.map(containerRef.current, {
+        scrollWheelZoom: false,
+        attributionControl: true,
+      }).setView([lat, lng], 15)
+
+      leaflet
+        .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          maxZoom: 19,
+        })
+        .addTo(map)
+
+      const buildingIcon = leaflet.divIcon({
+        className: '',
+        html: '<span style="display:block;width:14px;height:14px;border-radius:999px;background:#111;border:2px solid #fff;box-shadow:0 0 0 1px #111"></span>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      })
+      const nearbyIcon = leaflet.divIcon({
+        className: '',
+        html: '<span style="display:block;width:10px;height:10px;border-radius:999px;background:#5c5c57;border:2px solid #fff"></span>',
+        iconSize: [10, 10],
+        iconAnchor: [5, 5],
+      })
+
+      leaflet.marker([lat, lng], { icon: buildingIcon }).addTo(map).bindPopup(title)
+
+      const bounds = leaflet.latLngBounds([[lat, lng]])
+      for (const point of nearbyPoints) {
+        if (typeof point.lat !== 'number' || typeof point.lng !== 'number') continue
+        leaflet.marker([point.lat, point.lng], { icon: nearbyIcon }).addTo(map).bindPopup(point.name)
+        bounds.extend([point.lat, point.lng])
+      }
+      if (nearbyPoints.some((point) => typeof point.lat === 'number' && typeof point.lng === 'number')) {
+        map.fitBounds(bounds.pad(0.18))
+      }
+    }
+
+    void setup()
+    return () => {
+      cancelled = true
+      map?.remove()
+    }
+  }, [hasCoords, lat, lng, nearbyPoints, title])
+
+  if (!hasCoords) {
+    return (
+      <section className="mt-10 border border-line bg-white px-5 py-6">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
+        <h2 className="mt-3 font-display text-2xl text-ink">Cómo llegar</h2>
+        <p className="mt-3 text-sm leading-7 text-muted">{address}</p>
+      </section>
+    )
+  }
+
+  const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
+
+  return (
+    <section className="mt-10">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
+          <h2 className="mt-3 font-display text-2xl text-ink">Mapa y puntos cercanos</h2>
+          <p className="mt-2 text-sm text-muted">{address}</p>
+        </div>
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex border border-ink px-4 py-2.5 text-sm text-ink"
+        >
+          Abrir en Google Maps
+        </a>
+      </div>
+      <div ref={containerRef} className="mt-5 h-[320px] w-full border border-line bg-stone md:h-[380px]" />
+      {nearbyPoints.length > 0 ? (
+        <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
+          {nearbyPoints.map((point) => (
+            <li key={`${point.name}-${point.lat}-${point.lng}`} className="border-b border-line py-2">
+              {point.name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  )
+}

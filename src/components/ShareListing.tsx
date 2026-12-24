@@ -1,0 +1,52 @@
+import { useState } from 'react'
+type ShareListingProps = {
+  title: string
+  brandName: string
+}
+
+export function ShareListing({ title, brandName }: ShareListingProps) {
+  const [copied, setCopied] = useState(false)
+  const url = typeof window === 'undefined' ? '' : window.location.href
+  const text = `${title} en ${brandName}`
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  async function shareNative() {
+    if (!navigator.share) {
+      await copyLink()
+      return
+    }
+    try {
+      await navigator.share({ title: text, text, url })
+    } catch {
+      // El visitante canceló el diálogo de compartir.
+    }
+  }
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-3">
+      <button type="button" onClick={() => void shareNative()} className="border border-ink px-4 py-2.5 text-sm text-ink">
+        Compartir
+      </button>
+      <button type="button" onClick={() => void copyLink()} className="border border-line px-4 py-2.5 text-sm text-ink">
+        {copied ? 'Enlace copiado' : 'Copiar enlace'}
+      </button>
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
+        target="_blank"
+        rel="noreferrer"
+        className="border border-line px-4 py-2.5 text-sm text-ink"
+      >
+        WhatsApp
+      </a>
+    </div>
+  )
+}

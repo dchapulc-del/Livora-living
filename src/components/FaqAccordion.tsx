@@ -1,12 +1,17 @@
 import { useState } from 'react'
-import { faqs } from '../data/content'
+import type { FaqItem } from '../data/content'
+import { faqs as defaultFaqs } from '../data/content'
 
-export function FaqAccordion() {
+export function FaqAccordion({ items = defaultFaqs }: { items?: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(0)
+
+  if (items.length === 0) {
+    return <p className="text-sm text-muted">Pronto publicaremos las preguntas frecuentes.</p>
+  }
 
   return (
     <div className="divide-y divide-line border-y border-line">
-      {faqs.map((item, index) => {
+      {items.map((item, index) => {
         const isOpen = open === index
         return (
           <div key={item.question}>

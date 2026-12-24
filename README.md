@@ -28,3 +28,5 @@ El acceso privado está en `/admin`. En Vercel deben existir:
 - `ADMIN_PASSWORD_HASH` con formato `scrypt:<saltHex>:<hashHex>`
 
 Las solicitudes del formulario se guardan cifradas, cada una en su propio archivo dentro de Vercel Blob. `ADMIN_SESSION_SECRET` también se usa para derivar la clave de cifrado; no la cambies sin un plan de migración.
+
+Para avisar por correo cuando entra un lead, configura `RESEND_API_KEY`. El destinatario sale de `LEAD_NOTIFICATION_EMAIL`, del correo del sitio o de `ADMIN_EMAIL`. El remitente se puede cambiar con `LEAD_FROM_EMAIL`.
