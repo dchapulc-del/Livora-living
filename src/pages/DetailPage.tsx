@@ -15,10 +15,19 @@ export function DetailPage() {
     return (
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-32 text-center">
         <DocumentTitle title={`Hogar no encontrado | ${siteConfig.brandName}`} />
-        <h1 className="font-display text-3xl md:text-4xl">No encontramos ese hogar</h1>
-        <Link to="/hogares" className="mt-6 inline-block text-sm underline underline-offset-4">
-          Volver al catálogo
-        </Link>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{siteConfig.brandName}</p>
+        <h1 className="mt-3 font-display text-3xl md:text-4xl">No encontramos ese hogar</h1>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted">
+          Puede que ya no esté disponible o que el enlace haya cambiado.
+        </p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/hogares" className="bg-ink px-5 py-3 text-sm text-paper">
+            Ver hogares
+          </Link>
+          <Link to="/" className="border border-ink px-5 py-3 text-sm text-ink">
+            Volver al inicio
+          </Link>
+        </div>
       </main>
     )
   }
@@ -134,20 +143,49 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
             ))}
           </div>
 
-          <dl className="mt-8 grid gap-4 border-y border-line py-6 text-sm">
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Estacionamiento</dt>
-              <dd className="mt-1 text-ink">{listing.parkingNote}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mascotas</dt>
-              <dd className="mt-1 text-ink">{listing.petNote}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mobiliario</dt>
-              <dd className="mt-1 text-ink">{listing.furnishedNote}</dd>
-            </div>
-          </dl>
+          <div className="mt-8 border border-line bg-stone px-4 py-4">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Requisito de arrendamiento</p>
+            <p className="mt-2 text-sm leading-7 text-ink">
+              {listing.requirements?.trim() || 'Aval o póliza jurídica, según el arrendador'}
+            </p>
+          </div>
+
+          <section className="mt-8 border-y border-line py-6">
+            <h2 className="font-display text-2xl text-ink">Desglose y condiciones</h2>
+            <dl className="mt-5 grid gap-4 text-sm">
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Renta mensual</dt>
+                <dd className="mt-1 text-ink">{formatPrice(listing.price)} / mes</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mantenimiento</dt>
+                <dd className="mt-1 text-ink">
+                  {listing.maintenanceIncluded
+                    ? 'El mantenimiento está incluido en la renta.'
+                    : 'El mantenimiento no está incluido en la renta; el monto se confirma al agendar la visita.'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Depósito y contrato</dt>
+                <dd className="mt-1 text-ink">
+                  El depósito y las condiciones se confirman al firmar. La estancia mínima publicada es{' '}
+                  {listing.minStay?.trim() || '12 meses'}.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Estacionamiento</dt>
+                <dd className="mt-1 text-ink">{listing.parkingNote}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mascotas</dt>
+                <dd className="mt-1 text-ink">{listing.petNote}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mobiliario</dt>
+                <dd className="mt-1 text-ink">{listing.furnishedNote}</dd>
+              </div>
+            </dl>
+          </section>
 
           <div className="mt-8">
             <h2 className="font-display text-2xl text-ink">Amenidades</h2>

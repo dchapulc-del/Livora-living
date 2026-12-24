@@ -26,6 +26,8 @@ export function Footer() {
             <a href="/#como-funciona">Cómo funciona</a>
             <a href="/#preguntas">Preguntas frecuentes</a>
             <Link to="/agendar">Agendar visita</Link>
+            <Link to="/aviso-de-privacidad">Aviso de privacidad</Link>
+            <Link to="/terminos">Términos y condiciones</Link>
           </div>
         </div>
         <div>
@@ -62,9 +64,17 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <p>© 2026 {siteConfig.brandName}</p>
-          <Link to="/admin" className="text-muted/80 hover:text-ink">
-            Acceso propietario
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link to="/aviso-de-privacidad" className="hover:text-ink">
+              Aviso de privacidad
+            </Link>
+            <Link to="/terminos" className="hover:text-ink">
+              Términos y condiciones
+            </Link>
+            <Link to="/admin" className="text-muted/80 hover:text-ink">
+              Acceso propietario
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

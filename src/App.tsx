@@ -8,6 +8,8 @@ import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
 import { InquiryPage } from './pages/InquiryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
 
 function PublicShell() {
   return (
@@ -19,6 +21,8 @@ function PublicShell() {
           <Route path="/hogares" element={<CatalogPage />} />
           <Route path="/hogares/:slug" element={<DetailPage />} />
           <Route path="/agendar" element={<InquiryPage />} />
+          <Route path="/aviso-de-privacidad" element={<PrivacyPage />} />
+          <Route path="/terminos" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

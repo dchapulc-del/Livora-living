@@ -26,3 +26,5 @@ El acceso privado está en `/admin`. En Vercel deben existir:
 - `ADMIN_SESSION_SECRET`
 - `ADMIN_EMAIL`
 - `ADMIN_PASSWORD_HASH` con formato `scrypt:<saltHex>:<hashHex>`
+
+Las solicitudes del formulario se guardan cifradas, cada una en su propio archivo dentro de Vercel Blob. `ADMIN_SESSION_SECRET` también se usa para derivar la clave de cifrado; no la cambies sin un plan de migración.
