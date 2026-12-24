@@ -24,7 +24,7 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
     ? 'block text-[11px] font-medium tracking-[0.04em] text-white/70'
     : 'block text-[11px] font-medium tracking-[0.04em] text-muted'
   const segmentClass = isHero
-    ? 'relative flex min-w-0 flex-1 cursor-pointer flex-col justify-center rounded-xl px-4 py-2.5 transition hover:bg-white/10 md:rounded-full md:px-5'
+    ? 'relative flex min-w-0 flex-1 cursor-pointer flex-col justify-center rounded-xl px-5 py-3 transition hover:bg-white/10 md:rounded-full md:px-6 md:py-3.5'
     : 'relative flex min-w-0 flex-1 cursor-pointer flex-col justify-center rounded-xl px-4 py-2.5 transition hover:bg-stone md:rounded-full md:px-5'
 
   return (
@@ -82,21 +82,23 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
             </select>
             <Chevron tone={tone} />
           </label>
-          <label className={segmentClass}>
-            <span className={labelClass}>Presupuesto</span>
-            <select
-              className={fieldClass}
-              value={filters.max}
-              onChange={(event) => onChange({ ...filters, max: event.target.value })}
-            >
-              {budgetOptions.map((option) => (
-                <option className={optionClass} key={option.label} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <Chevron tone={tone} />
-          </label>
+          {isHero ? null : (
+            <label className={segmentClass}>
+              <span className={labelClass}>Presupuesto</span>
+              <select
+                className={fieldClass}
+                value={filters.max}
+                onChange={(event) => onChange({ ...filters, max: event.target.value })}
+              >
+                {budgetOptions.map((option) => (
+                  <option className={optionClass} key={option.label} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Chevron tone={tone} />
+            </label>
+          )}
           <div className="flex shrink-0 items-center p-1 md:pl-2">
             <button
               type="submit"
