@@ -50,6 +50,49 @@ export function defaultWhatsappMessage(options?: {
   return `Hola, me gustaría agendar una visita con ${brand}.`
 }
 
+export function inquiryWhatsappMessage(options: {
+  nombre: string
+  correo: string
+  whatsapp: string
+  mudanza: string
+  plazo: string
+  mensaje?: string
+  listingTitle?: string
+  zone?: string
+  brandName?: string
+}): string {
+  const brand = options.brandName?.trim() || defaultSiteConfig.brandName
+  const interest = options.listingTitle?.trim()
+    ? options.listingTitle.trim()
+    : options.zone?.trim()
+      ? `una visita en ${options.zone.trim()}`
+      : 'una consulta general'
+  const lines = [
+    `Hola, soy ${options.nombre.trim()}. Envié una solicitud en ${brand} sobre ${interest}.`,
+    `WhatsApp: ${options.whatsapp.trim()}`,
+    `Correo: ${options.correo.trim()}`,
+    `Fecha estimada de mudanza: ${options.mudanza}`,
+    `Plazo deseado: ${options.plazo} meses`,
+  ]
+  if (options.mensaje?.trim()) {
+    lines.push(`Mensaje: ${options.mensaje.trim()}`)
+  }
+  return lines.join('\n')
+}
+
+export function leadWhatsappMessage(options: {
+  nombre: string
+  listingTitle?: string
+  brandName?: string
+}): string {
+  const brand = options.brandName?.trim() || defaultSiteConfig.brandName
+  const firstName = options.nombre.trim().split(/\s+/)[0] || options.nombre.trim()
+  if (options.listingTitle?.trim() && options.listingTitle.trim() !== 'Consulta general') {
+    return `Hola ${firstName}, te escribo de ${brand} sobre tu solicitud para ${options.listingTitle.trim()}.`
+  }
+  return `Hola ${firstName}, te escribo de ${brand} sobre tu solicitud de visita.`
+}
+
 export function contactFromConfig(config: SiteConfig) {
   return {
     phoneDisplay: phoneDisplay(config.phone),

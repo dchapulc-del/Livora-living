@@ -1,5 +1,7 @@
 import { listings as defaultListings, type Listing, type UnitType, type ZoneId } from '../data/listings'
 
+export const ABOVE_BUDGET_VALUE = '35000+'
+
 export type CatalogFilters = {
   zona: string
   tipo: string
@@ -52,8 +54,12 @@ export function matchesFilters(listing: Listing, filters: CatalogFilters): boole
   if (filters.zona && listing.zone !== (filters.zona as ZoneId)) return false
   if (filters.tipo && listing.unitType !== (filters.tipo as UnitType)) return false
   if (filters.max) {
-    const max = Number(filters.max)
-    if (!Number.isNaN(max) && listing.price > max) return false
+    if (filters.max === ABOVE_BUDGET_VALUE) {
+      if (listing.price <= 35000) return false
+    } else {
+      const max = Number(filters.max)
+      if (!Number.isNaN(max) && listing.price > max) return false
+    }
   }
   if (filters.mascotas && !listing.petFriendly) return false
   if (filters.estacionamiento && !listing.parkingAvailable) return false

@@ -1,6 +1,14 @@
 import type { ListingImage, ListingStatus } from '../data/listings'
 import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../data/site'
-import type { AdminCatalog, AdminProperty, AdminSession, PropertyDraft } from './types'
+import type {
+  AdminCatalog,
+  AdminLead,
+  AdminLeadsResponse,
+  AdminProperty,
+  AdminSession,
+  LeadStatus,
+  PropertyDraft,
+} from './types'
 
 async function parseResponse<T>(response: Response): Promise<T> {
   const contentType = response.headers.get('content-type') ?? ''
@@ -77,6 +85,46 @@ export async function deleteProperty(slug: string): Promise<void> {
     body: JSON.stringify({ slug }),
   })
   await parseResponse(response)
+}
+
+export async function fetchAdminLeads(): Promise<AdminLeadsResponse> {
+  const response = await fetch('/api/admin/leads', { credentials: 'include', cache: 'no-store' })
+  const data = await parseResponse<AdminLeadsResponse>(response)
+  return {
+    leads: data.leads ?? [],
+    newCount: data.newCount ?? 0,
+    storageConfigured: Boolean(data.storageConfigured),
+  }
+}
+
+export async function updateLeadStatus(id: string, status: LeadStatus): Promise<AdminLeadsResponse> {
+  const response = await fetch('/api/admin/leads', {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, status }),
+  })
+  const data = await parseResponse<{ lead: AdminLead; leads: AdminLead[]; newCount: number }>(response)
+  return {
+    leads: data.leads ?? [],
+    newCount: data.newCount ?? 0,
+    storageConfigured: true,
+  }
+}
+
+export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
+  const response = await fetch('/api/admin/leads', {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  })
+  const data = await parseResponse<{ leads: AdminLead[]; newCount: number }>(response)
+  return {
+    leads: data.leads ?? [],
+    newCount: data.newCount ?? 0,
+    storageConfigured: true,
+  }
 }
 
 export async function saveSettings(siteConfig: SiteConfig): Promise<SiteConfig> {

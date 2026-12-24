@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
 
-export type AdminTab = 'propiedades' | 'marca'
+export type AdminTab = 'propiedades' | 'leads' | 'marca'
 
 type AdminLayoutProps = {
   brandName: string
   tab: AdminTab
+  newLeadsCount?: number
   onTabChange: (tab: AdminTab) => void
   onLogout: () => void
   children: ReactNode
@@ -12,10 +13,18 @@ type AdminLayoutProps = {
 
 const tabs: Array<{ id: AdminTab; label: string }> = [
   { id: 'propiedades', label: 'Propiedades' },
+  { id: 'leads', label: 'Leads' },
   { id: 'marca', label: 'Marca y Sitio' },
 ]
 
-export function AdminLayout({ brandName, tab, onTabChange, onLogout, children }: AdminLayoutProps) {
+export function AdminLayout({
+  brandName,
+  tab,
+  newLeadsCount = 0,
+  onTabChange,
+  onLogout,
+  children,
+}: AdminLayoutProps) {
   const [open, setOpen] = useState(false)
 
   function selectTab(next: AdminTab) {
@@ -54,7 +63,14 @@ export function AdminLayout({ brandName, tab, onTabChange, onLogout, children }:
                     active ? 'border-ink bg-stone text-ink' : 'border-transparent text-muted hover:text-ink'
                   }`}
                 >
-                  {item.label}
+                  <span className="flex items-center justify-between gap-3">
+                    <span>{item.label}</span>
+                    {item.id === 'leads' && newLeadsCount > 0 ? (
+                      <span className="border border-ink px-2 py-0.5 text-[11px] tracking-[0.08em]">
+                        {newLeadsCount}
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               )
             })}

@@ -171,7 +171,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
             {listing.title} y te confirmamos el recorrido.
           </p>
         </div>
-        <InquiryForm listingTitle={listing.title} />
+        <InquiryForm listingTitle={listing.title} listingSlug={listing.slug} />
       </div>
 
       {lightbox ? (

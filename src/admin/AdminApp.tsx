@@ -4,27 +4,33 @@ import { defaultSiteConfig, type SiteConfig } from '../data/site'
 import type { ListingStatus } from '../data/listings'
 import {
   createProperty,
+  deleteLead,
   deleteProperty,
   draftToProperty,
   fetchAdminCatalog,
+  fetchAdminLeads,
   fetchSession,
   logout,
   propertyToDraft,
   saveSettings,
+  updateLeadStatus,
   updateProperty,
 } from './api'
 import { AdminLayout, type AdminTab } from './AdminLayout'
 import { AdminLogin } from './AdminLogin'
+import { LeadsPanel } from './LeadsPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 import { PropertyEditor } from './PropertyEditor'
 import { SettingsPanel } from './SettingsPanel'
-import type { AdminProperty, AdminSession, PropertyDraft } from './types'
+import type { AdminLead, AdminProperty, AdminSession, LeadStatus, PropertyDraft } from './types'
 
 export function AdminApp() {
   const [session, setSession] = useState<AdminSession | null>(null)
   const [apiAvailable, setApiAvailable] = useState(true)
   const [tab, setTab] = useState<AdminTab>('propiedades')
   const [listings, setListings] = useState<AdminProperty[]>([])
+  const [leads, setLeads] = useState<AdminLead[]>([])
+  const [newLeadsCount, setNewLeadsCount] = useState(0)
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
   const [storageConfigured, setStorageConfigured] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -36,12 +42,20 @@ export function AdminApp() {
   const [settingsError, setSettingsError] = useState('')
   const [settingsSaved, setSettingsSaved] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<AdminProperty | null>(null)
+  const [pendingLeadDelete, setPendingLeadDelete] = useState<AdminLead | null>(null)
 
   async function loadCatalog() {
     const catalog = await fetchAdminCatalog()
     setListings(catalog.listings)
     setSiteConfig(catalog.siteConfig)
     setStorageConfigured(catalog.storageConfigured)
+  }
+
+  async function loadLeads() {
+    const data = await fetchAdminLeads()
+    setLeads(data.leads)
+    setNewLeadsCount(data.newCount)
+    setStorageConfigured((current) => current || data.storageConfigured)
   }
 
   async function refreshSession() {
@@ -51,6 +65,12 @@ export function AdminApp() {
       setSession(next)
       if (next.authenticated) {
         await loadCatalog()
+        try {
+          await loadLeads()
+        } catch {
+          setLeads([])
+          setNewLeadsCount(0)
+        }
       }
     } catch {
       setApiAvailable(false)
@@ -77,6 +97,34 @@ export function AdminApp() {
         : { authenticated: false, email: null, storageConfigured: false, authConfigured: false },
     )
     setListings([])
+    setLeads([])
+    setNewLeadsCount(0)
+  }
+
+  async function handleLeadStatusChange(lead: AdminLead, status: LeadStatus) {
+    setError('')
+    try {
+      const updated = await updateLeadStatus(lead.id, status)
+      setLeads(updated.leads)
+      setNewLeadsCount(updated.newCount)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar el estatus de la solicitud.')
+    }
+  }
+
+  async function confirmLeadDelete() {
+    if (!pendingLeadDelete) return
+    setSaving(true)
+    try {
+      const updated = await deleteLead(pendingLeadDelete.id)
+      setLeads(updated.leads)
+      setNewLeadsCount(updated.newCount)
+      setPendingLeadDelete(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar la solicitud.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function handleStatusChange(property: AdminProperty, status: ListingStatus) {
@@ -171,7 +219,16 @@ export function AdminApp() {
   return (
     <>
       <DocumentTitle title={`Administración | ${siteConfig.brandName}`} />
-      <AdminLayout brandName={siteConfig.brandName} tab={tab} onTabChange={setTab} onLogout={() => void handleLogout()}>
+      <AdminLayout
+        brandName={siteConfig.brandName}
+        tab={tab}
+        newLeadsCount={newLeadsCount}
+        onTabChange={(next) => {
+          setTab(next)
+          if (next === 'leads') void loadLeads().catch(() => undefined)
+        }}
+        onLogout={() => void handleLogout()}
+      >
         {error ? <p className="px-5 pt-6 text-sm lg:px-10">{error}</p> : null}
         {tab === 'propiedades' ? (
           <PropertiesPanel
@@ -189,6 +246,14 @@ export function AdminApp() {
             }}
             onDelete={setPendingDelete}
             onStatusChange={(property, status) => void handleStatusChange(property, status)}
+          />
+        ) : tab === 'leads' ? (
+          <LeadsPanel
+            leads={leads}
+            storageConfigured={storageConfigured}
+            brandName={siteConfig.brandName}
+            onStatusChange={(lead, status) => void handleLeadStatusChange(lead, status)}
+            onDelete={setPendingLeadDelete}
           />
         ) : (
           <SettingsPanel
@@ -236,6 +301,36 @@ export function AdminApp() {
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
+                className="border border-line px-4 py-2.5 text-sm"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {pendingLeadDelete ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-5">
+          <div className="w-full max-w-md border border-line bg-paper px-6 py-6">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Confirmar</p>
+            <h2 className="mt-3 font-display text-2xl">¿Eliminar esta solicitud?</h2>
+            <p className="mt-3 text-sm leading-7 text-muted">
+              La solicitud de {pendingLeadDelete.nombre} se eliminará del panel. Esta acción no se puede
+              deshacer.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void confirmLeadDelete()}
+                className="bg-ink px-4 py-2.5 text-sm text-paper"
+              >
+                Eliminar
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingLeadDelete(null)}
                 className="border border-line px-4 py-2.5 text-sm"
               >
                 Cancelar
