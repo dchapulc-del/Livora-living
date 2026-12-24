@@ -24,9 +24,9 @@ export function HomePage() {
           loading="eager"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.38)_0%,rgba(17,17,17,0.28)_38%,rgba(17,17,17,0.62)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.42)_0%,rgba(17,17,17,0.34)_36%,rgba(17,17,17,0.7)_100%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 lg:px-8 lg:pb-14">
-          <h1 className="max-w-3xl font-display text-[2.05rem] leading-[1.14] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.38)] sm:text-[2.45rem] sm:leading-[1.12] md:text-5xl md:leading-[1.08]">
+          <h1 className="max-w-[19.5rem] text-balance font-display text-[1.95rem] leading-[1.18] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.42)] sm:max-w-lg sm:text-[2.35rem] sm:leading-[1.14] md:max-w-[38rem] md:text-[2.7rem] md:leading-[1.12] lg:max-w-[44rem] lg:text-[2.95rem]">
             Un proceso de renta directo y transparente, con visita presencial antes de firmar.
           </h1>
           <div className="mt-8 sm:mt-10">
