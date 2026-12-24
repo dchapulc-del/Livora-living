@@ -20,6 +20,7 @@ export type SiteConfig = {
   faqs: FaqItem[]
   colonias: ColoniaItem[]
   testimonials: Testimonial[]
+  coloniasVisibilityVersion: number
 }
 
 export const DEFAULT_ACCENT_COLOR = '#111111'
@@ -45,6 +46,7 @@ export const defaultSiteConfig: SiteConfig = {
   faqs: defaultFaqs,
   colonias: defaultColonias,
   testimonials: [],
+  coloniasVisibilityVersion: 2,
 }
 
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
@@ -88,25 +90,44 @@ function coloniaHref(item: Partial<ColoniaItem>): string {
   return `/agendar?colonia=${encodeURIComponent(name)}`
 }
 
+const EMPTY_INVENTORY_COLONIA_IDS = new Set(['polanco', 'condesa-roma', 'santa-fe-coyoacan'])
+
+function seedColoniaEnabled(id: string): boolean {
+  return defaultSiteConfig.colonias.find((colonia) => colonia.id === id)?.enabled ?? true
+}
+
 function normalizeColonias(input: unknown): ColoniaItem[] {
   if (!Array.isArray(input)) return defaultSiteConfig.colonias
-  return input
+  const normalized = input
     .map((item, index) => {
       const colonia = (item ?? {}) as Partial<ColoniaItem>
       const name = String(colonia.name ?? '').trim()
       const action = colonia.action === 'catalog' ? 'catalog' : 'inquire'
+      const id = String(colonia.id ?? '').trim() || slugifyId(name, `colonia-${index + 1}`)
       return {
-        id: String(colonia.id ?? '').trim() || slugifyId(name, `colonia-${index + 1}`),
+        id,
         name,
         image: String(colonia.image ?? '').trim(),
         copy: String(colonia.copy ?? '').trim(),
         action,
         href: coloniaHref({ ...colonia, name, action }),
         cta: String(colonia.cta ?? '').trim() || (action === 'catalog' ? 'Ver hogares' : 'Consultar esta zona'),
-        enabled: colonia.enabled !== false,
+        enabled: typeof colonia.enabled === 'boolean' ? colonia.enabled : seedColoniaEnabled(id),
       } satisfies ColoniaItem
     })
     .filter((item) => item.name)
+
+  return normalized
+}
+
+function applyColoniasVisibilityMigration(
+  colonias: ColoniaItem[],
+  version: number | undefined,
+): ColoniaItem[] {
+  if ((version ?? 1) >= 2) return colonias
+  return colonias.map((colonia) =>
+    EMPTY_INVENTORY_COLONIA_IDS.has(colonia.id) ? { ...colonia, enabled: false } : colonia,
+  )
 }
 
 function normalizeTestimonials(input: unknown): Testimonial[] {
@@ -142,9 +163,13 @@ export function mergeSiteConfig(input?: Partial<SiteConfig> | null): SiteConfig 
     ga4MeasurementId: input?.ga4MeasurementId?.trim() ?? defaultSiteConfig.ga4MeasurementId,
     metaPixelId: input?.metaPixelId?.trim() ?? defaultSiteConfig.metaPixelId,
     faqs: input && 'faqs' in input ? normalizeFaqs(input.faqs) : defaultSiteConfig.faqs,
-    colonias: input && 'colonias' in input ? normalizeColonias(input.colonias) : defaultSiteConfig.colonias,
+    colonias: applyColoniasVisibilityMigration(
+      input && 'colonias' in input ? normalizeColonias(input.colonias) : defaultSiteConfig.colonias,
+      input?.coloniasVisibilityVersion,
+    ),
     testimonials:
       input && 'testimonials' in input ? normalizeTestimonials(input.testimonials) : defaultSiteConfig.testimonials,
+    coloniasVisibilityVersion: 2,
   }
 }
 

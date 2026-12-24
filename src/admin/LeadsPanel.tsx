@@ -6,8 +6,10 @@ type LeadsPanelProps = {
   leads: AdminLead[]
   storageConfigured: boolean
   emailAlertsConfigured: boolean
+  webhookAlertsConfigured: boolean
   brandName: string
   onStatusChange: (lead: AdminLead, status: LeadStatus) => void
+  onFollowUpSave: (lead: AdminLead, payload: { notas: string; fechaSeguimiento: string }) => Promise<void>
   onDelete: (lead: AdminLead) => void
 }
 
@@ -31,15 +33,35 @@ function formatMoveDate(value: string): string {
   }).format(date)
 }
 
+function formatFollowUp(value: string): string {
+  if (!value) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatMoveDate(value)
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('es-MX', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
+
+function followUpInputValue(value: string): string {
+  if (!value) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T09:00`
+  return value.slice(0, 16)
+}
+
 export function LeadsPanel({
   leads,
   storageConfigured,
   emailAlertsConfigured,
+  webhookAlertsConfigured,
   brandName,
   onStatusChange,
+  onFollowUpSave,
   onDelete,
 }: LeadsPanelProps) {
   const [status, setStatus] = useState('')
+  const alertsActive = emailAlertsConfigured || webhookAlertsConfigured
 
   const filtered = useMemo(() => {
     const sorted = [...leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -76,7 +98,7 @@ export function LeadsPanel({
       </div>
 
       <p className="mt-4 text-sm text-muted">
-        Alertas por correo: {emailAlertsConfigured ? 'activas' : 'pendientes de configurar'}.
+        {alertsActive ? 'Alertas activas' : 'Alertas pendientes de configurar'}.
       </p>
 
       {!storageConfigured ? (
@@ -125,10 +147,16 @@ export function LeadsPanel({
               lead.telefono,
             )
             return (
-              <article key={lead.id} className="grid gap-5 px-5 py-5 lg:grid-cols-[1fr_auto] lg:items-start">
+              <article
+                key={lead.id}
+                className={`grid gap-5 px-5 py-5 lg:grid-cols-[1fr_auto] lg:items-start ${
+                  lead.fechaSeguimiento ? 'bg-stone/70' : ''
+                }`}
+              >
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.16em] text-muted">
                     {formatLeadDate(lead.createdAt)} · {LEAD_STATUS_LABELS[lead.status]}
+                    {lead.fechaSeguimiento ? ` · Seguimiento ${formatFollowUp(lead.fechaSeguimiento)}` : ''}
                   </p>
                   <h2 className="mt-2 font-display text-2xl leading-snug">{lead.nombre}</h2>
                   <p className="mt-2 text-sm text-ink">{interest}</p>
@@ -156,6 +184,7 @@ export function LeadsPanel({
                     <p className="mt-4 text-sm text-muted">Sin mensaje adicional.</p>
                   )}
                   <p className="mt-3 text-xs text-muted">Origen: {lead.sourcePath || 'No indicado'}</p>
+                  <LeadFollowUp lead={lead} onSave={onFollowUpSave} />
                 </div>
                 <div className="flex flex-col gap-3 lg:min-w-52">
                   <label>
@@ -200,6 +229,83 @@ export function LeadsPanel({
   )
 }
 
+function LeadFollowUp({
+  lead,
+  onSave,
+}: {
+  lead: AdminLead
+  onSave: (lead: AdminLead, payload: { notas: string; fechaSeguimiento: string }) => Promise<void>
+}) {
+  const [notas, setNotas] = useState(lead.notas ?? '')
+  const [fechaSeguimiento, setFechaSeguimiento] = useState(followUpInputValue(lead.fechaSeguimiento ?? ''))
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState('')
+
+  const dirty =
+    notas !== (lead.notas ?? '') || fechaSeguimiento !== followUpInputValue(lead.fechaSeguimiento ?? '')
+
+  async function save() {
+    if (!dirty || saving) return
+    setSaving(true)
+    setError('')
+    try {
+      await onSave(lead, {
+        notas,
+        fechaSeguimiento: fechaSeguimiento.trim().slice(0, 16),
+      })
+      setSaved(true)
+      window.setTimeout(() => setSaved(false), 2200)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el seguimiento.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div
+      className={`mt-5 border px-4 py-4 ${lead.fechaSeguimiento ? 'border-ink bg-white' : 'border-line bg-paper'}`}
+    >
+      <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Seguimiento interno</p>
+      <label className="mt-3 block">
+        <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Notas internas</span>
+        <textarea
+          value={notas}
+          onChange={(event) => setNotas(event.target.value)}
+          onBlur={() => void save()}
+          placeholder="Ej. Confirmó visita el sábado 11am, trae aval en CDMX"
+          className="min-h-20 w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+        />
+      </label>
+      <label className="mt-3 block">
+        <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">
+          Próximo seguimiento / visita
+        </span>
+        <input
+          type="datetime-local"
+          value={fechaSeguimiento}
+          onChange={(event) => setFechaSeguimiento(event.target.value)}
+          onBlur={() => void save()}
+          className="w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
+        />
+      </label>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={!dirty || saving}
+          className="border border-ink px-4 py-2 text-sm disabled:opacity-40"
+        >
+          {saving ? 'Guardando…' : 'Guardar'}
+        </button>
+        {saved ? <p className="text-xs text-muted">Seguimiento guardado.</p> : null}
+        {error ? <p className="text-xs">{error}</p> : null}
+      </div>
+    </div>
+  )
+}
+
 function csvEscape(value: string): string {
   if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`
   return value
@@ -216,6 +322,8 @@ function exportLeadsCsv(leads: AdminLead[]) {
     'Fecha de mudanza',
     'Mensaje',
     'Origen',
+    'Próximo seguimiento',
+    'Notas',
   ]
   const rows = leads.map((lead) => [
     formatLeadDate(lead.createdAt),
@@ -227,6 +335,8 @@ function exportLeadsCsv(leads: AdminLead[]) {
     lead.fechaMudanza,
     lead.mensaje,
     lead.sourcePath,
+    lead.fechaSeguimiento,
+    lead.notas,
   ])
   const csv = `\uFEFF${[header, ...rows].map((row) => row.map((cell) => csvEscape(String(cell ?? ''))).join(',')).join('\n')}`
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })

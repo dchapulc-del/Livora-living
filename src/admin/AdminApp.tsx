@@ -13,6 +13,7 @@ import {
   logout,
   propertyToDraft,
   saveSettings,
+  updateLeadFollowUp,
   updateLeadStatus,
   updateProperty,
 } from './api'
@@ -34,6 +35,7 @@ export function AdminApp() {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
   const [storageConfigured, setStorageConfigured] = useState(false)
   const [emailAlertsConfigured, setEmailAlertsConfigured] = useState(false)
+  const [webhookAlertsConfigured, setWebhookAlertsConfigured] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editor, setEditor] = useState<PropertyDraft | null>(null)
@@ -59,6 +61,7 @@ export function AdminApp() {
     setNewLeadsCount(data.newCount)
     setStorageConfigured((current) => current || data.storageConfigured)
     setEmailAlertsConfigured(data.emailAlertsConfigured)
+    setWebhookAlertsConfigured(data.webhookAlertsConfigured)
   }
 
   async function refreshSession() {
@@ -113,6 +116,16 @@ export function AdminApp() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo actualizar el estatus de la solicitud.')
     }
+  }
+
+  async function handleLeadFollowUpSave(
+    lead: AdminLead,
+    payload: { notas: string; fechaSeguimiento: string },
+  ) {
+    setError('')
+    const updated = await updateLeadFollowUp(lead.id, payload)
+    setLeads(updated.leads)
+    setNewLeadsCount(updated.newCount)
   }
 
   async function confirmLeadDelete() {
@@ -255,8 +268,10 @@ export function AdminApp() {
             leads={leads}
             storageConfigured={storageConfigured}
             emailAlertsConfigured={emailAlertsConfigured}
+            webhookAlertsConfigured={webhookAlertsConfigured}
             brandName={siteConfig.brandName}
             onStatusChange={(lead, status) => void handleLeadStatusChange(lead, status)}
+            onFollowUpSave={handleLeadFollowUpSave}
             onDelete={setPendingLeadDelete}
           />
         ) : (

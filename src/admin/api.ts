@@ -93,26 +93,52 @@ export async function fetchAdminLeads(): Promise<AdminLeadsResponse> {
   const response = await fetch('/api/admin/leads', { credentials: 'include', cache: 'no-store' })
   const data = await parseResponse<AdminLeadsResponse>(response)
   return {
-    leads: data.leads ?? [],
+    leads: normalizeAdminLeads(data.leads),
     newCount: data.newCount ?? 0,
     storageConfigured: Boolean(data.storageConfigured),
     emailAlertsConfigured: Boolean(data.emailAlertsConfigured),
+    webhookAlertsConfigured: Boolean(data.webhookAlertsConfigured),
   }
 }
 
+function normalizeAdminLeads(leads: AdminLead[] | undefined): AdminLead[] {
+  return (leads ?? []).map((lead) => ({
+    ...lead,
+    notas: lead.notas ?? '',
+    fechaSeguimiento: lead.fechaSeguimiento ?? '',
+  }))
+}
+
 export async function updateLeadStatus(id: string, status: LeadStatus): Promise<AdminLeadsResponse> {
+  return patchLead({ id, status })
+}
+
+export async function updateLeadFollowUp(
+  id: string,
+  payload: { notas: string; fechaSeguimiento: string },
+): Promise<AdminLeadsResponse> {
+  return patchLead({ id, ...payload })
+}
+
+async function patchLead(body: {
+  id: string
+  status?: LeadStatus
+  notas?: string
+  fechaSeguimiento?: string
+}): Promise<AdminLeadsResponse> {
   const response = await fetch('/api/admin/leads', {
     method: 'PATCH',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, status }),
+    body: JSON.stringify(body),
   })
   const data = await parseResponse<{ lead: AdminLead; leads: AdminLead[]; newCount: number }>(response)
   return {
-    leads: data.leads ?? [],
+    leads: normalizeAdminLeads(data.leads),
     newCount: data.newCount ?? 0,
     storageConfigured: true,
     emailAlertsConfigured: false,
+    webhookAlertsConfigured: false,
   }
 }
 
@@ -125,10 +151,11 @@ export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
   })
   const data = await parseResponse<{ leads: AdminLead[]; newCount: number }>(response)
   return {
-    leads: data.leads ?? [],
+    leads: normalizeAdminLeads(data.leads),
     newCount: data.newCount ?? 0,
     storageConfigured: true,
     emailAlertsConfigured: false,
+    webhookAlertsConfigured: false,
   }
 }
 

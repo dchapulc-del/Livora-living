@@ -31,7 +31,7 @@ export const colonias: ColoniaItem[] = [
     action: 'inquire',
     href: '/agendar?colonia=Polanco',
     cta: 'Consultar esta zona',
-    enabled: true,
+    enabled: false,
   },
   {
     id: 'condesa-roma',
@@ -41,7 +41,7 @@ export const colonias: ColoniaItem[] = [
     action: 'inquire',
     href: '/agendar?colonia=Condesa%20%26%20Roma',
     cta: 'Consultar esta zona',
-    enabled: true,
+    enabled: false,
   },
   {
     id: 'juarez-bucareli',
@@ -81,7 +81,7 @@ export const colonias: ColoniaItem[] = [
     action: 'inquire',
     href: '/agendar?colonia=Santa%20Fe%20%26%20Coyoac%C3%A1n',
     cta: 'Consultar esta zona',
-    enabled: true,
+    enabled: false,
   },
 ]
 

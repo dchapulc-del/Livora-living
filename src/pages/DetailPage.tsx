@@ -8,6 +8,7 @@ import { SafeImage } from '../components/SafeImage'
 import { ShareListing } from '../components/ShareListing'
 import { useSiteData } from '../context/useSiteData'
 import { formatPrice, getListing, type Listing } from '../data/listings'
+import type { SiteConfig } from '../data/site'
 
 export function DetailPage() {
   const { slug } = useParams()
@@ -35,10 +36,11 @@ export function DetailPage() {
     )
   }
 
-  return <DetailView key={listing.slug} listing={listing} brandName={siteConfig.brandName} />
+  return <DetailView key={listing.slug} listing={listing} siteConfig={siteConfig} />
 }
 
-function DetailView({ listing, brandName }: { listing: Listing; brandName: string }) {
+function DetailView({ listing, siteConfig }: { listing: Listing; siteConfig: SiteConfig }) {
+  const brandName = siteConfig.brandName
   const [active, setActive] = useState(0)
   const [lightbox, setLightbox] = useState(false)
   const image = listing.images[active] ?? listing.images[0] ?? {
@@ -156,7 +158,7 @@ function DetailView({ listing, brandName }: { listing: Listing; brandName: strin
           </div>
           <p className="mt-2.5 text-sm text-muted">{listing.areaLabel}</p>
           <p className="mt-1.5 text-sm text-muted">{listing.address}</p>
-          <ShareListing title={listing.title} brandName={brandName} />
+          <ShareListing title={listing.title} brandName={brandName} listing={listing} siteConfig={siteConfig} />
 
           <div className="mt-4 flex flex-wrap gap-2">
             {listing.highlights.map((item) => (

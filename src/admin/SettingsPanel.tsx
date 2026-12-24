@@ -177,6 +177,10 @@ export function SettingsPanel({
 
         <section className="border border-line bg-white px-5 py-6 md:px-8 md:py-8">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Colonias destacadas</p>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Las zonas sin inventario pueden quedar ocultas en el inicio. Actívalas de nuevo cuando haya
+            departamentos disponibles.
+          </p>
           <div className="mt-5 space-y-5">
             {form.colonias.map((colonia, index) => (
               <div key={colonia.id || `colonia-${index}`} className="border border-line bg-paper px-4 py-4">

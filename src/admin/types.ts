@@ -78,6 +78,8 @@ export type AdminLead = {
   listingTitle: string
   sourcePath: string
   status: LeadStatus
+  notas: string
+  fechaSeguimiento: string
 }
 
 export type AdminLeadsResponse = {
@@ -85,6 +87,7 @@ export type AdminLeadsResponse = {
   newCount: number
   storageConfigured: boolean
   emailAlertsConfigured: boolean
+  webhookAlertsConfigured: boolean
 }
 
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
