@@ -3,6 +3,7 @@ import { Analytics } from './components/Analytics'
 import { BrandTheme } from './components/BrandTheme'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { LeadAttribution } from './components/LeadAttribution'
 import { ScrollManager } from './components/ScrollManager'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
 import { AdminApp } from './admin/AdminApp'
@@ -19,6 +20,7 @@ function PublicShell() {
     <div className="flex min-h-svh flex-col bg-paper text-ink">
       <BrandTheme />
       <Analytics />
+      <LeadAttribution />
       <Header />
       <div className="flex-1">
         <Routes>

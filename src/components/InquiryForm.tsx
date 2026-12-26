@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSiteData } from '../context/useSiteData'
 import { inquiryWhatsappMessage, whatsappHref } from '../data/contact'
 import { trackLead, trackWhatsappClick } from '../lib/analytics'
+import { getLeadAttribution } from '../lib/leadAttribution'
 import { ContactActions } from './ContactActions'
 
 type InquiryFormProps = {
@@ -80,6 +81,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
     setSaveFailed(false)
 
     try {
+      const attribution = getLeadAttribution()
       const response = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -97,6 +99,13 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           sourcePath: `${window.location.pathname}${window.location.search}`,
           aceptaPrivacidad: form.aceptaPrivacidad,
           website: form.website,
+          utmSource: attribution.utmSource,
+          utmMedium: attribution.utmMedium,
+          utmCampaign: attribution.utmCampaign,
+          utmContent: attribution.utmContent,
+          referrer: attribution.referrer,
+          landingPath: attribution.landingPath,
+          sourceLabel: attribution.sourceLabel,
         }),
       })
 

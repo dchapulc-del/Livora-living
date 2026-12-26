@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { SiteDataProvider } from './context/SiteDataContext'
+import { captureLeadAttribution } from './lib/leadAttribution'
+
+captureLeadAttribution()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

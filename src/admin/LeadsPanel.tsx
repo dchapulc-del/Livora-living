@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { leadWhatsappMessage, whatsappHref, whatsappNumber } from '../data/contact'
+import { displayAttributionValue, displaySourceLabel } from '../lib/leadSource'
 import { LEAD_STATUS_LABELS, LEAD_STATUSES, type AdminLead, type LeadStatus } from './types'
 
 type LeadsPanelProps = {
@@ -61,13 +62,38 @@ export function LeadsPanel({
   onDelete,
 }: LeadsPanelProps) {
   const [status, setStatus] = useState('')
+  const [query, setQuery] = useState('')
   const alertsActive = emailAlertsConfigured || webhookAlertsConfigured
 
   const filtered = useMemo(() => {
     const sorted = [...leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    if (!status) return sorted
-    return sorted.filter((lead) => lead.status === status)
-  }, [leads, status])
+    const needle = query.trim().toLowerCase()
+    return sorted.filter((lead) => {
+      if (status && lead.status !== status) return false
+      if (!needle) return true
+      const haystack = [
+        lead.nombre,
+        lead.correo,
+        lead.telefono,
+        lead.listingTitle,
+        lead.listingSlug,
+        lead.mensaje,
+        displaySourceLabel(lead),
+        lead.sourceLabel,
+        lead.utmSource,
+        lead.utmMedium,
+        lead.utmCampaign,
+        lead.utmContent,
+        lead.referrer,
+        lead.landingPath,
+        lead.sourcePath,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(needle)
+    })
+  }, [leads, query, status])
 
   const totals = {
     total: leads.length,
@@ -114,8 +140,8 @@ export function LeadsPanel({
         <Summary label="Visitas" value={totals.visita} />
       </div>
 
-      <div className="mt-6 border border-line bg-white p-5">
-        <label className="block max-w-sm">
+      <div className="mt-6 grid gap-5 border border-line bg-white p-5 md:grid-cols-2">
+        <label className="block">
           <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Estatus</span>
           <select
             value={status}
@@ -130,6 +156,16 @@ export function LeadsPanel({
             ))}
           </select>
         </label>
+        <label className="block">
+          <span className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">Buscar</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Nombre, correo, propiedad u origen"
+            className="w-full border border-line bg-paper px-3 py-3 text-sm outline-none focus:border-ink"
+          />
+        </label>
       </div>
 
       <div className="mt-8 divide-y divide-line border border-line bg-white">
@@ -138,6 +174,7 @@ export function LeadsPanel({
         ) : (
           filtered.map((lead) => {
             const interest = lead.listingTitle || (lead.listingSlug ? lead.listingSlug : 'Consulta general')
+            const origen = displaySourceLabel(lead)
             const prospectWhatsapp = whatsappHref(
               leadWhatsappMessage({
                 nombre: lead.nombre,
@@ -160,6 +197,9 @@ export function LeadsPanel({
                   </p>
                   <h2 className="mt-2 font-display text-2xl leading-snug">{lead.nombre}</h2>
                   <p className="mt-2 text-sm text-ink">{interest}</p>
+                  <p className="mt-2 text-sm text-ink">
+                    Origen: <span className="font-medium">{origen}</span>
+                  </p>
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <div>
                       <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Teléfono</dt>
@@ -183,7 +223,40 @@ export function LeadsPanel({
                   ) : (
                     <p className="mt-4 text-sm text-muted">Sin mensaje adicional.</p>
                   )}
-                  <p className="mt-3 text-xs text-muted">Origen: {lead.sourcePath || 'No indicado'}</p>
+                  <dl className="mt-4 grid gap-3 border border-line bg-paper px-4 py-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Origen</dt>
+                      <dd className="mt-1 text-ink">{origen}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Página de entrada</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.landingPath)}</dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Referrer</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.referrer)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">UTM source</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.utmSource)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">UTM medium</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.utmMedium)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">UTM campaign</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.utmCampaign)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">UTM content</dt>
+                      <dd className="mt-1 break-all text-ink">{displayAttributionValue(lead.utmContent)}</dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Página del formulario</dt>
+                      <dd className="mt-1 break-all text-ink">{lead.sourcePath || '—'}</dd>
+                    </div>
+                  </dl>
                   <LeadFollowUp lead={lead} onSave={onFollowUpSave} />
                 </div>
                 <div className="flex flex-col gap-3 lg:min-w-52">
@@ -322,6 +395,13 @@ function exportLeadsCsv(leads: AdminLead[]) {
     'Fecha de mudanza',
     'Mensaje',
     'Origen',
+    'Página de entrada',
+    'Referrer',
+    'UTM source',
+    'UTM medium',
+    'UTM campaign',
+    'UTM content',
+    'Página del formulario',
     'Próximo seguimiento',
     'Notas',
   ]
@@ -334,6 +414,13 @@ function exportLeadsCsv(leads: AdminLead[]) {
     lead.listingTitle || lead.listingSlug || 'Consulta general',
     lead.fechaMudanza,
     lead.mensaje,
+    displaySourceLabel(lead),
+    lead.landingPath || '',
+    lead.referrer || '',
+    lead.utmSource || '',
+    lead.utmMedium || '',
+    lead.utmCampaign || '',
+    lead.utmContent || '',
     lead.sourcePath,
     lead.fechaSeguimiento,
     lead.notas,
