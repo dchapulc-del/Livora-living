@@ -1,5 +1,6 @@
 import type { VercelRequest } from '@vercel/node'
 import { readCatalog } from './catalog.js'
+import { displaySourceLabel } from '../../src/lib/leadSource.js'
 import type { Lead } from './leads.js'
 import { requestOrigin } from './seo.js'
 
@@ -62,6 +63,7 @@ export async function sendLeadNotification(lead: Lead, req: VercelRequest): Prom
   const waUrl = waNumber ? `https://wa.me/${waNumber}` : ''
   const interest = lead.listingTitle || lead.listingSlug || 'Consulta general'
   const message = lead.mensaje.trim() || 'Sin mensaje adicional.'
+  const origen = displaySourceLabel(lead)
 
   const text = [
     'Nueva solicitud de visita',
@@ -71,6 +73,7 @@ export async function sendLeadNotification(lead: Lead, req: VercelRequest): Prom
     `Correo: ${lead.correo}`,
     `Propiedad de interés: ${interest}`,
     `Fecha de mudanza: ${formatMoveDate(lead.fechaMudanza)}`,
+    `Origen: ${origen}`,
     `Mensaje: ${message}`,
     '',
     `Panel: ${adminUrl}`,
@@ -87,6 +90,7 @@ export async function sendLeadNotification(lead: Lead, req: VercelRequest): Prom
       <p style="margin:0 0 8px"><strong>Correo:</strong> ${escapeHtml(lead.correo)}</p>
       <p style="margin:0 0 8px"><strong>Propiedad de interés:</strong> ${escapeHtml(interest)}</p>
       <p style="margin:0 0 8px"><strong>Fecha de mudanza:</strong> ${escapeHtml(formatMoveDate(lead.fechaMudanza))}</p>
+      <p style="margin:0 0 8px"><strong>Origen:</strong> ${escapeHtml(origen)}</p>
       <p style="margin:16px 0 8px"><strong>Mensaje</strong></p>
       <p style="margin:0 0 24px">${escapeHtml(message)}</p>
       <p style="margin:0 0 8px"><a href="${escapeHtml(adminUrl)}" style="color:#111111">Abrir el panel /admin</a></p>

@@ -5,7 +5,11 @@ export const config = {
 }
 
 export default function middleware(request: Request) {
-  const destination = new URL('/api/page', request.url)
+  const incoming = new URL(request.url)
+  const destination = new URL('/api/page', incoming.origin)
+  incoming.searchParams.forEach((value, key) => {
+    destination.searchParams.append(key, value)
+  })
   destination.searchParams.set('pathname', '/')
   return rewrite(destination)
 }

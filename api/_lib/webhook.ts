@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { displaySourceLabel } from '../../src/lib/leadSource.js'
 import type { Lead } from './leads.js'
 
 const WEBHOOK_TIMEOUT_MS = 4000
@@ -19,7 +20,14 @@ function webhookPayload(lead: Lead) {
       propiedad: lead.listingTitle || lead.listingSlug || 'Consulta general',
       fechaMudanza: lead.fechaMudanza,
       mensaje: lead.mensaje,
-      origen: lead.sourcePath,
+      origen: displaySourceLabel(lead),
+      sourcePath: lead.sourcePath,
+      landingPath: lead.landingPath,
+      referrer: lead.referrer,
+      utmSource: lead.utmSource,
+      utmMedium: lead.utmMedium,
+      utmCampaign: lead.utmCampaign,
+      utmContent: lead.utmContent,
     },
   }
 }

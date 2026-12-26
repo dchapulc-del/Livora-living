@@ -17,5 +17,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api/**/*.ts", "src/data/listings.ts", "src/data/site.ts", "src/data/content.ts"]
+  "include": [
+    "api/**/*.ts",
+    "src/data/listings.ts",
+    "src/data/site.ts",
+    "src/data/content.ts",
+    "src/lib/leadSource.ts"
+  ]
 }

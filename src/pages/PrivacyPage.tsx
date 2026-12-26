@@ -14,7 +14,7 @@ export function PrivacyPage() {
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Legal</p>
       <h1 className="mt-3 font-display text-4xl text-ink md:text-5xl">Aviso de privacidad</h1>
       <p className="mt-5 text-sm leading-7 text-muted">
-        Última actualización: 24 de diciembre de 2026. Este aviso se emite conforme a la Ley Federal de
+        Última actualización: 26 de diciembre de 2026. Este aviso se emite conforme a la Ley Federal de
         Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).
       </p>
 
@@ -49,6 +49,10 @@ export function PrivacyPage() {
           <li>Fecha estimada de mudanza</li>
           <li>Plazo de estancia deseado</li>
           <li>Mensaje opcional y la propiedad o página desde la que nos escribes</li>
+          <li>
+            El origen de tu visita, como la página de entrada, el sitio de referencia y los parámetros
+            de campaña de la URL, para saber de dónde llegó tu solicitud
+          </li>
         </ul>
         <p>
           No solicitamos datos patrimoniales ni sensibles en este formulario. Si más adelante avanzas

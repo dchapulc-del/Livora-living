@@ -1,5 +1,9 @@
 import crypto from 'node:crypto'
 import { del, list, put } from '@vercel/blob'
+import {
+  normalizeAttributionFields,
+  type LeadAttributionFields,
+} from '../../src/lib/leadSource.js'
 
 export const LEGACY_LEADS_PATH = 'livora-leads.json'
 export const LEADS_PREFIX = 'leads/'
@@ -23,7 +27,7 @@ export type Lead = {
   status: LeadStatus
   notas: string
   fechaSeguimiento: string
-}
+} & LeadAttributionFields
 
 export type LeadInput = {
   nombre?: unknown
@@ -41,6 +45,17 @@ export type LeadInput = {
   privacyAccepted?: unknown
   website?: unknown
   company?: unknown
+  utmSource?: unknown
+  utmMedium?: unknown
+  utmCampaign?: unknown
+  utmContent?: unknown
+  utm_source?: unknown
+  utm_medium?: unknown
+  utm_campaign?: unknown
+  utm_content?: unknown
+  referrer?: unknown
+  landingPath?: unknown
+  sourceLabel?: unknown
 }
 
 type EncryptedLeadBlob = {
@@ -124,6 +139,7 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
   const createdAt = asString((input as Partial<Lead>).createdAt)
   const notas = normalizeLeadNotes((input as Partial<Lead>).notas)
   const fechaSeguimiento = normalizeFollowUpDate((input as Partial<Lead>).fechaSeguimiento) ?? ''
+  const attribution = normalizeAttributionFields(input as Partial<Lead> & LeadInput)
 
   if (!id || !nombre || !telefono || !correo) return null
 
@@ -142,6 +158,7 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
     status,
     notas,
     fechaSeguimiento,
+    ...attribution,
   }
 }
 
@@ -149,6 +166,7 @@ export function validateLeadInput(input: LeadInput): {
   lead?: Omit<Lead, 'id' | 'createdAt' | 'status' | 'notas' | 'fechaSeguimiento'>
   error?: string
 } {
+  const attribution = normalizeAttributionFields(input)
   const nombre = asString(input.nombre)
   const telefono = asString(input.telefono) || asString(input.whatsapp)
   const correo = asString(input.correo).toLowerCase()
@@ -206,6 +224,7 @@ export function validateLeadInput(input: LeadInput): {
       listingSlug: clip(listingSlug, 80),
       listingTitle: clip(listingTitle, 160) || (fromListing ? listingSlug : 'Consulta general'),
       sourcePath: sourcePath.startsWith('/') ? clip(sourcePath, 300) : '/agendar',
+      ...attribution,
     },
   }
 }

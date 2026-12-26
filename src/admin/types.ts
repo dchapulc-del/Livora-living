@@ -80,6 +80,13 @@ export type AdminLead = {
   status: LeadStatus
   notas: string
   fechaSeguimiento: string
+  utmSource?: string
+  utmMedium?: string
+  utmCampaign?: string
+  utmContent?: string
+  referrer?: string
+  landingPath?: string
+  sourceLabel?: string
 }
 
 export type AdminLeadsResponse = {
