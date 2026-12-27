@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AvailabilityBadge } from '../components/AvailabilityBadge'
 import { DocumentTitle } from '../components/DocumentTitle'
+import { DownloadListingPdfButton } from '../components/DownloadListingPdfButton'
 import { InquiryForm } from '../components/InquiryForm'
 import { PropertyMap } from '../components/PropertyMap'
 import { SafeImage } from '../components/SafeImage'
@@ -158,7 +159,10 @@ function DetailView({ listing, siteConfig }: { listing: Listing; siteConfig: Sit
           </div>
           <p className="mt-2.5 text-sm text-muted">{listing.areaLabel}</p>
           <p className="mt-1.5 text-sm text-muted">{listing.address}</p>
-          <ShareListing title={listing.title} brandName={brandName} listing={listing} siteConfig={siteConfig} />
+          <div className="mt-4">
+            <DownloadListingPdfButton listing={listing} siteConfig={siteConfig} />
+          </div>
+          <ShareListing title={listing.title} brandName={brandName} listing={listing} />
 
           <div className="mt-4 flex flex-wrap gap-2">
             {listing.highlights.map((item) => (

@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import type { Listing } from '../data/listings'
-import type { SiteConfig } from '../data/site'
-import { trackPdfDownload, trackWhatsappClick } from '../lib/analytics'
-import { downloadListingPdf } from '../lib/listingPdf'
+import { trackWhatsappClick } from '../lib/analytics'
 
 type ShareListingProps = {
   title: string
   brandName: string
   listing: Listing
-  siteConfig: SiteConfig
 }
 
-export function ShareListing({ title, brandName, listing, siteConfig }: ShareListingProps) {
+export function ShareListing({ title, brandName, listing }: ShareListingProps) {
   const [copied, setCopied] = useState(false)
-  const [downloading, setDownloading] = useState(false)
-  const [downloadError, setDownloadError] = useState('')
   const url = typeof window === 'undefined' ? '' : window.location.href
   const text = `${title} en ${brandName}`
 
@@ -40,19 +35,6 @@ export function ShareListing({ title, brandName, listing, siteConfig }: ShareLis
     }
   }
 
-  async function downloadPdf() {
-    setDownloadError('')
-    setDownloading(true)
-    try {
-      await downloadListingPdf(listing, siteConfig)
-      trackPdfDownload({ listingTitle: listing.title, listingSlug: listing.slug })
-    } catch {
-      setDownloadError('No se pudo generar la ficha PDF. Inténtalo de nuevo.')
-    } finally {
-      setDownloading(false)
-    }
-  }
-
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -71,16 +53,7 @@ export function ShareListing({ title, brandName, listing, siteConfig }: ShareLis
         >
           WhatsApp
         </a>
-        <button
-          type="button"
-          onClick={() => void downloadPdf()}
-          disabled={downloading}
-          className="border border-line px-4 py-2.5 text-sm text-ink disabled:opacity-50"
-        >
-          {downloading ? 'Preparando PDF…' : 'Descargar ficha PDF'}
-        </button>
       </div>
-      {downloadError ? <p className="mt-2 text-sm text-muted">{downloadError}</p> : null}
     </div>
   )
 }
