@@ -55,6 +55,11 @@ export function PrivacyPage() {
           </li>
         </ul>
         <p>
+          El sitio también registra estadísticas anónimas de uso, como páginas visitadas, clics a
+          WhatsApp, descargas de ficha y el origen de la visita. Esos eventos no piden tu nombre ni
+          usan cookies de seguimiento propias.
+        </p>
+        <p>
           No solicitamos datos patrimoniales ni sensibles en este formulario. Si más adelante avanzas
           en el proceso de renta, el arrendador podrá pedir documentación de verificación según sus
           requisitos.

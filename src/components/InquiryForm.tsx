@@ -148,7 +148,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           href={whatsappLink}
           target="_blank"
           rel="noreferrer"
-          onClick={() => trackWhatsappClick({ listingTitle })}
+          onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
           className="mt-8 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper sm:w-auto"
         >
           Continuar por WhatsApp
@@ -165,7 +165,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
         </button>
         {showContact ? (
           <div className="mt-8 border-t border-line pt-6">
-            <ContactActions listingTitle={listingTitle} zone={defaultZone} />
+            <ContactActions listingTitle={listingTitle} listingSlug={listingSlug} zone={defaultZone} />
           </div>
         ) : null}
       </div>
@@ -266,7 +266,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           href={whatsappLink}
           target="_blank"
           rel="noreferrer"
-          onClick={() => trackWhatsappClick({ listingTitle })}
+          onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
           className="mt-4 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper"
         >
           Continuar por WhatsApp
@@ -285,7 +285,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           <p className="mb-4 text-sm leading-6 text-muted">
             Si prefieres escribir o llamar ahora, usa el mismo número.
           </p>
-          <ContactActions listingTitle={listingTitle} zone={defaultZone} />
+          <ContactActions listingTitle={listingTitle} listingSlug={listingSlug} zone={defaultZone} />
         </div>
       ) : null}
     </form>

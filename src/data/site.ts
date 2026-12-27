@@ -1,4 +1,5 @@
 import { colonias as defaultColonias, faqs as defaultFaqs, type ColoniaItem, type FaqItem, type Testimonial } from './content.js'
+import { normalizeGa4MeasurementId, normalizeMetaPixelId } from '../lib/analyticsIds.js'
 
 export type { ColoniaItem, FaqItem, Testimonial }
 
@@ -160,8 +161,8 @@ export function mergeSiteConfig(input?: Partial<SiteConfig> | null): SiteConfig 
     accentColor: asHexColor(input?.accentColor, defaultSiteConfig.accentColor),
     darkColor: asHexColor(input?.darkColor, defaultSiteConfig.darkColor),
     heroImage: input?.heroImage?.trim() || defaultSiteConfig.heroImage,
-    ga4MeasurementId: input?.ga4MeasurementId?.trim() ?? defaultSiteConfig.ga4MeasurementId,
-    metaPixelId: input?.metaPixelId?.trim() ?? defaultSiteConfig.metaPixelId,
+    ga4MeasurementId: normalizeGa4MeasurementId(input?.ga4MeasurementId ?? defaultSiteConfig.ga4MeasurementId),
+    metaPixelId: normalizeMetaPixelId(input?.metaPixelId ?? defaultSiteConfig.metaPixelId),
     faqs: input && 'faqs' in input ? normalizeFaqs(input.faqs) : defaultSiteConfig.faqs,
     colonias: applyColoniasVisibilityMigration(
       input && 'colonias' in input ? normalizeColonias(input.colonias) : defaultSiteConfig.colonias,

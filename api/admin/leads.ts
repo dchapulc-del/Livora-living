@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { handleAdminAnalyticsSummary, isAnalyticsSummaryRequest } from '../_lib/analyticsHttp.js'
 import { requireAuth, storageConfigured } from '../_lib/auth.js'
 import { emailAlertsConfigured } from '../_lib/email.js'
 import {
@@ -36,6 +37,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!requireAuth(req, res)) return
 
   try {
+    if (req.method === 'GET' && isAnalyticsSummaryRequest(req)) {
+      await handleAdminAnalyticsSummary(req, res)
+      return
+    }
+
     if (req.method === 'GET') {
       const leads = await readLeads()
       res.status(200).json({

@@ -22,6 +22,8 @@
     "src/data/listings.ts",
     "src/data/site.ts",
     "src/data/content.ts",
-    "src/lib/leadSource.ts"
+    "src/lib/leadSource.ts",
+    "src/lib/analyticsEvents.ts",
+    "src/lib/analyticsIds.ts"
   ]
 }

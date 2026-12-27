@@ -97,6 +97,8 @@ export type AdminLeadsResponse = {
   webhookAlertsConfigured: boolean
 }
 
+export type { AnalyticsRange, AnalyticsSummary } from '../lib/analyticsEvents'
+
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   nuevo: 'Nuevo',
   contactado: 'Contactado',

@@ -1,3 +1,6 @@
+import { normalizeGa4MeasurementId, normalizeMetaPixelId } from './analyticsIds'
+import { trackNativePdfDownload, trackNativeWhatsappClick } from './nativeAnalytics'
+
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[]
   gtag?: (...args: unknown[]) => void
@@ -19,8 +22,8 @@ function loadScript(id: string, src: string): void {
 }
 
 export function initAnalytics(options: { ga4MeasurementId?: string; metaPixelId?: string }): void {
-  const ga4 = options.ga4MeasurementId?.trim() || ''
-  const pixel = options.metaPixelId?.trim() || ''
+  const ga4 = normalizeGa4MeasurementId(options.ga4MeasurementId)
+  const pixel = normalizeMetaPixelId(options.metaPixelId)
   const win = analyticsWindow()
 
   if (ga4) {
@@ -60,10 +63,22 @@ export function trackLead(details?: { listingTitle?: string; listingSlug?: strin
   win.fbq?.('track', 'Lead')
 }
 
-export function trackWhatsappClick(details?: { listingTitle?: string }): void {
+export function trackWhatsappClick(details?: { listingTitle?: string; listingSlug?: string }): void {
   const win = analyticsWindow()
   win.gtag?.('event', 'whatsapp_click', {
     listing_title: details?.listingTitle || '',
+    listing_slug: details?.listingSlug || '',
   })
   win.fbq?.('track', 'Contact')
+  trackNativeWhatsappClick(details)
+}
+
+export function trackPdfDownload(details?: { listingTitle?: string; listingSlug?: string }): void {
+  const win = analyticsWindow()
+  win.gtag?.('event', 'pdf_download', {
+    listing_title: details?.listingTitle || '',
+    listing_slug: details?.listingSlug || '',
+  })
+  win.fbq?.('trackCustom', 'PdfDownload')
+  trackNativePdfDownload(details)
 }
