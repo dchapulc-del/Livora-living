@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 
-export type AdminTab = 'propiedades' | 'leads' | 'marca'
+export type AdminTab = 'propiedades' | 'leads' | 'analitica' | 'marca'
 
 type AdminLayoutProps = {
   brandName: string
@@ -14,6 +14,7 @@ type AdminLayoutProps = {
 const tabs: Array<{ id: AdminTab; label: string }> = [
   { id: 'propiedades', label: 'Propiedades' },
   { id: 'leads', label: 'Leads' },
+  { id: 'analitica', label: 'Analítica' },
   { id: 'marca', label: 'Marca y Sitio' },
 ]
 

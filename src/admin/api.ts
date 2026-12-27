@@ -1,6 +1,7 @@
 import type { ListingImage, ListingStatus, NearbyPoint } from '../data/listings'
 import { compressImage, type CompressKind } from './compressImage'
 import { defaultSiteConfig, mergeSiteConfig, type SiteConfig } from '../data/site'
+import type { AnalyticsRange, AnalyticsSummary } from '../lib/analyticsEvents'
 import type {
   AdminCatalog,
   AdminLead,
@@ -156,6 +157,29 @@ export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
     storageConfigured: true,
     emailAlertsConfigured: false,
     webhookAlertsConfigured: false,
+  }
+}
+
+export async function fetchAdminAnalytics(range: AnalyticsRange): Promise<AnalyticsSummary & { storageConfigured: boolean }> {
+  const response = await fetch(`/api/admin/analytics?range=${encodeURIComponent(range)}`, {
+    credentials: 'include',
+    cache: 'no-store',
+  })
+  const data = await parseResponse<AnalyticsSummary & { storageConfigured?: boolean }>(response)
+  return {
+    range: data.range,
+    timezone: data.timezone,
+    startDay: data.startDay,
+    endDay: data.endDay,
+    visits: data.visits ?? 0,
+    whatsappClicks: data.whatsappClicks ?? 0,
+    whatsappRate: data.whatsappRate ?? 0,
+    pdfDownloads: data.pdfDownloads ?? 0,
+    leads: data.leads ?? 0,
+    properties: data.properties ?? [],
+    sources: data.sources ?? [],
+    campaigns: data.campaigns ?? [],
+    storageConfigured: Boolean(data.storageConfigured),
   }
 }
 

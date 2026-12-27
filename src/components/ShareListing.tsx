@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Listing } from '../data/listings'
 import type { SiteConfig } from '../data/site'
+import { trackPdfDownload, trackWhatsappClick } from '../lib/analytics'
 import { downloadListingPdf } from '../lib/listingPdf'
 
 type ShareListingProps = {
@@ -44,6 +45,7 @@ export function ShareListing({ title, brandName, listing, siteConfig }: ShareLis
     setDownloading(true)
     try {
       await downloadListingPdf(listing, siteConfig)
+      trackPdfDownload({ listingTitle: listing.title, listingSlug: listing.slug })
     } catch {
       setDownloadError('No se pudo generar la ficha PDF. Inténtalo de nuevo.')
     } finally {
@@ -65,6 +67,7 @@ export function ShareListing({ title, brandName, listing, siteConfig }: ShareLis
           target="_blank"
           rel="noreferrer"
           className="border border-line px-4 py-2.5 text-sm text-ink"
+          onClick={() => trackWhatsappClick({ listingTitle: listing.title, listingSlug: listing.slug })}
         >
           WhatsApp
         </a>

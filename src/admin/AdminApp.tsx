@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { defaultSiteConfig, type SiteConfig } from '../data/site'
 import type { ListingStatus } from '../data/listings'
+import type { AnalyticsRange, AnalyticsSummary } from '../lib/analyticsEvents'
 import {
   createProperty,
   deleteLead,
   deleteProperty,
   draftToProperty,
+  fetchAdminAnalytics,
   fetchAdminCatalog,
   fetchAdminLeads,
   fetchSession,
@@ -19,6 +21,7 @@ import {
 } from './api'
 import { AdminLayout, type AdminTab } from './AdminLayout'
 import { AdminLogin } from './AdminLogin'
+import { AnalyticsPanel } from './AnalyticsPanel'
 import { LeadsPanel } from './LeadsPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 import { PropertyEditor } from './PropertyEditor'
@@ -33,6 +36,10 @@ export function AdminApp() {
   const [leads, setLeads] = useState<AdminLead[]>([])
   const [newLeadsCount, setNewLeadsCount] = useState(0)
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>('7d')
+  const [analytics, setAnalytics] = useState<(AnalyticsSummary & { storageConfigured: boolean }) | null>(null)
+  const [analyticsLoading, setAnalyticsLoading] = useState(false)
+  const [analyticsError, setAnalyticsError] = useState('')
   const [storageConfigured, setStorageConfigured] = useState(false)
   const [emailAlertsConfigured, setEmailAlertsConfigured] = useState(false)
   const [webhookAlertsConfigured, setWebhookAlertsConfigured] = useState(false)
@@ -62,6 +69,20 @@ export function AdminApp() {
     setStorageConfigured((current) => current || data.storageConfigured)
     setEmailAlertsConfigured(data.emailAlertsConfigured)
     setWebhookAlertsConfigured(data.webhookAlertsConfigured)
+  }
+
+  async function loadAnalytics(range: AnalyticsRange = analyticsRange) {
+    setAnalyticsLoading(true)
+    setAnalyticsError('')
+    try {
+      const data = await fetchAdminAnalytics(range)
+      setAnalytics(data)
+      setStorageConfigured((current) => current || data.storageConfigured)
+    } catch (err) {
+      setAnalyticsError(err instanceof Error ? err.message : 'No se pudo cargar la analítica.')
+    } finally {
+      setAnalyticsLoading(false)
+    }
   }
 
   async function refreshSession() {
@@ -242,6 +263,7 @@ export function AdminApp() {
         onTabChange={(next) => {
           setTab(next)
           if (next === 'leads') void loadLeads().catch(() => undefined)
+          if (next === 'analitica') void loadAnalytics()
         }}
         onLogout={() => void handleLogout()}
       >
@@ -273,6 +295,18 @@ export function AdminApp() {
             onStatusChange={(lead, status) => void handleLeadStatusChange(lead, status)}
             onFollowUpSave={handleLeadFollowUpSave}
             onDelete={setPendingLeadDelete}
+          />
+        ) : tab === 'analitica' ? (
+          <AnalyticsPanel
+            summary={analytics}
+            range={analyticsRange}
+            loading={analyticsLoading}
+            error={analyticsError}
+            storageConfigured={analytics?.storageConfigured ?? storageConfigured}
+            onRangeChange={(next) => {
+              setAnalyticsRange(next)
+              void loadAnalytics(next)
+            }}
           />
         ) : (
           <SettingsPanel

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { ColoniaItem, FaqItem, SiteConfig, Testimonial } from '../data/site'
 import { SafeImage } from '../components/SafeImage'
+import { ga4MeasurementIdError, metaPixelIdError } from '../lib/analyticsIds'
 import { uploadImage } from './api'
 
 type SettingsPanelProps = {
@@ -24,6 +25,7 @@ export function SettingsPanel({
   const [uploading, setUploading] = useState('')
   const [uploadNote, setUploadNote] = useState('')
   const [uploadError, setUploadError] = useState('')
+  const [trackingError, setTrackingError] = useState('')
 
   function update<K extends keyof SiteConfig>(key: K, value: SiteConfig[K]) {
     setForm((current) => ({ ...current, [key]: value }))
@@ -51,6 +53,13 @@ export function SettingsPanel({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const ga4Error = ga4MeasurementIdError(form.ga4MeasurementId)
+    const pixelError = metaPixelIdError(form.metaPixelId)
+    if (ga4Error || pixelError) {
+      setTrackingError(ga4Error || pixelError)
+      return
+    }
+    setTrackingError('')
     onSave(form)
   }
 
@@ -264,15 +273,25 @@ export function SettingsPanel({
 
         <section className="border border-line bg-white px-5 py-6 md:px-8 md:py-8">
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Analítica</p>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            El sitio ya registra visitas, clics a WhatsApp y descargas de ficha en este panel. Si
+            quieres, puedes sumar Google Analytics 4 o Meta Pixel. Déjalos en blanco para no cargar
+            ningún script externo.
+          </p>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <Field
-              label="Google Analytics 4"
+              label="Google Analytics 4 (Measurement ID)"
               value={form.ga4MeasurementId}
               onChange={(value) => update('ga4MeasurementId', value)}
             />
-            <Field label="Meta Pixel" value={form.metaPixelId} onChange={(value) => update('metaPixelId', value)} />
+            <Field
+              label="Meta Pixel ID"
+              value={form.metaPixelId}
+              onChange={(value) => update('metaPixelId', value)}
+            />
           </div>
           <p className="mt-3 text-sm text-muted">Ejemplos: G-XXXXXXXXXX y el identificador numérico del píxel.</p>
+          {trackingError ? <p className="mt-3 text-sm">{trackingError}</p> : null}
         </section>
 
         {error ? <p className="text-sm">{error}</p> : null}
