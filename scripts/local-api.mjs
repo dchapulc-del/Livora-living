@@ -4,14 +4,13 @@ import { parse } from 'node:url'
 const PORT = Number(process.env.LOCAL_API_PORT || 3001)
 
 const routes = {
-  'POST /api/analytics': () => import('../api/analytics.ts'),
-  'GET /api/analytics': () => import('../api/analytics.ts'),
   'GET /api/admin/catalog': () => import('../api/admin/catalog.ts'),
   'GET /api/admin/leads': () => import('../api/admin/leads.ts'),
   'PATCH /api/admin/leads': () => import('../api/admin/leads.ts'),
   'DELETE /api/admin/leads': () => import('../api/admin/leads.ts'),
   'PUT /api/admin/settings': () => import('../api/admin/settings.ts'),
   'GET /api/public-data': () => import('../api/public-data.ts'),
+  'POST /api/public-data': () => import('../api/public-data.ts'),
   'POST /api/auth/login': () => import('../api/auth/login.ts'),
   'POST /api/auth/logout': () => import('../api/auth/logout.ts'),
   'GET /api/auth/me': () => import('../api/auth/me.ts'),

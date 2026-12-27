@@ -161,7 +161,7 @@ export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
 }
 
 export async function fetchAdminAnalytics(range: AnalyticsRange): Promise<AnalyticsSummary & { storageConfigured: boolean }> {
-  const response = await fetch(`/api/analytics?range=${encodeURIComponent(range)}`, {
+  const response = await fetch(`/api/admin/leads?view=analytics&range=${encodeURIComponent(range)}`, {
     credentials: 'include',
     cache: 'no-store',
   })

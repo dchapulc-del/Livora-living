@@ -4,14 +4,13 @@ import {
   isLikelyBot,
   normalizeAnalyticsEvent,
   type AnalyticsEventInput,
-} from '../src/lib/analyticsEvents.js'
-import { requireAuth } from './_lib/auth.js'
+} from '../../src/lib/analyticsEvents.js'
+import { requireAuth } from './auth.js'
 import {
   analyticsStorageConfigured,
   appendAnalyticsEvent,
   readAnalyticsSummary,
-} from './_lib/analyticsStore.js'
-import { methodNotAllowed, noStore } from './_lib/http.js'
+} from './analyticsStore.js'
 
 const MAX_BODY_BYTES = 4096
 const RATE_WINDOW_MS = 60_000
@@ -67,16 +66,41 @@ function parseBody(req: VercelRequest): AnalyticsEventInput {
   return {}
 }
 
-function queryRange(req: VercelRequest): string {
-  const value = req.query.range
+function queryValue(req: VercelRequest, key: string): string {
+  const value = req.query[key]
   if (Array.isArray(value)) return value[0] ?? ''
   return value ?? ''
 }
 
-async function handleAdminSummary(req: VercelRequest, res: VercelResponse) {
+export function isAnalyticsSummaryRequest(req: VercelRequest): boolean {
+  return queryValue(req, 'view') === 'analytics'
+}
+
+export async function handlePublicAnalyticsEvent(req: VercelRequest, res: VercelResponse) {
+  try {
+    const userAgent = headerValue(req.headers['user-agent'])
+    if (isLikelyBot(userAgent) || rateLimited(clientIp(req))) {
+      res.status(204).end()
+      return
+    }
+
+    const event = normalizeAnalyticsEvent(parseBody(req))
+    if (!event) {
+      res.status(204).end()
+      return
+    }
+
+    await appendAnalyticsEvent(event)
+    res.status(204).end()
+  } catch {
+    res.status(204).end()
+  }
+}
+
+export async function handleAdminAnalyticsSummary(req: VercelRequest, res: VercelResponse) {
   if (!requireAuth(req, res)) return
 
-  const requested = queryRange(req) || '7d'
+  const requested = queryValue(req, 'range') || '7d'
   const range = isAnalyticsRange(requested) ? requested : '7d'
 
   try {
@@ -102,41 +126,4 @@ async function handleAdminSummary(req: VercelRequest, res: VercelResponse) {
       storageConfigured: analyticsStorageConfigured(),
     })
   }
-}
-
-async function handlePublicEvent(req: VercelRequest, res: VercelResponse) {
-  try {
-    const userAgent = headerValue(req.headers['user-agent'])
-    if (isLikelyBot(userAgent) || rateLimited(clientIp(req))) {
-      res.status(204).end()
-      return
-    }
-
-    const event = normalizeAnalyticsEvent(parseBody(req))
-    if (!event) {
-      res.status(204).end()
-      return
-    }
-
-    await appendAnalyticsEvent(event)
-    res.status(204).end()
-  } catch {
-    res.status(204).end()
-  }
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  noStore(res)
-
-  if (req.method === 'GET') {
-    await handleAdminSummary(req, res)
-    return
-  }
-
-  if (req.method === 'POST') {
-    await handlePublicEvent(req, res)
-    return
-  }
-
-  methodNotAllowed(res, ['GET', 'POST'])
 }

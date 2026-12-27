@@ -13,7 +13,7 @@ type NativeEventDetails = {
   listingTitle?: string
 }
 
-const ENDPOINT = '/api/analytics'
+const ENDPOINT = '/api/public-data'
 
 let lastPageviewKey = ''
 let lastPageviewAt = 0
