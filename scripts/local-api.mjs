@@ -1,11 +1,19 @@
 import { createServer } from 'node:http'
 import { parse } from 'node:url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const PORT = Number(process.env.LOCAL_API_PORT || 3001)
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.LIVORA_LOCAL_DATA_DIR) {
+  process.env.LIVORA_LOCAL_DATA_DIR = path.join(ROOT, '.data/local')
+}
 
 const routes = {
   'GET /api/admin/catalog': () => import('../api/admin/catalog.ts'),
   'GET /api/admin/leads': () => import('../api/admin/leads.ts'),
+  'POST /api/admin/leads': () => import('../api/admin/leads.ts'),
   'PATCH /api/admin/leads': () => import('../api/admin/leads.ts'),
   'DELETE /api/admin/leads': () => import('../api/admin/leads.ts'),
   'PUT /api/admin/settings': () => import('../api/admin/settings.ts'),

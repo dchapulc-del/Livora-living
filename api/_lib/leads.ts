@@ -1,8 +1,12 @@
 import crypto from 'node:crypto'
+import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 import { del, list, put } from '@vercel/blob'
 import { readBlobJson } from './blobJson.js'
 import {
+  clipAttribution,
   normalizeAttributionFields,
+  ATTRIBUTION_LIMITS,
   type LeadAttributionFields,
 } from '../../src/lib/leadSource.js'
 
@@ -11,7 +15,17 @@ export const LEADS_PREFIX = 'leads/'
 
 export const LEAD_STATUSES = ['nuevo', 'contactado', 'visita_agendada', 'cerrado', 'descartado'] as const
 
+export const ADMIN_LEAD_SOURCES = [
+  'WhatsApp',
+  'Facebook Messenger',
+  'Llamada',
+  'Referido',
+  'Sitio web',
+  'Otro',
+] as const
+
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
+export type AdminLeadSource = (typeof ADMIN_LEAD_SOURCES)[number]
 
 export type Lead = {
   id: string
@@ -59,6 +73,22 @@ export type LeadInput = {
   sourceLabel?: unknown
 }
 
+export type AdminLeadInput = LeadInput & {
+  name?: unknown
+  phone?: unknown
+  email?: unknown
+  moveInDate?: unknown
+  propertySlug?: unknown
+  propertyName?: unknown
+  source?: unknown
+  channel?: unknown
+  status?: unknown
+  followUpDate?: unknown
+  notes?: unknown
+  notas?: unknown
+  fechaSeguimiento?: unknown
+}
+
 type EncryptedLeadBlob = {
   v: 1
   alg: 'A256GCM'
@@ -79,6 +109,7 @@ const FOLLOW_UP_PATTERN = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/
 const PLAZOS = new Set(['6', '9', '12', '18', '24'])
 const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u
 const SPAM_PATTERN = /(https?:\/\/|www\.|\[url=|<a\s)/i
+const MOVE_IN_TEXT_PATTERN = /^[\p{L}\p{M}\p{N}\s.,/'’\-–—]+$/u
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
@@ -101,8 +132,31 @@ function isTruthyFlag(value: unknown): boolean {
   return false
 }
 
+function firstString(...values: unknown[]): string {
+  for (const value of values) {
+    const text = asString(value)
+    if (text) return text
+  }
+  return ''
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!DATE_PATTERN.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1))
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === (month ?? 1) - 1 &&
+    date.getUTCDate() === day
+  )
+}
+
 export function isLeadStatus(value: unknown): value is LeadStatus {
   return typeof value === 'string' && (LEAD_STATUSES as readonly string[]).includes(value)
+}
+
+export function isAdminLeadSource(value: unknown): value is AdminLeadSource {
+  return typeof value === 'string' && (ADMIN_LEAD_SOURCES as readonly string[]).includes(value)
 }
 
 export function normalizeFollowUpDate(value: unknown): string | null {
@@ -124,12 +178,18 @@ export function hasPrivacyConsent(input: LeadInput): boolean {
   return isTruthyFlag(input.aceptaPrivacidad) || isTruthyFlag(input.privacyAccepted)
 }
 
+function normalizeStoredPlazo(value: unknown): string {
+  const plazo = clip(asString(value), 8)
+  if (!plazo) return ''
+  return PLAZOS.has(plazo) ? plazo : '12'
+}
+
 export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
   const nombre = clip(asString(input.nombre), 120)
   const telefono = clip(asString(input.telefono) || asString((input as LeadInput).whatsapp), 40)
   const correo = clip(asString(input.correo).toLowerCase(), 160)
-  const fechaMudanza = clip(asString(input.fechaMudanza) || asString((input as LeadInput).mudanza), 10)
-  const plazo = clip(asString(input.plazo) || '12', 8)
+  const fechaMudanza = clip(asString(input.fechaMudanza) || asString((input as LeadInput).mudanza), 80)
+  const plazo = normalizeStoredPlazo(input.plazo)
   const mensaje = clip(asString(input.mensaje), 2000)
   const listingSlug = clip(asString(input.listingSlug), 80)
   const listingTitle = clip(asString(input.listingTitle), 160)
@@ -140,9 +200,9 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
   const createdAt = asString((input as Partial<Lead>).createdAt)
   const notas = normalizeLeadNotes((input as Partial<Lead>).notas)
   const fechaSeguimiento = normalizeFollowUpDate((input as Partial<Lead>).fechaSeguimiento) ?? ''
-  const attribution = normalizeAttributionFields(input as Partial<Lead> & LeadInput)
+  const attribution = normalizeAttributionFields(input as Partial<Lead> & LeadInput, { deriveLabel: false })
 
-  if (!id || !nombre || !telefono || !correo) return null
+  if (!id || !nombre) return null
 
   return {
     id,
@@ -151,7 +211,7 @@ export function normalizeLead(input: Partial<Lead> | LeadInput): Lead | null {
     telefono,
     correo,
     fechaMudanza,
-    plazo: PLAZOS.has(plazo) ? plazo : '12',
+    plazo,
     mensaje,
     listingSlug,
     listingTitle: listingTitle || (listingSlug ? listingSlug : 'Consulta general'),
@@ -230,6 +290,109 @@ export function validateLeadInput(input: LeadInput): {
   }
 }
 
+function normalizeAdminSource(value: unknown): string {
+  const raw = clipAttribution(asString(value), ATTRIBUTION_LIMITS.sourceLabel)
+  if (!raw) return 'Manual'
+  const known = ADMIN_LEAD_SOURCES.find((item) => item.toLowerCase() === raw.toLowerCase())
+  return known ?? raw
+}
+
+function normalizeAdminMoveInDate(value: unknown): { date?: string; error?: string } {
+  const raw = asString(value)
+  if (!raw) return { date: '' }
+  if (raw.length > 80) {
+    return { error: 'La fecha estimada de mudanza es demasiado larga.' }
+  }
+  if (DATE_PATTERN.test(raw)) {
+    if (!isValidIsoDate(raw)) return { error: 'Usa una fecha estimada de mudanza válida.' }
+    return { date: raw }
+  }
+  if (!MOVE_IN_TEXT_PATTERN.test(raw)) {
+    return { error: 'Usa una fecha o un texto corto para la mudanza.' }
+  }
+  return { date: clip(raw, 80) }
+}
+
+export function validateAdminLeadInput(input: AdminLeadInput): {
+  lead?: Omit<Lead, 'id' | 'createdAt'>
+  error?: string
+} {
+  const nombre = firstString(input.nombre, input.name)
+  const telefono = firstString(input.telefono, input.phone, input.whatsapp)
+  const correo = firstString(input.correo, input.email).toLowerCase()
+  const notas = normalizeLeadNotes(firstString(input.notas, input.notes))
+  const mensaje = clip(asString(input.mensaje), 2000)
+  const listingSlug = clip(firstString(input.listingSlug, input.propertySlug), 80)
+  const listingTitle = clip(firstString(input.listingTitle, input.propertyName), 160)
+  const source = normalizeAdminSource(firstString(input.source, input.channel, input.sourceLabel))
+  const statusValue = input.status === undefined || input.status === '' ? 'nuevo' : input.status
+  const followUpRaw = input.fechaSeguimiento !== undefined ? input.fechaSeguimiento : input.followUpDate
+  const plazoRaw = asString(input.plazo)
+
+  if (!nombre) {
+    return { error: 'Escribe el nombre del prospecto.' }
+  }
+  if (nombre.length < 2 || nombre.length > 120) {
+    return { error: 'Escribe un nombre válido.' }
+  }
+  if (!telefono && !correo && !notas) {
+    return { error: 'Agrega un teléfono, un correo o notas de contacto.' }
+  }
+  if (correo && (!EMAIL_PATTERN.test(correo) || correo.length > 160)) {
+    return { error: 'Escribe un correo válido.' }
+  }
+  if (telefono.length > 40) {
+    return { error: 'El teléfono es demasiado largo.' }
+  }
+  if (!isLeadStatus(statusValue)) {
+    return { error: 'Elige un estatus válido.' }
+  }
+  if (listingSlug.length > 80 || listingTitle.length > 160) {
+    return { error: 'La propiedad indicada no es válida.' }
+  }
+  if (plazoRaw && !PLAZOS.has(plazoRaw)) {
+    return { error: 'Elige un plazo de estancia válido.' }
+  }
+
+  const moveIn = normalizeAdminMoveInDate(firstString(input.fechaMudanza, input.moveInDate, input.mudanza))
+  if (moveIn.error) return { error: moveIn.error }
+
+  const fechaSeguimiento = followUpRaw === undefined ? '' : normalizeFollowUpDate(followUpRaw)
+  if (fechaSeguimiento === null) {
+    return { error: 'Usa una fecha de seguimiento válida.' }
+  }
+
+  const fromListing = Boolean(listingSlug || listingTitle)
+  const attribution = normalizeAttributionFields(
+    {
+      sourceLabel: source,
+      utmSource: source,
+      utmMedium: 'manual',
+      landingPath: '/admin',
+    },
+    { deriveLabel: false },
+  )
+
+  return {
+    lead: {
+      nombre: clip(nombre, 120),
+      telefono: clip(telefono, 40),
+      correo: clip(correo, 160),
+      fechaMudanza: moveIn.date ?? '',
+      plazo: plazoRaw,
+      mensaje,
+      listingSlug,
+      listingTitle: listingTitle || (fromListing ? listingSlug : 'Consulta general'),
+      sourcePath: '/admin',
+      status: statusValue,
+      notas,
+      fechaSeguimiento,
+      ...attribution,
+      sourceLabel: source,
+    },
+  }
+}
+
 function encryptionSecret(): string {
   return process.env.ADMIN_SESSION_SECRET ?? ''
 }
@@ -304,6 +467,58 @@ function uniqueLeads(leads: Lead[]): Lead[] {
   return unique
 }
 
+function localDataDir(): string {
+  return process.env.LIVORA_LOCAL_DATA_DIR?.trim() ?? ''
+}
+
+export function usingLocalLeadStore(): boolean {
+  return Boolean(localDataDir()) && !process.env.BLOB_READ_WRITE_TOKEN
+}
+
+export function leadStorageConfigured(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
+}
+
+function localLeadsDir(): string {
+  return path.join(localDataDir(), 'leads')
+}
+
+function localLeadPath(id: string): string {
+  return path.join(localLeadsDir(), `${id}.json`)
+}
+
+async function writeLocalLead(lead: Lead): Promise<void> {
+  await mkdir(localLeadsDir(), { recursive: true })
+  await writeFile(localLeadPath(lead.id), JSON.stringify(encryptLeadPayload(lead)), 'utf8')
+}
+
+async function readLocalLeadFile(filePath: string): Promise<Lead | null> {
+  try {
+    const payload = JSON.parse(await readFile(filePath, 'utf8')) as unknown
+    return decryptLeadPayload(payload)
+  } catch {
+    return null
+  }
+}
+
+async function readLocalLeads(): Promise<StoredLeadBlob[]> {
+  if (!usingLocalLeadStore()) return []
+  try {
+    const files = await readdir(localLeadsDir())
+    const stored: StoredLeadBlob[] = []
+    for (const file of files) {
+      if (!file.endsWith('.json')) continue
+      const pathname = path.join(localLeadsDir(), file)
+      const lead = await readLocalLeadFile(pathname)
+      if (!lead) continue
+      stored.push({ url: pathname, pathname, lead })
+    }
+    return stored
+  } catch {
+    return []
+  }
+}
+
 async function listBlobs(prefix: string): Promise<Array<{ url: string; pathname: string }>> {
   const blobs: Array<{ url: string; pathname: string }> = []
   let cursor: string | undefined
@@ -328,6 +543,11 @@ function leadPathname(id: string): string {
 }
 
 async function writeLeadBlob(lead: Lead, pathname = leadPathname(lead.id), overwrite = false): Promise<void> {
+  if (usingLocalLeadStore()) {
+    await writeLocalLead(lead)
+    return
+  }
+
   const payload = JSON.stringify(encryptLeadPayload(lead))
   const options = {
     allowOverwrite: overwrite,
@@ -353,6 +573,8 @@ async function readLegacyLeads(): Promise<{ url: string; leads: Lead[] } | null>
 }
 
 async function readIndividualLeadBlobs(): Promise<StoredLeadBlob[]> {
+  if (usingLocalLeadStore()) return readLocalLeads()
+
   const blobs = await listBlobs(LEADS_PREFIX)
   const stored: StoredLeadBlob[] = []
 
@@ -400,9 +622,18 @@ async function migrateLegacyLeads(existing: StoredLeadBlob[]): Promise<Lead[]> {
   return uniqueLeads(migrated)
 }
 
+function leadStorageReady(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
+}
+
 export async function readLeads(): Promise<Lead[]> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!leadStorageReady()) {
     return []
+  }
+
+  if (usingLocalLeadStore()) {
+    const stored = await readLocalLeads()
+    return uniqueLeads(stored.map((item) => item.lead))
   }
 
   try {
@@ -422,6 +653,8 @@ async function findLeadBlob(id: string): Promise<StoredLeadBlob | null> {
   const stored = await readIndividualLeadBlobs()
   const match = stored.find((item) => item.lead.id === id)
   if (match) return match
+
+  if (usingLocalLeadStore()) return null
 
   const legacy = await readLegacyLeads()
   const legacyLead = legacy?.leads.find((lead) => lead.id === id)
@@ -445,7 +678,7 @@ export async function appendLead(input: LeadInput): Promise<Lead> {
   if (!parsed.lead) {
     throw new Error(parsed.error || 'No se pudo validar la solicitud.')
   }
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!leadStorageReady()) {
     throw new Error('El almacenamiento de Vercel Blob no está configurado.')
   }
 
@@ -456,6 +689,25 @@ export async function appendLead(input: LeadInput): Promise<Lead> {
     status: 'nuevo',
     notas: '',
     fechaSeguimiento: '',
+  }
+
+  await writeLeadBlob(lead)
+  return lead
+}
+
+export async function createManualLead(input: AdminLeadInput): Promise<Lead> {
+  const parsed = validateAdminLeadInput(input)
+  if (!parsed.lead) {
+    throw new Error(parsed.error || 'No se pudo validar el lead.')
+  }
+  if (!leadStorageReady()) {
+    throw new Error('El almacenamiento de Vercel Blob no está configurado.')
+  }
+
+  const lead: Lead = {
+    ...parsed.lead,
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
   }
 
   await writeLeadBlob(lead)
@@ -500,6 +752,11 @@ export async function deleteLeadById(id: string): Promise<Lead[]> {
   const current = await findLeadBlob(id)
   if (!current) {
     throw new Error('No encontramos esa solicitud.')
+  }
+
+  if (usingLocalLeadStore()) {
+    await unlink(current.pathname)
+    return readLeads()
   }
 
   if (current.pathname === LEGACY_LEADS_PATH) {

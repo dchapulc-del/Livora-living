@@ -9,6 +9,8 @@ type LeadsPanelProps = {
   emailAlertsConfigured: boolean
   webhookAlertsConfigured: boolean
   brandName: string
+  createdNotice?: string
+  onCreate: () => void
   onStatusChange: (lead: AdminLead, status: LeadStatus) => void
   onFollowUpSave: (lead: AdminLead, payload: { notas: string; fechaSeguimiento: string }) => Promise<void>
   onDelete: (lead: AdminLead) => void
@@ -24,8 +26,13 @@ function formatLeadDate(value: string): string {
   }).format(date)
 }
 
+function displayContactValue(value: string | undefined, emptyLabel: string): string {
+  return value?.trim() ? value.trim() : emptyLabel
+}
+
 function formatMoveDate(value: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || 'Sin fecha'
+  if (!value.trim()) return 'Sin fecha'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
   const [year, month, day] = value.split('-').map(Number)
   const date = new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1))
   return new Intl.DateTimeFormat('es-MX', {
@@ -57,6 +64,8 @@ export function LeadsPanel({
   emailAlertsConfigured,
   webhookAlertsConfigured,
   brandName,
+  createdNotice = '',
+  onCreate,
   onStatusChange,
   onFollowUpSave,
   onDelete,
@@ -78,6 +87,7 @@ export function LeadsPanel({
         lead.listingTitle,
         lead.listingSlug,
         lead.mensaje,
+        lead.notas,
         displaySourceLabel(lead),
         lead.sourceLabel,
         lead.utmSource,
@@ -113,15 +123,24 @@ export function LeadsPanel({
           <p className="text-sm text-muted">
             {filtered.length} {filtered.length === 1 ? 'solicitud' : 'solicitudes'}
           </p>
-          <button
-            type="button"
-            className="border border-ink px-4 py-2.5 text-sm"
-            onClick={() => exportLeadsCsv(filtered, brandName)}
-          >
-            Exportar CSV
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={onCreate} className="bg-ink px-4 py-2.5 text-sm text-paper">
+              + Nuevo lead
+            </button>
+            <button
+              type="button"
+              className="border border-ink px-4 py-2.5 text-sm"
+              onClick={() => exportLeadsCsv(filtered, brandName)}
+            >
+              Exportar CSV
+            </button>
+          </div>
         </div>
       </div>
+
+      {createdNotice ? (
+        <p className="mt-4 border border-line bg-white px-4 py-3 text-sm">{createdNotice}</p>
+      ) : null}
 
       <p className="mt-4 text-sm text-muted">
         {alertsActive ? 'Alertas activas' : 'Alertas pendientes de configurar'}.
@@ -175,14 +194,18 @@ export function LeadsPanel({
           filtered.map((lead) => {
             const interest = lead.listingTitle || (lead.listingSlug ? lead.listingSlug : 'Consulta general')
             const origen = displaySourceLabel(lead)
-            const prospectWhatsapp = whatsappHref(
-              leadWhatsappMessage({
-                nombre: lead.nombre,
-                listingTitle: interest,
-                brandName,
-              }),
-              lead.telefono,
-            )
+            const phone = lead.telefono?.trim() ?? ''
+            const email = lead.correo?.trim() ?? ''
+            const prospectWhatsapp = phone
+              ? whatsappHref(
+                  leadWhatsappMessage({
+                    nombre: lead.nombre,
+                    listingTitle: interest,
+                    brandName,
+                  }),
+                  phone,
+                )
+              : ''
             return (
               <article
                 key={lead.id}
@@ -203,19 +226,27 @@ export function LeadsPanel({
                   <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <div>
                       <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Teléfono</dt>
-                      <dd className="mt-1 text-ink">{lead.telefono}</dd>
+                      <dd className="mt-1 text-ink">{displayContactValue(phone, '—')}</dd>
                     </div>
                     <div>
                       <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Correo</dt>
-                      <dd className="mt-1 break-all text-ink">{lead.correo}</dd>
+                      <dd className="mt-1 break-all text-ink">
+                        {email ? (
+                          <a href={`mailto:${email}`} className="underline decoration-line underline-offset-4">
+                            {email}
+                          </a>
+                        ) : (
+                          'Sin correo'
+                        )}
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Mudanza</dt>
-                      <dd className="mt-1 text-ink">{formatMoveDate(lead.fechaMudanza)}</dd>
+                      <dd className="mt-1 text-ink">{formatMoveDate(lead.fechaMudanza ?? '')}</dd>
                     </div>
                     <div>
                       <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">Plazo</dt>
-                      <dd className="mt-1 text-ink">{lead.plazo} meses</dd>
+                      <dd className="mt-1 text-ink">{lead.plazo ? `${lead.plazo} meses` : '—'}</dd>
                     </div>
                   </dl>
                   {lead.mensaje ? (
@@ -286,8 +317,8 @@ export function LeadsPanel({
                       WhatsApp
                     </a>
                   ) : null}
-                  {whatsappNumber(lead.telefono) ? (
-                    <p className="text-xs text-muted">wa.me/{whatsappNumber(lead.telefono)}</p>
+                  {whatsappNumber(phone) ? (
+                    <p className="text-xs text-muted">wa.me/{whatsappNumber(phone)}</p>
                   ) : null}
                   <button
                     type="button"
@@ -424,10 +455,10 @@ function exportLeadsCsv(leads: AdminLead[], brandName: string) {
     formatLeadDate(lead.createdAt),
     LEAD_STATUS_LABELS[lead.status],
     lead.nombre,
-    lead.telefono,
-    lead.correo,
+    lead.telefono || '',
+    lead.correo || '',
     lead.listingTitle || lead.listingSlug || 'Consulta general',
-    lead.fechaMudanza,
+    lead.fechaMudanza || '',
     lead.mensaje,
     displaySourceLabel(lead),
     lead.landingPath || '',
@@ -437,8 +468,8 @@ function exportLeadsCsv(leads: AdminLead[], brandName: string) {
     lead.utmCampaign || '',
     lead.utmContent || '',
     lead.sourcePath,
-    lead.fechaSeguimiento,
-    lead.notas,
+    lead.fechaSeguimiento || '',
+    lead.notas || '',
   ])
   const csv = `\uFEFF${[header, ...rows].map((row) => row.map((cell) => csvEscape(String(cell ?? ''))).join(',')).join('\n')}`
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
