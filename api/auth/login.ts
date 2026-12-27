@@ -6,7 +6,7 @@ import {
   sessionCookie,
   verifyPassword,
 } from '../_lib/auth.js'
-import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 import { clientIp, rateLimited } from '../_lib/rateLimit.js'
 
 type LoginBody = {
@@ -39,8 +39,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let body: LoginBody
   try {
     body = readJsonBody<LoginBody>(req, 8_192)
-  } catch (error) {
-    res.status(400).json({ error: isInvalidJsonError(error) ? 'JSON inválido.' : 'No se pudo leer la solicitud.' })
+  } catch {
+    res.status(400).json({ error: 'JSON inválido.' })
     return
   }
 
