@@ -309,6 +309,7 @@ export function AdminApp() {
         {tab === 'propiedades' ? (
           <PropertiesPanel
             listings={listings}
+            siteConfig={siteConfig}
             storageConfigured={storageConfigured}
             onCreate={() => {
               setEditing(undefined)

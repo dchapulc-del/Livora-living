@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { formatPrice, type ListingStatus } from '../data/listings'
+import type { SiteConfig } from '../data/site'
+import { DownloadListingPdfButton } from '../components/DownloadListingPdfButton'
 import { SafeImage } from '../components/SafeImage'
 import { STATUS_LABELS, type AdminProperty } from './types'
 
 type PropertiesPanelProps = {
   listings: AdminProperty[]
+  siteConfig: SiteConfig
   storageConfigured: boolean
   onCreate: () => void
   onEdit: (property: AdminProperty) => void
@@ -14,6 +17,7 @@ type PropertiesPanelProps = {
 
 export function PropertiesPanel({
   listings,
+  siteConfig,
   storageConfigured,
   onCreate,
   onEdit,
@@ -161,7 +165,15 @@ export function PropertiesPanel({
                     ))}
                   </div>
                 </div>
-                <div className="flex gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <DownloadListingPdfButton
+                    listing={property}
+                    siteConfig={siteConfig}
+                    label="Ficha PDF"
+                    busyLabel="Preparando…"
+                    trackDownload={false}
+                    className="border border-ink px-3 py-1.5 text-xs text-ink disabled:opacity-50"
+                  />
                   <button type="button" className="underline decoration-line underline-offset-4" onClick={() => onEdit(property)}>
                     Editar
                   </button>

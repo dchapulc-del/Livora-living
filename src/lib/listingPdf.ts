@@ -1,26 +1,42 @@
 import { jsPDF } from 'jspdf'
 import { availabilityLabel } from './availability'
 import { formatPrice, type Listing } from '../data/listings'
-import type { SiteConfig } from '../data/site'
+import { isDarkColor, type SiteConfig } from '../data/site'
 import { sanitizeMediaUrl } from './safeUrl'
 
 type PdfImage = {
   dataUrl: string
   width: number
   height: number
+  format: 'JPEG' | 'PNG'
 }
 
 const PAGE_WIDTH = 210
 const PAGE_HEIGHT = 297
-const MARGIN = 16
+const MARGIN = 14
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2
-const INK = '#111111'
+const INK = '#1a1a1a'
 const MUTED = '#5c5c57'
-const LINE = '#eaeae6'
-const STONE = '#f5f5f0'
+const LINE = '#e4e4de'
+const PAPER = '#fbfbf9'
+const STONE = '#f3f3ee'
+const FOOTER_TOP = PAGE_HEIGHT - 18
+const IMAGE_TIMEOUT_MS = 8000
+
+function normalizeHex(hex: string, fallback: string): string {
+  const value = hex.trim().replace('#', '')
+  if (/^[0-9a-fA-F]{3}$/.test(value)) {
+    return `#${value
+      .split('')
+      .map((char) => char + char)
+      .join('')}`
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(value)) return `#${value}`
+  return fallback
+}
 
 function hexToRgb(hex: string): [number, number, number] {
-  const value = hex.replace('#', '')
+  const value = normalizeHex(hex, INK).slice(1)
   return [
     Number.parseInt(value.slice(0, 2), 16),
     Number.parseInt(value.slice(2, 4), 16),
@@ -43,6 +59,26 @@ function setText(doc: jsPDF, hex: string) {
   doc.setTextColor(r, g, b)
 }
 
+function contrastOn(hex: string): string {
+  return isDarkColor(hex) ? PAPER : INK
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('Tiempo de espera agotado.')), ms)
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        window.clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
 function absoluteUrl(src: string): string {
   const safe = sanitizeMediaUrl(src)
   if (!safe) return ''
@@ -51,52 +87,110 @@ function absoluteUrl(src: string): string {
   return new URL(safe, window.location.origin).href
 }
 
-function loadHtmlImage(src: string): Promise<HTMLImageElement> {
+function loadHtmlImage(src: string, cors: boolean): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
-    image.crossOrigin = 'anonymous'
+    if (cors) image.crossOrigin = 'anonymous'
     image.onload = () => resolve(image)
     image.onerror = () => reject(new Error('No se pudo cargar la imagen.'))
     image.src = src
   })
 }
 
-async function loadPdfImage(src?: string, fallback?: string): Promise<PdfImage | null> {
+function canvasToPdfImage(canvas: HTMLCanvasElement, format: 'JPEG' | 'PNG'): PdfImage {
+  return {
+    dataUrl: format === 'PNG' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.86),
+    width: canvas.width,
+    height: canvas.height,
+    format,
+  }
+}
+
+function drawImageToCanvas(
+  image: HTMLImageElement,
+  maxSide: number,
+  fill: string | null,
+): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas')
+  const sourceWidth = image.naturalWidth || image.width || 1
+  const sourceHeight = image.naturalHeight || image.height || 1
+  const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight))
+  canvas.width = Math.max(1, Math.round(sourceWidth * scale))
+  canvas.height = Math.max(1, Math.round(sourceHeight * scale))
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  if (fill) {
+    context.fillStyle = fill
+    context.fillRect(0, 0, canvas.width, canvas.height)
+  }
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
+async function imageFromBlob(blob: Blob, asPng: boolean): Promise<PdfImage | null> {
+  const objectUrl = URL.createObjectURL(blob)
+  try {
+    const image = await loadHtmlImage(objectUrl, false)
+    const canvas = drawImageToCanvas(image, asPng ? 800 : 1400, asPng ? null : STONE)
+    if (!canvas) return null
+    return canvasToPdfImage(canvas, asPng ? 'PNG' : 'JPEG')
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+async function fetchImageBlob(url: string): Promise<Blob | null> {
+  try {
+    const response = await withTimeout(fetch(url, { mode: 'cors', credentials: 'omit' }), IMAGE_TIMEOUT_MS)
+    if (!response.ok) return null
+    const blob = await response.blob()
+    if (blob.type && !blob.type.startsWith('image/') && blob.type !== 'application/octet-stream') {
+      return null
+    }
+    return blob
+  } catch {
+    return null
+  }
+}
+
+async function loadPdfImage(src?: string, fallback?: string, asPng = false): Promise<PdfImage | null> {
   const candidates = [src, fallback].filter((value): value is string => Boolean(value?.trim()))
   for (const candidate of candidates) {
-    try {
-      const image = await loadHtmlImage(absoluteUrl(candidate))
-      const canvas = document.createElement('canvas')
-      const maxSide = 1400
-      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || 1, image.naturalHeight || 1))
-      canvas.width = Math.max(1, Math.round((image.naturalWidth || 1) * scale))
-      canvas.height = Math.max(1, Math.round((image.naturalHeight || 1) * scale))
-      const context = canvas.getContext('2d')
-      if (!context) continue
-      context.fillStyle = '#f5f5f0'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      context.drawImage(image, 0, 0, canvas.width, canvas.height)
-      return {
-        dataUrl: canvas.toDataURL('image/jpeg', 0.86),
-        width: canvas.width,
-        height: canvas.height,
+    const url = absoluteUrl(candidate)
+    if (!url) continue
+
+    const blob = await fetchImageBlob(url)
+    if (blob) {
+      try {
+        const pdfImage = await imageFromBlob(blob, asPng)
+        if (pdfImage) return pdfImage
+      } catch {
+        // Continue with the next loading strategy.
       }
+    }
+
+    try {
+      const image = await withTimeout(loadHtmlImage(url, true), IMAGE_TIMEOUT_MS)
+      const canvas = drawImageToCanvas(image, asPng ? 800 : 1400, asPng ? null : STONE)
+      if (!canvas) continue
+      return canvasToPdfImage(canvas, asPng ? 'PNG' : 'JPEG')
     } catch {
-      // Try the next source, then continue without this photo.
+      // CORS or decode failure: try the next source, then continue without this photo.
     }
   }
   return null
 }
 
 async function cropCover(image: PdfImage, widthMm: number, heightMm: number): Promise<PdfImage> {
-  const source = await loadHtmlImage(image.dataUrl)
+  const source = await loadHtmlImage(image.dataUrl, false)
   const canvas = document.createElement('canvas')
   const pxPerMm = 8
   canvas.width = Math.max(1, Math.round(widthMm * pxPerMm))
   canvas.height = Math.max(1, Math.round(heightMm * pxPerMm))
   const context = canvas.getContext('2d')
   if (!context) return image
-  const imageRatio = image.width / image.height
+
+  const imageRatio = image.width / Math.max(image.height, 1)
   const boxRatio = canvas.width / canvas.height
   let drawWidth = canvas.width
   let drawHeight = canvas.height
@@ -109,51 +203,58 @@ async function cropCover(image: PdfImage, widthMm: number, heightMm: number): Pr
     drawHeight = canvas.width / imageRatio
     offsetY = (canvas.height - drawHeight) / 2
   }
-  context.fillStyle = '#f5f5f0'
+
+  context.fillStyle = STONE
   context.fillRect(0, 0, canvas.width, canvas.height)
   context.drawImage(source, offsetX, offsetY, drawWidth, drawHeight)
-  return {
-    dataUrl: canvas.toDataURL('image/jpeg', 0.86),
-    width: canvas.width,
-    height: canvas.height,
-  }
+  return canvasToPdfImage(canvas, 'JPEG')
 }
 
 function wrapText(doc: jsPDF, text: string, width: number): string[] {
   return doc.splitTextToSize(text, width) as string[]
 }
 
-function ensureSpace(doc: jsPDF, y: number, needed: number): number {
-  if (y + needed <= PAGE_HEIGHT - 22) return y
-  doc.addPage()
-  return MARGIN
+function wrapWithFont(
+  doc: jsPDF,
+  text: string,
+  width: number,
+  style: 'normal' | 'bold',
+  size: number,
+): string[] {
+  doc.setFont('helvetica', style)
+  doc.setFontSize(size)
+  return wrapText(doc, text, width)
 }
 
-function drawFooter(doc: jsPDF, siteConfig: SiteConfig) {
-  const pageCount = doc.getNumberOfPages()
-  for (let page = 1; page <= pageCount; page += 1) {
-    doc.setPage(page)
-    setDraw(doc, LINE)
-    doc.setLineWidth(0.2)
-    doc.line(MARGIN, PAGE_HEIGHT - 16, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 16)
-    setText(doc, MUTED)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(8)
-    const contact = [
-      siteConfig.phone ? `Tel. ${siteConfig.phone}` : '',
-      siteConfig.whatsapp ? `WhatsApp ${siteConfig.whatsapp}` : '',
-      siteConfig.email || '',
-    ]
-      .filter(Boolean)
-      .join('  ·  ')
-    doc.text(contact || siteConfig.brandName, MARGIN, PAGE_HEIGHT - 10)
-    doc.text(`${page} / ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 10, { align: 'right' })
-  }
+function listingPageUrl(slug: string): string {
+  if (typeof window === 'undefined') return `/hogares/${slug}`
+  return `${window.location.origin}/hogares/${slug}`
 }
 
-async function drawCoverImage(doc: jsPDF, image: PdfImage, x: number, y: number, width: number, height: number) {
-  const cropped = await cropCover(image, width, height)
-  doc.addImage(cropped.dataUrl, 'JPEG', x, y, width, height)
+function bathroomsLabel(count: number): string {
+  if (count === 1) return '1 baño'
+  return `${count} baños`
+}
+
+function areaLabel(listing: Listing): string {
+  if (listing.areaM2 && listing.areaM2 > 0) return `${listing.areaM2} m²`
+  const match = listing.areaLabel.match(/(\d+(?:[–-]\d+)?)\s*m/i)
+  return match ? `${match[1]} m²` : ''
+}
+
+function conciseDescription(listing: Listing): string {
+  const summary = listing.summary?.trim()
+  const first = listing.description.find((paragraph) => paragraph.trim())?.trim() || ''
+  if (summary && first && summary !== first) return `${summary} ${first}`
+  return summary || first || listing.description.join(' ')
+}
+
+function contactLines(siteConfig: SiteConfig): string[] {
+  return [
+    siteConfig.whatsapp ? `WhatsApp ${siteConfig.whatsapp}` : '',
+    siteConfig.phone && siteConfig.phone !== siteConfig.whatsapp ? `Tel. ${siteConfig.phone}` : '',
+    siteConfig.email || '',
+  ].filter(Boolean)
 }
 
 function drawPhotoFallback(doc: jsPDF, x: number, y: number, width: number, height: number, label: string) {
@@ -163,6 +264,47 @@ function drawPhotoFallback(doc: jsPDF, x: number, y: number, width: number, heig
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.text(label, x + width / 2, y + height / 2, { align: 'center' })
+}
+
+async function drawCoverImage(
+  doc: jsPDF,
+  image: PdfImage,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) {
+  try {
+    const cropped = await cropCover(image, width, height)
+    doc.addImage(cropped.dataUrl, 'JPEG', x, y, width, height)
+  } catch {
+    drawPhotoFallback(doc, x, y, width, height, 'Fotografía no disponible')
+  }
+}
+
+function drawPageChrome(doc: jsPDF, accent: string) {
+  setFill(doc, PAPER)
+  doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F')
+  setFill(doc, accent)
+  doc.rect(0, 0, PAGE_WIDTH, 3.2, 'F')
+}
+
+function drawFooter(doc: jsPDF, siteConfig: SiteConfig, accent: string) {
+  const pageCount = doc.getNumberOfPages()
+  const contact = contactLines(siteConfig).join('   ·   ')
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page)
+    setFill(doc, accent)
+    doc.rect(0, PAGE_HEIGHT - 3.2, PAGE_WIDTH, 3.2, 'F')
+    setDraw(doc, LINE)
+    doc.setLineWidth(0.2)
+    doc.line(MARGIN, FOOTER_TOP, PAGE_WIDTH - MARGIN, FOOTER_TOP)
+    setText(doc, MUTED)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    doc.text(contact || siteConfig.brandName, MARGIN, PAGE_HEIGHT - 10)
+    doc.text(`${page} / ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 10, { align: 'right' })
+  }
 }
 
 export function listingPdfFilename(slug: string): string {
@@ -175,28 +317,34 @@ export function listingPdfFilename(slug: string): string {
   return `ficha-${clean || 'hogar'}.pdf`
 }
 
-export async function downloadListingPdf(listing: Listing, siteConfig: SiteConfig): Promise<void> {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  const pageUrl =
-    typeof window === 'undefined'
-      ? `/hogares/${listing.slug}`
-      : `${window.location.origin}/hogares/${listing.slug}`
+export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig): Promise<jsPDF> {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
+  const accent = normalizeHex(siteConfig.accentColor, INK)
+  const stone = normalizeHex(siteConfig.darkColor, STONE)
+  const pageUrl = listingPageUrl(listing.slug)
+  const tagline = siteConfig.heroSubtitle.trim() || siteConfig.heroHeadline.trim()
 
-  const [logo, mainPhoto, secondPhoto, thirdPhoto] = await Promise.all([
-    siteConfig.logoUrl ? loadPdfImage(siteConfig.logoUrl) : Promise.resolve(null),
+  const gallerySources = listing.images.slice(1, 5)
+  const [logo, mainPhoto, ...galleryPhotos] = await Promise.all([
+    siteConfig.logoUrl ? loadPdfImage(siteConfig.logoUrl, undefined, true) : Promise.resolve(null),
     loadPdfImage(listing.images[0]?.src, listing.images[0]?.fallback),
-    loadPdfImage(listing.images[1]?.src, listing.images[1]?.fallback),
-    loadPdfImage(listing.images[2]?.src, listing.images[2]?.fallback),
+    ...gallerySources.map((image) => loadPdfImage(image.src, image.fallback)),
   ])
 
-  setFill(doc, '#fbfbf9')
-  doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F')
+  drawPageChrome(doc, accent)
 
-  let y = MARGIN
+  let y = 10
   if (logo) {
-    const logoHeight = 10
-    const logoWidth = Math.min(42, (logo.width / logo.height) * logoHeight)
-    doc.addImage(logo.dataUrl, 'JPEG', MARGIN, y, logoWidth, logoHeight)
+    const logoHeight = 11
+    const logoWidth = Math.min(46, (logo.width / Math.max(logo.height, 1)) * logoHeight)
+    try {
+      doc.addImage(logo.dataUrl, logo.format, MARGIN, y, logoWidth, logoHeight)
+    } catch {
+      setText(doc, INK)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(13)
+      doc.text(siteConfig.brandName, MARGIN, y + 7)
+    }
   } else {
     setText(doc, INK)
     doc.setFont('helvetica', 'bold')
@@ -204,35 +352,37 @@ export async function downloadListingPdf(listing: Listing, siteConfig: SiteConfi
     doc.text(siteConfig.brandName, MARGIN, y + 7)
   }
 
-  setText(doc, MUTED)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8)
-  const urlLines = wrapText(doc, pageUrl, 92)
-  doc.text(urlLines, PAGE_WIDTH - MARGIN, y + 6, { align: 'right' })
-  y += 18
+  if (tagline) {
+    setText(doc, MUTED)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    const taglineLines = wrapWithFont(doc, tagline, 88, 'normal', 8)
+    doc.text(taglineLines.slice(0, 2), PAGE_WIDTH - MARGIN, y + 4.5, { align: 'right' })
+  }
 
-  setDraw(doc, LINE)
-  doc.setLineWidth(0.3)
+  y = 26
+  setDraw(doc, accent)
+  doc.setLineWidth(0.45)
   doc.line(MARGIN, y, PAGE_WIDTH - MARGIN, y)
-  y += 8
+  y += 6
 
-  const heroHeight = 78
+  const heroHeight = 74
   if (mainPhoto) {
     await drawCoverImage(doc, mainPhoto, MARGIN, y, CONTENT_WIDTH, heroHeight)
   } else {
     drawPhotoFallback(doc, MARGIN, y, CONTENT_WIDTH, heroHeight, 'Fotografía no disponible')
   }
-  y += heroHeight + 4
+  y += heroHeight + 3.5
 
-  const thumbs = [secondPhoto, thirdPhoto]
-  if (thumbs.some(Boolean)) {
-    const gap = 4
-    const thumbWidth = (CONTENT_WIDTH - gap) / 2
-    const thumbHeight = 36
-    for (const [index, photo] of thumbs.entries()) {
+  const visibleGallery = galleryPhotos.filter((photo): photo is PdfImage => Boolean(photo)).slice(0, 4)
+  if (visibleGallery.length > 0) {
+    const gap = 3
+    const count = visibleGallery.length
+    const thumbWidth = (CONTENT_WIDTH - gap * (count - 1)) / count
+    const thumbHeight = count >= 4 ? 28 : 32
+    for (const [index, photo] of visibleGallery.entries()) {
       const x = MARGIN + index * (thumbWidth + gap)
-      if (photo) await drawCoverImage(doc, photo, x, y, thumbWidth, thumbHeight)
-      else drawPhotoFallback(doc, x, y, thumbWidth, thumbHeight, 'Sin foto adicional')
+      await drawCoverImage(doc, photo, x, y, thumbWidth, thumbHeight)
     }
     y += thumbHeight + 8
   } else {
@@ -242,129 +392,215 @@ export async function downloadListingPdf(listing: Listing, siteConfig: SiteConfi
   setText(doc, MUTED)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
-  doc.text(`${listing.zone}  ·  ${listing.neighborhood}`.toUpperCase(), MARGIN, y)
-  y += 7
+  const zoneLine = [listing.zone, listing.neighborhood].filter(Boolean).join('  ·  ').toUpperCase()
+  if (zoneLine) {
+    doc.text(zoneLine, MARGIN, y)
+    y += 6
+  }
 
   setText(doc, INK)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(18)
-  const titleLines = wrapText(doc, listing.title, CONTENT_WIDTH)
-  doc.text(titleLines, MARGIN, y)
-  y += titleLines.length * 7 + 2
+  const titleLines = wrapWithFont(doc, listing.title, CONTENT_WIDTH, 'bold', 18)
+  doc.text(titleLines.slice(0, 2), MARGIN, y)
+  y += Math.min(titleLines.length, 2) * 7 + 1
 
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10)
-  setText(doc, MUTED)
-  doc.text(listing.address, MARGIN, y)
-  y += 8
+  if (listing.address.trim()) {
+    setText(doc, MUTED)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(10)
+    const addressLines = wrapWithFont(doc, listing.address, CONTENT_WIDTH, 'normal', 10)
+    doc.text(addressLines.slice(0, 2), MARGIN, y)
+    y += Math.min(addressLines.length, 2) * 4.6 + 3
+  }
 
-  setText(doc, INK)
+  setText(doc, accent)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
   doc.text(`${formatPrice(listing.price)} / mes`, MARGIN, y)
   y += 8
 
-  const areaMatch = listing.areaLabel.match(/(\d+(?:[–-]\d+)?)\s*m/i)
   const facts = [
-    availabilityLabel(listing.availableFrom),
     listing.bedroomsLabel,
-    listing.bathrooms === 1 ? '1 baño' : `${listing.bathrooms} baños`,
-    listing.areaM2 ? `${listing.areaM2} m²` : areaMatch ? `${areaMatch[1]} m²` : '',
+    bathroomsLabel(listing.bathrooms),
+    areaLabel(listing),
+    availabilityLabel(listing.availableFrom),
   ].filter(Boolean)
-  setText(doc, INK)
+
+  const chipGap = 2.5
+  let chipX = MARGIN
+  const chipY = y
+  const chipHeight = 7
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.text(facts.join('   ·   '), MARGIN, y)
-  y += 8
+  doc.setFontSize(8)
+  for (const fact of facts) {
+    const chipWidth = Math.min(CONTENT_WIDTH, doc.getTextWidth(fact) + 6)
+    if (chipX + chipWidth > PAGE_WIDTH - MARGIN) break
+    setFill(doc, stone)
+    doc.roundedRect(chipX, chipY, chipWidth, chipHeight, 1, 1, 'F')
+    setText(doc, INK)
+    doc.text(fact, chipX + 3, chipY + 4.7)
+    chipX += chipWidth + chipGap
+  }
+  y += chipHeight + 8
 
   if (listing.promoBadge?.trim() || listing.promoDetails?.trim()) {
     const promoTitle = listing.promoBadge?.trim() || 'Promoción vigente'
     const promoBody = listing.promoDetails?.trim() || ''
-    const promoLines = promoBody ? wrapText(doc, promoBody, CONTENT_WIDTH - 8) : []
-    const boxHeight = 10 + (promoLines.length ? promoLines.length * 4.4 + 2 : 0)
-    y = ensureSpace(doc, y, boxHeight + 4)
-    setFill(doc, STONE)
+    const promoLines = promoBody ? wrapWithFont(doc, promoBody, CONTENT_WIDTH - 10, 'normal', 8).slice(0, 3) : []
+    const boxHeight = 11 + (promoLines.length ? promoLines.length * 4.2 + 1 : 0)
+    setFill(doc, stone)
     doc.rect(MARGIN, y, CONTENT_WIDTH, boxHeight, 'F')
+    setFill(doc, accent)
+    doc.rect(MARGIN, y, 1.4, boxHeight, 'F')
     setText(doc, MUTED)
+    doc.setFont('helvetica', 'normal')
     doc.setFontSize(7)
-    doc.text('PROMOCIÓN VIGENTE', MARGIN + 4, y + 4.5)
+    doc.text('PROMOCIÓN', MARGIN + 5, y + 4.4)
     setText(doc, INK)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
-    doc.text(promoTitle, MARGIN + 4, y + 9)
+    doc.text(promoTitle, MARGIN + 5, y + 9)
     if (promoLines.length) {
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(8)
       setText(doc, MUTED)
-      doc.text(promoLines, MARGIN + 4, y + 13.5)
+      doc.text(promoLines, MARGIN + 5, y + 13.4)
     }
-    y += boxHeight + 8
+    y += boxHeight + 7
   }
 
-  const sections: Array<{ title: string; body: string[] }> = [
-    {
-      title: 'Descripción',
-      body: listing.description,
-    },
-    {
-      title: 'Requisito de arrendamiento',
-      body: [listing.requirements?.trim() || 'Aval o póliza jurídica, según el arrendador'],
-    },
-    {
-      title: 'Condiciones',
-      body: [
-        `Mantenimiento: ${
-          listing.maintenanceIncluded
-            ? 'incluido en la renta.'
-            : 'no incluido; el monto se confirma al agendar la visita.'
-        }`,
-        `Contrato: estancia mínima de ${listing.minStay?.trim() || '12 meses'}.`,
-        listing.parkingNote.toLowerCase().startsWith('estacionamiento')
-          ? listing.parkingNote
-          : `Estacionamiento: ${listing.parkingNote}`,
-        listing.petNote.toLowerCase().startsWith('mascota') || listing.petNote.toLowerCase().startsWith('pet ')
-          ? listing.petNote
-          : `Mascotas: ${listing.petNote}`,
-        listing.furnishedNote.toLowerCase().startsWith('mobiliario')
-          ? listing.furnishedNote
-          : `Mobiliario: ${listing.furnishedNote}`,
-      ],
-    },
-    {
-      title: 'Amenidades principales',
-      body: listing.amenities.length > 0 ? [listing.amenities.join('  ·  ')] : ['Consulta amenidades al agendar la visita.'],
-    },
-    {
-      title: 'Puntos cercanos',
-      body:
-        listing.nearbyPoints && listing.nearbyPoints.length > 0
-          ? listing.nearbyPoints.map((point) => point.name)
-          : ['La ubicación exacta se confirma al agendar la visita.'],
-    },
-  ]
+  const amenities = listing.amenities.map((item) => item.trim()).filter(Boolean)
+  const ctaHeight = 38
+  const ctaTop = FOOTER_TOP - ctaHeight - 4
+  const pageLimit = FOOTER_TOP - 6
+  const description = conciseDescription(listing)
+  const descriptionLines = description
+    ? wrapWithFont(doc, description, CONTENT_WIDTH, 'normal', 9).slice(0, 6)
+    : []
 
-  for (const section of sections) {
-    y = ensureSpace(doc, y, 16)
+  const drawSectionTitle = (title: string) => {
     setText(doc, INK)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(11)
-    doc.text(section.title, MARGIN, y)
-    y += 5
+    doc.text(title, MARGIN, y)
+    y += 4.5
     setDraw(doc, LINE)
+    doc.setLineWidth(0.25)
     doc.line(MARGIN, y, PAGE_WIDTH - MARGIN, y)
     y += 5
+  }
+
+  const startContinuationPage = () => {
+    if (doc.getNumberOfPages() >= 2) return
+    doc.addPage()
+    drawPageChrome(doc, accent)
+    y = 12
+    setText(doc, MUTED)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    doc.text(`${siteConfig.brandName}  ·  ${listing.title}`, MARGIN, y)
+    y += 10
+  }
+
+  if (descriptionLines.length) {
+    if (y + 16 + descriptionLines.length * 4.3 > pageLimit) startContinuationPage()
+    drawSectionTitle('Descripción')
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(9)
     setText(doc, MUTED)
-    for (const paragraph of section.body) {
-      const lines = wrapText(doc, paragraph, CONTENT_WIDTH)
-      y = ensureSpace(doc, y, lines.length * 4.4 + 3)
-      doc.text(lines, MARGIN, y)
-      y += lines.length * 4.4 + 2.5
-    }
-    y += 3
+    doc.text(descriptionLines, MARGIN, y)
+    y += descriptionLines.length * 4.3 + 7
   }
 
-  drawFooter(doc, siteConfig)
-  doc.save(listingPdfFilename(listing.slug))
+  if (amenities.length > 0) {
+    const amenitiesHeight = 16 + Math.ceil(Math.min(amenities.length, 12) / 2) * 5
+    if (y + amenitiesHeight > pageLimit) startContinuationPage()
+    drawSectionTitle('Amenidades')
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    setText(doc, MUTED)
+    const shown = amenities.slice(0, 12)
+    const columnWidth = (CONTENT_WIDTH - 6) / 2
+    for (let index = 0; index < shown.length; index += 2) {
+      if (y + 5 > pageLimit) {
+        startContinuationPage()
+      }
+      const left = shown[index] ?? ''
+      const right = shown[index + 1] ?? ''
+      doc.text(`·  ${left}`, MARGIN, y)
+      if (right) doc.text(`·  ${right}`, MARGIN + columnWidth + 6, y)
+      y += 5
+    }
+    y += 6
+  }
+
+  const details = [
+    listing.maintenanceIncluded ? 'Mantenimiento incluido en la renta.' : '',
+    `Estancia mínima: ${listing.minStay?.trim() || '12 meses'}.`,
+    listing.parkingNote.trim(),
+    listing.petNote.trim(),
+    listing.furnishedNote.trim(),
+    listing.requirements?.trim() ? `Requisito: ${listing.requirements.trim()}` : '',
+  ].filter(Boolean)
+
+  if (details.length > 0) {
+    if (y + 28 > ctaTop) startContinuationPage()
+    drawSectionTitle('Condiciones')
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8.5)
+    setText(doc, MUTED)
+    for (const detail of details.slice(0, 6)) {
+      const lines = wrapWithFont(doc, detail, CONTENT_WIDTH, 'normal', 8.5).slice(0, 2)
+      if (y + lines.length * 4 > ctaTop - 4) break
+      doc.text(lines, MARGIN, y)
+      y += lines.length * 4 + 1.6
+    }
+  }
+
+  if (y > ctaTop - 2) startContinuationPage()
+
+  const ctaText = contrastOn(accent)
+  setFill(doc, accent)
+  doc.roundedRect(MARGIN, ctaTop, CONTENT_WIDTH, ctaHeight, 1.5, 1.5, 'F')
+  setText(doc, ctaText)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(12)
+  doc.text('Agenda una visita presencial', MARGIN + 6, ctaTop + 8)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8.5)
+  const ctaBody = wrapWithFont(
+    doc,
+    `Conoce ${listing.title} antes de firmar. Escríbenos para confirmar horario y recorrer el departamento.`,
+    CONTENT_WIDTH - 12,
+    'normal',
+    8.5,
+  )
+  setText(doc, ctaText)
+  doc.text(ctaBody.slice(0, 2), MARGIN + 6, ctaTop + 14)
+  const contact = contactLines(siteConfig).join('   ·   ')
+  if (contact) doc.text(contact, MARGIN + 6, ctaTop + 24)
+  const urlLines = wrapWithFont(doc, pageUrl, CONTENT_WIDTH - 12, 'normal', 8.5)
+  doc.text(urlLines[0] ?? pageUrl, MARGIN + 6, ctaTop + 31)
+
+  drawFooter(doc, siteConfig, accent)
+  return doc
+}
+
+export async function downloadListingPdf(listing: Listing, siteConfig: SiteConfig): Promise<void> {
+  const doc = await buildListingPdf(listing, siteConfig)
+  const filename = listingPdfFilename(listing.slug)
+  const blob = doc.output('blob')
+  const url = URL.createObjectURL(blob)
+  try {
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.rel = 'noopener'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+  }
 }
