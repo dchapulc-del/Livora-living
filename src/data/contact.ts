@@ -1,10 +1,5 @@
 import { defaultSiteConfig, type SiteConfig } from './site'
 
-export const CONTACT_PHONE_DISPLAY = '55 7227 2095'
-export const CONTACT_PHONE_INTERNATIONAL = '+52 55 7227 2095'
-export const CONTACT_TEL_HREF = 'tel:+525572272095'
-export const CONTACT_WHATSAPP_NUMBER = '525572272095'
-
 export function digitsOnly(value: string): string {
   return value.replace(/\D/g, '')
 }
@@ -20,19 +15,21 @@ export function phoneDisplay(phone: string): string {
 
 export function telHref(phone: string): string {
   const digits = digitsOnly(phone)
-  if (!digits) return CONTACT_TEL_HREF
+  if (!digits) return ''
   const international = digits.startsWith('52') ? digits : `52${digits}`
   return `tel:+${international}`
 }
 
 export function whatsappNumber(whatsapp: string): string {
   const digits = digitsOnly(whatsapp)
-  if (!digits) return CONTACT_WHATSAPP_NUMBER
+  if (!digits) return ''
   return digits.startsWith('52') ? digits : `52${digits}`
 }
 
 export function whatsappHref(message: string, whatsapp = defaultSiteConfig.whatsapp): string {
-  return `https://wa.me/${whatsappNumber(whatsapp)}?text=${encodeURIComponent(message)}`
+  const number = whatsappNumber(whatsapp)
+  if (!number) return ''
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }
 
 export function defaultWhatsappMessage(options?: {

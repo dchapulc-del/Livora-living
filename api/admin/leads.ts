@@ -10,7 +10,7 @@ import {
   updateLead,
   type LeadStatus,
 } from '../_lib/leads.js'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 import { webhookAlertsConfigured } from '../_lib/webhook.js'
 
 type LeadBody = {
@@ -116,7 +116,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw error
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'No se pudieron actualizar las solicitudes.'
-    res.status(500).json({ error: message })
+    if (isInvalidJsonError(error)) {
+      res.status(400).json({ error: 'JSON inválido.' })
+      return
+    }
+    res.status(500).json({ error: 'No se pudieron actualizar las solicitudes.' })
   }
 }

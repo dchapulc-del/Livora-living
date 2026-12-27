@@ -1,5 +1,6 @@
 import { colonias as defaultColonias, faqs as defaultFaqs, type ColoniaItem, type FaqItem, type Testimonial } from './content.js'
 import { normalizeGa4MeasurementId, normalizeMetaPixelId } from '../lib/analyticsIds.js'
+import { sanitizeEmailAddress, sanitizeInternalHref, sanitizeMediaUrl } from '../lib/safeUrl.js'
 
 export type { ColoniaItem, FaqItem, Testimonial }
 
@@ -82,8 +83,8 @@ function normalizeFaqs(input: unknown): FaqItem[] {
 }
 
 function coloniaHref(item: Partial<ColoniaItem>): string {
-  const href = String(item.href ?? '').trim()
-  if (href.startsWith('/')) return href
+  const href = sanitizeInternalHref(item.href, '')
+  if (href) return href
   const name = String(item.name ?? '').trim()
   if (item.action === 'catalog') {
     return `/hogares?zona=${encodeURIComponent(name)}`
@@ -108,7 +109,7 @@ function normalizeColonias(input: unknown): ColoniaItem[] {
       return {
         id,
         name,
-        image: String(colonia.image ?? '').trim(),
+        image: sanitizeMediaUrl(colonia.image) || '/images/placeholder.svg',
         copy: String(colonia.copy ?? '').trim(),
         action,
         href: coloniaHref({ ...colonia, name, action }),
@@ -149,18 +150,18 @@ export function mergeSiteConfig(input?: Partial<SiteConfig> | null): SiteConfig 
   return {
     ...defaultSiteConfig,
     ...(input ?? {}),
-    brandName: input?.brandName?.trim() || defaultSiteConfig.brandName,
-    phone: input?.phone?.trim() || defaultSiteConfig.phone,
-    whatsapp: input?.whatsapp?.trim() || defaultSiteConfig.whatsapp,
-    email: input?.email?.trim() ?? defaultSiteConfig.email,
+    brandName: input && 'brandName' in input ? input.brandName?.trim() || defaultSiteConfig.brandName : defaultSiteConfig.brandName,
+    phone: input && 'phone' in input ? (input.phone?.trim() ?? '') : defaultSiteConfig.phone,
+    whatsapp: input && 'whatsapp' in input ? (input.whatsapp?.trim() ?? '') : defaultSiteConfig.whatsapp,
+    email: input && 'email' in input ? sanitizeEmailAddress(input.email) : defaultSiteConfig.email,
     heroHeadline: input?.heroHeadline?.trim() || defaultSiteConfig.heroHeadline,
     heroSubtitle: input?.heroSubtitle?.trim() || defaultSiteConfig.heroSubtitle,
     footerText: input?.footerText?.trim() || defaultSiteConfig.footerText,
     footerNote: input?.footerNote?.trim() || defaultSiteConfig.footerNote,
-    logoUrl: input?.logoUrl?.trim() ?? defaultSiteConfig.logoUrl,
+    logoUrl: input && 'logoUrl' in input ? sanitizeMediaUrl(input.logoUrl) : defaultSiteConfig.logoUrl,
     accentColor: asHexColor(input?.accentColor, defaultSiteConfig.accentColor),
     darkColor: asHexColor(input?.darkColor, defaultSiteConfig.darkColor),
-    heroImage: input?.heroImage?.trim() || defaultSiteConfig.heroImage,
+    heroImage: sanitizeMediaUrl(input?.heroImage) || defaultSiteConfig.heroImage,
     ga4MeasurementId: normalizeGa4MeasurementId(input?.ga4MeasurementId ?? defaultSiteConfig.ga4MeasurementId),
     metaPixelId: normalizeMetaPixelId(input?.metaPixelId ?? defaultSiteConfig.metaPixelId),
     faqs: input && 'faqs' in input ? normalizeFaqs(input.faqs) : defaultSiteConfig.faqs,

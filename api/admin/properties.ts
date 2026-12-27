@@ -7,7 +7,7 @@ import {
   writeCatalog,
   type CatalogProperty,
 } from '../_lib/catalog.js'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 
 type PropertyBody = Partial<CatalogProperty> & {
   slug?: string
@@ -78,7 +78,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const saved = await writeCatalog(catalog)
     res.status(200).json({ listings: saved.listings })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'No se pudo guardar el catálogo.'
-    res.status(500).json({ error: message })
+    if (isInvalidJsonError(error)) {
+      res.status(400).json({ error: 'JSON inválido.' })
+      return
+    }
+    res.status(500).json({ error: 'No se pudo guardar el catálogo.' })
   }
 }

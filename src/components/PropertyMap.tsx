@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { NearbyPoint } from '../data/listings'
+import { escapeHtml } from '../lib/safeUrl'
 import 'leaflet/dist/leaflet.css'
 
 type PropertyMapProps = {
@@ -63,12 +64,12 @@ export function PropertyMap({
         iconAnchor: [5, 5],
       })
 
-      leaflet.marker([lat, lng], { icon: buildingIcon }).addTo(instance).bindPopup(title)
+      leaflet.marker([lat, lng], { icon: buildingIcon }).addTo(instance).bindPopup(escapeHtml(title))
 
       const bounds = leaflet.latLngBounds([[lat, lng]])
       for (const point of nearbyPoints) {
         if (typeof point.lat !== 'number' || typeof point.lng !== 'number') continue
-        leaflet.marker([point.lat, point.lng], { icon: nearbyIcon }).addTo(instance).bindPopup(point.name)
+        leaflet.marker([point.lat, point.lng], { icon: nearbyIcon }).addTo(instance).bindPopup(escapeHtml(point.name))
         bounds.extend([point.lat, point.lng])
       }
       if (!cancelled && nearbyPoints.some((point) => typeof point.lat === 'number' && typeof point.lng === 'number')) {

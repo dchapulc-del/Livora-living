@@ -7,6 +7,7 @@ import {
   verifyPassword,
 } from '../_lib/auth.js'
 import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { clientIp, rateLimited } from '../_lib/rateLimit.js'
 
 type LoginBody = {
   email?: string
@@ -21,6 +22,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   noStore(res)
 
+  if (rateLimited('login', clientIp(req), 8, 15 * 60_000)) {
+    res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.' })
+    return
+  }
+
   if (!authConfigured() || !process.env.ADMIN_SESSION_SECRET) {
     res.status(503).json({
       error:
@@ -30,13 +36,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const body = readJsonBody<LoginBody>(req)
-  const email = body.email?.trim() ?? ''
-  const password = body.password ?? ''
+  let body: LoginBody
+  try {
+    body = readJsonBody<LoginBody>(req, 8_192)
+  } catch {
+    res.status(400).json({ error: 'JSON inválido.' })
+    return
+  }
+
+  const email = typeof body.email === 'string' ? body.email.trim() : ''
+  const password = typeof body.password === 'string' ? body.password : ''
   const expectedEmail = process.env.ADMIN_EMAIL ?? ''
   const storedHash = process.env.ADMIN_PASSWORD_HASH ?? ''
+  const emailOk = emailsMatch(email, expectedEmail)
+  const passwordOk = verifyPassword(password || 'invalid-password', storedHash)
 
-  if (!email || !password || !emailsMatch(email, expectedEmail) || !verifyPassword(password, storedHash)) {
+  if (!email || !password || !emailOk || !passwordOk) {
     res.status(401).json({ error: 'Correo o contraseña incorrectos.' })
     return
   }

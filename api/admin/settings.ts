@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { requireAuth } from '../_lib/auth.js'
 import { readCatalog, writeCatalog } from '../_lib/catalog.js'
-import { methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
+import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 import { mergeSiteConfig, type SiteConfig } from '../../src/data/site.js'
 import { ga4MeasurementIdError, metaPixelIdError } from '../../src/lib/analyticsIds.js'
 
@@ -31,7 +31,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const saved = await writeCatalog(catalog)
     res.status(200).json({ siteConfig: saved.siteConfig })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'No se pudo guardar la configuración.'
-    res.status(500).json({ error: message })
+    if (isInvalidJsonError(error)) {
+      res.status(400).json({ error: 'JSON inválido.' })
+      return
+    }
+    res.status(500).json({ error: 'No se pudo guardar la configuración.' })
   }
 }

@@ -63,9 +63,10 @@ function gallery(
 ): ListingImage[] {
   return Array.from({ length: count }, (_, index) => {
     const n = String(index + 1).padStart(2, '0')
+    const fallback = fallbacks[index]
     return {
       src: `/images/listings/${slug}/${n}.jpg`,
-      fallback: fallbacks[index],
+      fallback: fallback && !fallback.includes('nesteyliving.com') ? fallback : undefined,
       alt: `${title}, fotografía ${index + 1}`,
     }
   })

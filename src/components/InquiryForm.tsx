@@ -144,15 +144,17 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
           WhatsApp o correo para confirmar la visita y los siguientes pasos. El plazo indicado es de{' '}
           {form.plazo} meses.
         </p>
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
-          className="mt-8 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper sm:w-auto"
-        >
-          Continuar por WhatsApp
-        </a>
+        {whatsappLink ? (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
+            className="mt-8 inline-flex w-full items-center justify-center bg-ink px-5 py-3 text-sm text-paper sm:w-auto"
+          >
+            Continuar por WhatsApp
+          </a>
+        ) : null}
         <button
           type="button"
           className="mt-4 block border border-ink px-4 py-2 text-sm text-ink"
@@ -261,7 +263,7 @@ export function InquiryForm({ listingTitle, listingSlug, defaultZone, showContac
 
       {error ? <p className="mt-4 text-sm leading-6 text-ink">{error}</p> : null}
 
-      {saveFailed ? (
+      {saveFailed && whatsappLink ? (
         <a
           href={whatsappLink}
           target="_blank"

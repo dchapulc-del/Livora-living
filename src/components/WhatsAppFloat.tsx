@@ -15,10 +15,12 @@ export function WhatsAppFloat() {
     listingTitle: listing?.title,
     brandName: siteConfig.brandName,
   })
+  const href = whatsappHref(message, siteConfig.whatsapp)
+  if (!href) return null
 
   return (
     <a
-      href={whatsappHref(message, siteConfig.whatsapp)}
+      href={href}
       target="_blank"
       rel="noreferrer"
       aria-label={listing ? `Escribir por WhatsApp sobre ${listing.title}` : 'Escribir por WhatsApp'}

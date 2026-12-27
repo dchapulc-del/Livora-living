@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { VercelRequest } from '@vercel/node'
 import { publicListings, readCatalog, type CatalogProperty } from './catalog.js'
 import { defaultSiteConfig, type SiteConfig } from '../../src/data/site.js'
+import { safeDecodeURIComponent, sanitizeMediaUrl } from '../../src/lib/safeUrl.js'
 
 export type PageMeta = {
   status: number
@@ -32,7 +33,7 @@ export function requestOrigin(req: VercelRequest): string {
   const host =
     headerValue(req.headers['x-forwarded-host']).split(',')[0]?.trim() ||
     headerValue(req.headers.host).split(',')[0]?.trim() ||
-    'livora-living.vercel.app'
+    'localhost'
   const local = host.startsWith('localhost') || host.startsWith('127.0.0.1')
   const proto = local ? forwardedProto || 'http' : 'https'
   return `${proto}://${host}`
@@ -74,11 +75,10 @@ export function escapeHtml(value: string): string {
 }
 
 export function absoluteUrl(origin: string, src: string): string {
-  if (!src) return `${origin}${HERO_IMAGE}`
-  if (src.startsWith('https://')) return src
-  if (src.startsWith('http://')) return `https://${src.slice('http://'.length)}`
-  if (src.startsWith('//')) return `https:${src}`
-  return `${origin}${src.startsWith('/') ? src : `/${src}`}`
+  const safe = sanitizeMediaUrl(src)
+  if (!safe) return `${origin}${HERO_IMAGE}`
+  if (safe.startsWith('https://')) return safe
+  return `${origin}${safe.startsWith('/') ? safe : `/${safe}`}`
 }
 
 function listingImage(listing: CatalogProperty | undefined, origin: string): string {
@@ -156,7 +156,7 @@ export async function resolvePageMeta(pathname: string, origin: string): Promise
   }
 
   if (path.startsWith('/hogares/')) {
-    const slug = decodeURIComponent(path.slice('/hogares/'.length))
+    const slug = safeDecodeURIComponent(path.slice('/hogares/'.length))
     const listing = listings.find((item) => item.slug === slug)
     if (!listing) {
       return {

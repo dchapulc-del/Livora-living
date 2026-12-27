@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sanitizeMediaUrl } from '../lib/safeUrl'
 
 type SafeImageProps = {
   src: string
@@ -15,9 +16,11 @@ export function SafeImage({ src, fallback, alt, className, loading = 'lazy' }: S
     null,
   )
 
+  const safeSrc = sanitizeMediaUrl(src) || PLACEHOLDER
+  const safeFallback = sanitizeMediaUrl(fallback)
   const stage = status?.src === src ? status.stage : 'local'
   const current =
-    stage === 'fallback' && fallback ? fallback : stage === 'placeholder' ? PLACEHOLDER : src
+    stage === 'fallback' && safeFallback ? safeFallback : stage === 'placeholder' ? PLACEHOLDER : safeSrc
 
   return (
     <img
@@ -27,7 +30,7 @@ export function SafeImage({ src, fallback, alt, className, loading = 'lazy' }: S
       loading={loading}
       decoding="async"
       onError={() => {
-        if (stage === 'local' && fallback) {
+        if (stage === 'local' && safeFallback) {
           setStatus({ src, stage: 'fallback' })
           return
         }
