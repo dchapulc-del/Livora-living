@@ -63,7 +63,30 @@ export const STATUS_LABELS: Record<ListingStatus, string> = {
 
 export const LEAD_STATUSES = ['nuevo', 'contactado', 'visita_agendada', 'cerrado', 'descartado'] as const
 
+export const ADMIN_LEAD_SOURCES = [
+  'WhatsApp',
+  'Facebook Messenger',
+  'Llamada',
+  'Referido',
+  'Sitio web',
+  'Otro',
+] as const
+
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
+export type AdminLeadSource = (typeof ADMIN_LEAD_SOURCES)[number]
+
+export type ManualLeadDraft = {
+  nombre: string
+  telefono: string
+  correo: string
+  listingSlug: string
+  listingTitle: string
+  source: AdminLeadSource
+  fechaMudanza: string
+  status: LeadStatus
+  fechaSeguimiento: string
+  notas: string
+}
 
 export type AdminLead = {
   id: string

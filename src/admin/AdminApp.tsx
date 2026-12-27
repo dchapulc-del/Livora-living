@@ -4,6 +4,7 @@ import { defaultSiteConfig, type SiteConfig } from '../data/site'
 import type { ListingStatus } from '../data/listings'
 import type { AnalyticsRange, AnalyticsSummary } from '../lib/analyticsEvents'
 import {
+  createAdminLead,
   createProperty,
   deleteLead,
   deleteProperty,
@@ -22,11 +23,12 @@ import {
 import { AdminLayout, type AdminTab } from './AdminLayout'
 import { AdminLogin } from './AdminLogin'
 import { AnalyticsPanel } from './AnalyticsPanel'
+import { LeadCreateModal } from './LeadCreateModal'
 import { LeadsPanel } from './LeadsPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 import { PropertyEditor } from './PropertyEditor'
 import { SettingsPanel } from './SettingsPanel'
-import type { AdminLead, AdminProperty, AdminSession, LeadStatus, PropertyDraft } from './types'
+import type { AdminLead, AdminProperty, AdminSession, LeadStatus, ManualLeadDraft, PropertyDraft } from './types'
 
 export function AdminApp() {
   const [session, setSession] = useState<AdminSession | null>(null)
@@ -53,6 +55,9 @@ export function AdminApp() {
   const [settingsSaved, setSettingsSaved] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<AdminProperty | null>(null)
   const [pendingLeadDelete, setPendingLeadDelete] = useState<AdminLead | null>(null)
+  const [creatingLead, setCreatingLead] = useState(false)
+  const [leadCreateError, setLeadCreateError] = useState('')
+  const [leadCreatedNotice, setLeadCreatedNotice] = useState('')
 
   async function loadCatalog() {
     const catalog = await fetchAdminCatalog()
@@ -126,6 +131,34 @@ export function AdminApp() {
     setListings([])
     setLeads([])
     setNewLeadsCount(0)
+  }
+
+  async function handleCreateLead(draft: ManualLeadDraft) {
+    setSaving(true)
+    setLeadCreateError('')
+    setError('')
+    try {
+      const created = await createAdminLead({
+        nombre: draft.nombre,
+        telefono: draft.telefono,
+        correo: draft.correo,
+        listingSlug: draft.listingSlug,
+        listingTitle: draft.listingTitle,
+        source: draft.source,
+        fechaMudanza: draft.fechaMudanza,
+        status: draft.status,
+        fechaSeguimiento: draft.fechaSeguimiento,
+        notas: draft.notas,
+      })
+      setLeads(created.leads)
+      setNewLeadsCount(created.newCount)
+      setCreatingLead(false)
+      setLeadCreatedNotice(`Lead de ${created.lead.nombre} guardado.`)
+    } catch (err) {
+      setLeadCreateError(err instanceof Error ? err.message : 'No se pudo guardar el lead.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function handleLeadStatusChange(lead: AdminLead, status: LeadStatus) {
@@ -297,6 +330,12 @@ export function AdminApp() {
             emailAlertsConfigured={emailAlertsConfigured}
             webhookAlertsConfigured={webhookAlertsConfigured}
             brandName={siteConfig.brandName}
+            createdNotice={leadCreatedNotice}
+            onCreate={() => {
+              setLeadCreateError('')
+              setLeadCreatedNotice('')
+              setCreatingLead(true)
+            }}
             onStatusChange={(lead, status) => void handleLeadStatusChange(lead, status)}
             onFollowUpSave={handleLeadFollowUpSave}
             onDelete={setPendingLeadDelete}
@@ -337,6 +376,19 @@ export function AdminApp() {
             setEditing(undefined)
           }}
           onSave={() => void handleSaveProperty()}
+        />
+      ) : null}
+
+      {creatingLead ? (
+        <LeadCreateModal
+          listings={listings}
+          saving={saving}
+          error={leadCreateError}
+          onClose={() => {
+            setCreatingLead(false)
+            setLeadCreateError('')
+          }}
+          onSave={(draft) => void handleCreateLead(draft)}
         />
       ) : null}
 

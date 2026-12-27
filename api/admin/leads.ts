@@ -1,19 +1,23 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { handleAdminAnalyticsSummary, isAnalyticsSummaryRequest } from '../_lib/analyticsHttp.js'
-import { requireAuth, storageConfigured } from '../_lib/auth.js'
+import { requireAuth } from '../_lib/auth.js'
 import { emailAlertsConfigured } from '../_lib/email.js'
 import {
+  createManualLead,
   deleteLeadById,
   isLeadStatus,
   normalizeFollowUpDate,
+  leadStorageConfigured,
   readLeads,
   updateLead,
+  validateAdminLeadInput,
+  type AdminLeadInput,
   type LeadStatus,
 } from '../_lib/leads.js'
 import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from '../_lib/http.js'
 import { webhookAlertsConfigured } from '../_lib/webhook.js'
 
-type LeadBody = {
+type LeadBody = AdminLeadInput & {
   id?: string
   status?: string
   notas?: unknown
@@ -29,8 +33,8 @@ function queryId(req: VercelRequest): string {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res)
 
-  if (req.method !== 'GET' && req.method !== 'PATCH' && req.method !== 'DELETE') {
-    methodNotAllowed(res, ['GET', 'PATCH', 'DELETE'])
+  if (req.method !== 'GET' && req.method !== 'POST' && req.method !== 'PATCH' && req.method !== 'DELETE') {
+    methodNotAllowed(res, ['GET', 'POST', 'PATCH', 'DELETE'])
     return
   }
 
@@ -47,7 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(200).json({
         leads,
         newCount: leads.filter((lead) => lead.status === 'nuevo').length,
-        storageConfigured: storageConfigured(),
+        storageConfigured: leadStorageConfigured(),
         emailAlertsConfigured: emailAlertsConfigured(),
         webhookAlertsConfigured: webhookAlertsConfigured(),
       })
@@ -55,6 +59,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const body = readJsonBody<LeadBody>(req)
+
+    if (req.method === 'POST') {
+      const parsed = validateAdminLeadInput(body)
+      if (!parsed.lead) {
+        res.status(400).json({ error: parsed.error || 'Revisa los datos del lead.' })
+        return
+      }
+
+      try {
+        const lead = await createManualLead(body)
+        const leads = await readLeads()
+        res.status(201).json({
+          lead,
+          leads,
+          newCount: leads.filter((item) => item.status === 'nuevo').length,
+        })
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'No se pudo guardar el lead.'
+        if (message === 'El almacenamiento de Vercel Blob no está configurado.') {
+          res.status(500).json({ error: message })
+          return
+        }
+        throw error
+      }
+      return
+    }
+
     const id = (body.id || queryId(req)).trim()
     if (!id) {
       res.status(400).json({ error: 'Falta el identificador de la solicitud.' })
@@ -120,6 +151,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(400).json({ error: 'JSON inválido.' })
       return
     }
-    res.status(500).json({ error: 'No se pudieron actualizar las solicitudes.' })
+    res.status(500).json({
+      error: req.method === 'POST' ? 'No se pudo guardar el lead.' : 'No se pudieron actualizar las solicitudes.',
+    })
   }
 }

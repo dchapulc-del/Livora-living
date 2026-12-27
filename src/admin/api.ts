@@ -105,9 +105,50 @@ export async function fetchAdminLeads(): Promise<AdminLeadsResponse> {
 function normalizeAdminLeads(leads: AdminLead[] | undefined): AdminLead[] {
   return (leads ?? []).map((lead) => ({
     ...lead,
+    telefono: lead.telefono ?? '',
+    correo: lead.correo ?? '',
+    fechaMudanza: lead.fechaMudanza ?? '',
+    plazo: lead.plazo ?? '',
+    mensaje: lead.mensaje ?? '',
+    listingSlug: lead.listingSlug ?? '',
+    listingTitle: lead.listingTitle ?? '',
+    sourcePath: lead.sourcePath ?? '',
     notas: lead.notas ?? '',
     fechaSeguimiento: lead.fechaSeguimiento ?? '',
   }))
+}
+
+export async function createAdminLead(payload: {
+  nombre: string
+  telefono?: string
+  correo?: string
+  listingSlug?: string
+  listingTitle?: string
+  source?: string
+  fechaMudanza?: string
+  status?: LeadStatus
+  fechaSeguimiento?: string
+  notas?: string
+}): Promise<AdminLeadsResponse & { lead: AdminLead }> {
+  const response = await fetch('/api/admin/leads', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const data = await parseResponse<{ lead: AdminLead; leads: AdminLead[]; newCount: number }>(response)
+  const lead = normalizeAdminLeads(data.lead ? [data.lead] : [])[0]
+  if (!lead) {
+    throw new Error('No se pudo guardar el lead.')
+  }
+  return {
+    lead,
+    leads: normalizeAdminLeads(data.leads),
+    newCount: data.newCount ?? 0,
+    storageConfigured: true,
+    emailAlertsConfigured: false,
+    webhookAlertsConfigured: false,
+  }
 }
 
 export async function updateLeadStatus(id: string, status: LeadStatus): Promise<AdminLeadsResponse> {
