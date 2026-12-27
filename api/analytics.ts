@@ -1,10 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import {
+  isAnalyticsRange,
   isLikelyBot,
   normalizeAnalyticsEvent,
   type AnalyticsEventInput,
 } from '../src/lib/analyticsEvents.js'
-import { appendAnalyticsEvent } from './_lib/analyticsStore.js'
+import { requireAuth } from './_lib/auth.js'
+import {
+  analyticsStorageConfigured,
+  appendAnalyticsEvent,
+  readAnalyticsSummary,
+} from './_lib/analyticsStore.js'
 import { methodNotAllowed, noStore } from './_lib/http.js'
 
 const MAX_BODY_BYTES = 4096
@@ -61,14 +67,44 @@ function parseBody(req: VercelRequest): AnalyticsEventInput {
   return {}
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') {
-    methodNotAllowed(res, ['POST'])
-    return
+function queryRange(req: VercelRequest): string {
+  const value = req.query.range
+  if (Array.isArray(value)) return value[0] ?? ''
+  return value ?? ''
+}
+
+async function handleAdminSummary(req: VercelRequest, res: VercelResponse) {
+  if (!requireAuth(req, res)) return
+
+  const requested = queryRange(req) || '7d'
+  const range = isAnalyticsRange(requested) ? requested : '7d'
+
+  try {
+    const summary = await readAnalyticsSummary(range)
+    res.status(200).json({
+      ...summary,
+      storageConfigured: analyticsStorageConfigured(),
+    })
+  } catch {
+    res.status(200).json({
+      range,
+      timezone: 'America/Mexico_City',
+      startDay: '',
+      endDay: '',
+      visits: 0,
+      whatsappClicks: 0,
+      whatsappRate: 0,
+      pdfDownloads: 0,
+      leads: 0,
+      properties: [],
+      sources: [],
+      campaigns: [],
+      storageConfigured: analyticsStorageConfigured(),
+    })
   }
+}
 
-  noStore(res)
-
+async function handlePublicEvent(req: VercelRequest, res: VercelResponse) {
   try {
     const userAgent = headerValue(req.headers['user-agent'])
     if (isLikelyBot(userAgent) || rateLimited(clientIp(req))) {
@@ -87,4 +123,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch {
     res.status(204).end()
   }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  noStore(res)
+
+  if (req.method === 'GET') {
+    await handleAdminSummary(req, res)
+    return
+  }
+
+  if (req.method === 'POST') {
+    await handlePublicEvent(req, res)
+    return
+  }
+
+  methodNotAllowed(res, ['GET', 'POST'])
 }

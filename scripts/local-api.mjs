@@ -5,7 +5,7 @@ const PORT = Number(process.env.LOCAL_API_PORT || 3001)
 
 const routes = {
   'POST /api/analytics': () => import('../api/analytics.ts'),
-  'GET /api/admin/analytics': () => import('../api/admin/analytics.ts'),
+  'GET /api/analytics': () => import('../api/analytics.ts'),
   'GET /api/admin/catalog': () => import('../api/admin/catalog.ts'),
   'GET /api/admin/leads': () => import('../api/admin/leads.ts'),
   'PATCH /api/admin/leads': () => import('../api/admin/leads.ts'),
