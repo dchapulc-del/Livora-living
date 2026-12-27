@@ -12,11 +12,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res)
   if (!requireAuth(req, res)) return
 
-  const catalog = await readCatalog()
-  res.status(200).json({
-    listings: catalog.listings,
-    siteConfig: catalog.siteConfig,
-    storageConfigured: storageConfigured(),
-    emailAlertsConfigured: emailAlertsConfigured(),
-  })
+  try {
+    const catalog = await readCatalog()
+    res.status(200).json({
+      listings: catalog.listings,
+      siteConfig: catalog.siteConfig,
+      storageConfigured: storageConfigured(),
+      emailAlertsConfigured: emailAlertsConfigured(),
+    })
+  } catch {
+    res.status(500).json({ error: 'No se pudo leer el catálogo.' })
+  }
 }

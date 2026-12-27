@@ -144,9 +144,14 @@ export function AdminApp() {
     payload: { notas: string; fechaSeguimiento: string },
   ) {
     setError('')
-    const updated = await updateLeadFollowUp(lead.id, payload)
-    setLeads(updated.leads)
-    setNewLeadsCount(updated.newCount)
+    try {
+      const updated = await updateLeadFollowUp(lead.id, payload)
+      setLeads(updated.leads)
+      setNewLeadsCount(updated.newCount)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el seguimiento.')
+      throw err
+    }
   }
 
   async function confirmLeadDelete() {

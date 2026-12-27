@@ -1,8 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { sendLeadNotification } from './_lib/email.js'
 import { appendLead, isSpamSubmission, validateLeadInput, type LeadInput } from './_lib/leads.js'
-import { methodNotAllowed, noStore, readJsonBody } from './_lib/http.js'
+import { isInvalidJsonError, methodNotAllowed, noStore, readJsonBody } from './_lib/http.js'
+import { clientIp, rateLimited } from './_lib/rateLimit.js'
 import { sendLeadWebhook } from './_lib/webhook.js'
+
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '32kb',
+    },
+  },
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -12,8 +21,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   noStore(res)
 
+  if (rateLimited('leads', clientIp(req), 8, 10 * 60_000)) {
+    res.status(429).json({ error: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.' })
+    return
+  }
+
   try {
-    const body = readJsonBody<LeadInput>(req)
+    const body = readJsonBody<LeadInput>(req, 32_768)
     if (isSpamSubmission(body)) {
       res.status(201).json({ ok: true })
       return
@@ -45,7 +59,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'No se pudo guardar tu solicitud.'
-    res.status(500).json({ error: message })
+    if (isInvalidJsonError(error)) {
+      res.status(400).json({ error: 'JSON inválido.' })
+      return
+    }
+    res.status(500).json({ error: 'No se pudo guardar tu solicitud.' })
   }
 }

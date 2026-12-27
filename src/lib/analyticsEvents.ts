@@ -5,6 +5,7 @@ import {
   sanitizeLandingPath,
   sanitizeUtm,
 } from './leadSource.js'
+import { safeDecodeURIComponent } from './safeUrl.js'
 
 export const ANALYTICS_TIMEZONE = 'America/Mexico_City'
 
@@ -167,7 +168,7 @@ export function sanitizeReferrerHost(value: unknown): string {
 
 export function listingFromPath(path: string): { slug: string; title: string } {
   if (!path.startsWith('/hogares/')) return { slug: '', title: '' }
-  const slug = sanitizeListingSlug(decodeURIComponent(path.slice('/hogares/'.length).split('/')[0] ?? ''))
+  const slug = sanitizeListingSlug(safeDecodeURIComponent(path.slice('/hogares/'.length).split('/')[0] ?? ''))
   return { slug, title: '' }
 }
 

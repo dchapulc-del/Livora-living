@@ -17,31 +17,38 @@ export function ContactActions({ listingTitle, listingSlug, zone, tone = 'plain'
     zone,
     brandName: siteConfig.brandName,
   })
+  const whatsappLink = whatsappHref(message, siteConfig.whatsapp)
 
   return (
     <div className={tone === 'panel' ? 'border border-line bg-white px-6 py-6' : ''}>
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Contacto directo</p>
-      <a href={contact.telHref} className="mt-3 block font-display text-2xl text-ink">
-        {contact.phoneDisplay}
-      </a>
-      <p className="mt-1 text-sm text-muted">{contact.phoneInternational}</p>
+      {contact.telHref ? (
+        <a href={contact.telHref} className="mt-3 block font-display text-2xl text-ink">
+          {contact.phoneDisplay}
+        </a>
+      ) : null}
+      {contact.phoneInternational ? <p className="mt-1 text-sm text-muted">{contact.phoneInternational}</p> : null}
       {siteConfig.email ? <p className="mt-1 text-sm text-muted">{siteConfig.email}</p> : null}
       <div className="mt-5 flex flex-wrap gap-3">
-        <a
-          href={whatsappHref(message, siteConfig.whatsapp)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
-          className="border border-ink px-4 py-2.5 text-sm text-ink transition hover:bg-ink hover:text-paper"
-        >
-          Escribir por WhatsApp
-        </a>
-        <a
-          href={contact.telHref}
-          className="border border-line px-4 py-2.5 text-sm text-ink transition hover:border-ink"
-        >
-          Llamar
-        </a>
+        {whatsappLink ? (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackWhatsappClick({ listingTitle, listingSlug })}
+            className="border border-ink px-4 py-2.5 text-sm text-ink transition hover:bg-ink hover:text-paper"
+          >
+            Escribir por WhatsApp
+          </a>
+        ) : null}
+        {contact.telHref ? (
+          <a
+            href={contact.telHref}
+            className="border border-line px-4 py-2.5 text-sm text-ink transition hover:border-ink"
+          >
+            Llamar
+          </a>
+        ) : null}
       </div>
     </div>
   )

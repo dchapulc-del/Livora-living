@@ -34,7 +34,11 @@ function parseCookies(header: string): Record<string, string> {
     const key = part.slice(0, index).trim()
     const value = part.slice(index + 1).trim()
     if (!key) continue
-    cookies[key] = decodeURIComponent(value)
+    try {
+      cookies[key] = decodeURIComponent(value)
+    } catch {
+      cookies[key] = value
+    }
   }
   return cookies
 }
@@ -108,8 +112,12 @@ export function readSessionToken(token: string | undefined): AdminSession | null
 }
 
 export function getSession(req: VercelRequest | CookieRequest): AdminSession | null {
-  const cookies = parseCookies(headerValue(req.headers.cookie))
-  return readSessionToken(cookies[SESSION_COOKIE])
+  try {
+    const cookies = parseCookies(headerValue(req.headers.cookie))
+    return readSessionToken(cookies[SESSION_COOKIE])
+  } catch {
+    return null
+  }
 }
 
 export function isAuthenticated(req: VercelRequest | CookieRequest): boolean {
@@ -144,5 +152,11 @@ export function storageConfigured(): boolean {
 }
 
 export function emailsMatch(input: string, expected: string): boolean {
-  return input.trim().toLowerCase() === expected.trim().toLowerCase()
+  const left = Buffer.from(input.trim().toLowerCase())
+  const right = Buffer.from(expected.trim().toLowerCase())
+  if (left.length !== right.length) {
+    crypto.timingSafeEqual(left, left)
+    return false
+  }
+  return crypto.timingSafeEqual(left, right)
 }

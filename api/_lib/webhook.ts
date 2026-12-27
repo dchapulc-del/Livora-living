@@ -32,9 +32,32 @@ function webhookPayload(lead: Lead) {
   }
 }
 
+function isPrivateHostname(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase()
+  if (host === 'localhost' || host.endsWith('.local') || host === '::1') return true
+  if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return true
+  const match = host.match(/^172\.(\d+)\./)
+  if (match) {
+    const second = Number(match[1])
+    if (second >= 16 && second <= 31) return true
+  }
+  return false
+}
+
+function isSafeWebhookUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:') return false
+    if (url.username || url.password) return false
+    return !isPrivateHostname(url.hostname)
+  } catch {
+    return false
+  }
+}
+
 export async function sendLeadWebhook(lead: Lead): Promise<void> {
   const url = process.env.LEAD_WEBHOOK_URL?.trim()
-  if (!url) return
+  if (!url || !isSafeWebhookUrl(url)) return
 
   const rawBody = JSON.stringify(webhookPayload(lead))
   const headers: Record<string, string> = {

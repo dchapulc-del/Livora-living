@@ -116,7 +116,7 @@ export function LeadsPanel({
           <button
             type="button"
             className="border border-ink px-4 py-2.5 text-sm"
-            onClick={() => exportLeadsCsv(filtered)}
+            onClick={() => exportLeadsCsv(filtered, brandName)}
           >
             Exportar CSV
           </button>
@@ -276,15 +276,19 @@ export function LeadsPanel({
                       ))}
                     </select>
                   </label>
-                  <a
-                    href={prospectWhatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center justify-center bg-ink px-4 py-2.5 text-sm text-paper"
-                  >
-                    WhatsApp
-                  </a>
-                  <p className="text-xs text-muted">wa.me/{whatsappNumber(lead.telefono)}</p>
+                  {prospectWhatsapp ? (
+                    <a
+                      href={prospectWhatsapp}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center bg-ink px-4 py-2.5 text-sm text-paper"
+                    >
+                      WhatsApp
+                    </a>
+                  ) : null}
+                  {whatsappNumber(lead.telefono) ? (
+                    <p className="text-xs text-muted">wa.me/{whatsappNumber(lead.telefono)}</p>
+                  ) : null}
                   <button
                     type="button"
                     className="text-left text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
@@ -380,11 +384,22 @@ function LeadFollowUp({
 }
 
 function csvEscape(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`
-  return value
+  const guarded = /^[=+\-@]/.test(value) ? `'${value}` : value
+  if (/[",\n]/.test(guarded)) return `"${guarded.replaceAll('"', '""')}"`
+  return guarded
 }
 
-function exportLeadsCsv(leads: AdminLead[]) {
+function csvFilename(brandName: string): string {
+  const slug = brandName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `leads-${slug || 'sitio'}.csv`
+}
+
+function exportLeadsCsv(leads: AdminLead[], brandName: string) {
   const header = [
     'Fecha CDMX',
     'Estatus',
@@ -430,7 +445,7 @@ function exportLeadsCsv(leads: AdminLead[]) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = 'leads-livora.csv'
+  link.download = csvFilename(brandName)
   link.click()
   URL.revokeObjectURL(url)
 }

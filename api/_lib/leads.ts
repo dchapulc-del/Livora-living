@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { del, list, put } from '@vercel/blob'
+import { readBlobJson } from './blobJson.js'
 import {
   normalizeAttributionFields,
   type LeadAttributionFields,
@@ -318,10 +319,8 @@ async function listBlobs(prefix: string): Promise<Array<{ url: string; pathname:
   return blobs
 }
 
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url, { cache: 'no-store' })
-  if (!response.ok) return null
-  return response.json()
+async function fetchJson(pathname: string, url?: string): Promise<unknown> {
+  return readBlobJson(pathname, url)
 }
 
 function leadPathname(id: string): string {
@@ -329,19 +328,26 @@ function leadPathname(id: string): string {
 }
 
 async function writeLeadBlob(lead: Lead, pathname = leadPathname(lead.id), overwrite = false): Promise<void> {
-  await put(pathname, JSON.stringify(encryptLeadPayload(lead)), {
-    access: 'public',
+  const payload = JSON.stringify(encryptLeadPayload(lead))
+  const options = {
     allowOverwrite: overwrite,
     contentType: 'application/json',
     addRandomSuffix: !overwrite,
-  })
+  } as const
+
+  try {
+    await put(pathname, payload, { ...options, access: 'private' })
+  } catch {
+    // Keep the lead even if the store rejects private writes.
+    await put(pathname, payload, { ...options, access: 'public' })
+  }
 }
 
 async function readLegacyLeads(): Promise<{ url: string; leads: Lead[] } | null> {
   const blobs = await listBlobs(LEGACY_LEADS_PATH)
   const blob = blobs.find((item) => item.pathname === LEGACY_LEADS_PATH) ?? blobs[0]
   if (!blob?.url || blob.pathname !== LEGACY_LEADS_PATH) return null
-  const payload = await fetchJson(blob.url)
+  const payload = await fetchJson(blob.pathname, blob.url)
   if (!payload) return { url: blob.url, leads: [] }
   return { url: blob.url, leads: normalizeLeads(payload) }
 }
@@ -353,7 +359,7 @@ async function readIndividualLeadBlobs(): Promise<StoredLeadBlob[]> {
   for (const blob of blobs) {
     if (!blob.pathname.startsWith(LEADS_PREFIX) || !blob.pathname.endsWith('.json')) continue
     try {
-      const payload = await fetchJson(blob.url)
+      const payload = await fetchJson(blob.pathname, blob.url)
       const lead = decryptLeadPayload(payload)
       if (!lead) continue
       stored.push({ url: blob.url, pathname: blob.pathname, lead })

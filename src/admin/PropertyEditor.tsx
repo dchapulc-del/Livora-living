@@ -3,6 +3,7 @@ import { SafeImage } from '../components/SafeImage'
 import type { ListingImage } from '../data/listings'
 import { uploadImage } from './api'
 import type { PropertyDraft } from './types'
+import { sanitizeMediaUrl } from '../lib/safeUrl'
 
 type PropertyEditorProps = {
   draft: PropertyDraft
@@ -13,7 +14,7 @@ type PropertyEditorProps = {
   onSave: () => void
 }
 
-const ZONES = ['Toreo', 'Bucareli', 'Los Pinos']
+const DEFAULT_ZONES = ['Toreo', 'Bucareli', 'Los Pinos']
 
 export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave }: PropertyEditorProps) {
   const [uploading, setUploading] = useState(false)
@@ -66,8 +67,11 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
   }
 
   function addManualUrl() {
-    const src = manualUrl.trim()
-    if (!src) return
+    const src = sanitizeMediaUrl(manualUrl)
+    if (!src) {
+      setPhotoError('Usa una ruta local o una URL https para la fotografía.')
+      return
+    }
     update('images', [...draft.images, { src, alt: `${draft.title || 'Propiedad'}, fotografía` }])
     setManualUrl('')
   }
@@ -109,7 +113,7 @@ export function PropertyEditor({ draft, saving, error, onChange, onClose, onSave
               className="w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink"
             />
             <datalist id="livora-zones">
-              {ZONES.map((zone) => (
+              {DEFAULT_ZONES.map((zone) => (
                 <option key={zone} value={zone} />
               ))}
             </datalist>

@@ -51,8 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
     res.status(meta.status)
     sendBody(req, res, body)
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'No se pudo renderizar la página.'
-    res.status(500).json({ error: message })
+  } catch {
+    res.status(500).json({ error: 'No se pudo renderizar la página.' })
   }
 }

@@ -7,11 +7,14 @@ import {
 } from '../data/contact'
 import { isDarkColor } from '../data/site'
 import { trackWhatsappClick } from '../lib/analytics'
+import { sanitizeEmailAddress } from '../lib/safeUrl'
 import { BrandLogo } from './BrandLogo'
 
 export function Footer() {
   const { siteConfig } = useSiteData()
   const contact = contactFromConfig(siteConfig)
+  const email = sanitizeEmailAddress(siteConfig.email)
+  const whatsappLink = whatsappHref(defaultWhatsappMessage({ brandName: siteConfig.brandName }), siteConfig.whatsapp)
   const footerLines = siteConfig.footerNote.split('\n')
   const darkFooter = isDarkColor(siteConfig.darkColor)
   const footerText = darkFooter ? 'text-paper' : 'text-ink'
@@ -46,25 +49,31 @@ export function Footer() {
             ))}
           </p>
           <p className={`mt-6 text-[11px] uppercase tracking-[0.18em] ${footerMuted}`}>Contacto</p>
-          <a href={contact.telHref} className={`mt-3 block text-sm ${footerText}`}>
-            {contact.phoneDisplay}
-          </a>
-          <p className={`mt-1 text-sm ${footerMuted}`}>{contact.phoneInternational}</p>
-          {siteConfig.email ? (
-            <a href={`mailto:${siteConfig.email}`} className={`mt-1 block text-sm ${footerMuted}`}>
-              {siteConfig.email}
+          {contact.telHref ? (
+            <a href={contact.telHref} className={`mt-3 block text-sm ${footerText}`}>
+              {contact.phoneDisplay}
+            </a>
+          ) : null}
+          {contact.phoneInternational ? (
+            <p className={`mt-1 text-sm ${footerMuted}`}>{contact.phoneInternational}</p>
+          ) : null}
+          {email ? (
+            <a href={`mailto:${email}`} className={`mt-1 block text-sm ${footerMuted}`}>
+              {email}
             </a>
           ) : null}
           <div className={`mt-3 flex flex-col gap-2 text-sm ${footerText}`}>
-            <a href={contact.telHref}>Llamar</a>
-            <a
-              href={whatsappHref(defaultWhatsappMessage({ brandName: siteConfig.brandName }), siteConfig.whatsapp)}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackWhatsappClick()}
-            >
-              WhatsApp
-            </a>
+            {contact.telHref ? <a href={contact.telHref}>Llamar</a> : null}
+            {whatsappLink ? (
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackWhatsappClick()}
+              >
+                WhatsApp
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

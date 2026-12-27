@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { useSiteData } from '../context/useSiteData'
 import { contactFromConfig } from '../data/contact'
+import { sanitizeEmailAddress } from '../lib/safeUrl'
 
 export function PrivacyPage() {
   const { siteConfig } = useSiteData()
   const contact = contactFromConfig(siteConfig)
-  const email = siteConfig.email.trim()
+  const email = sanitizeEmailAddress(siteConfig.email)
 
   return (
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-28 lg:px-8">

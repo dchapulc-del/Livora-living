@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf'
 import { availabilityLabel } from './availability'
 import { formatPrice, type Listing } from '../data/listings'
 import type { SiteConfig } from '../data/site'
+import { sanitizeMediaUrl } from './safeUrl'
 
 type PdfImage = {
   dataUrl: string
@@ -43,10 +44,11 @@ function setText(doc: jsPDF, hex: string) {
 }
 
 function absoluteUrl(src: string): string {
-  if (!src) return ''
-  if (/^https?:\/\//i.test(src) || src.startsWith('data:')) return src
-  if (typeof window === 'undefined') return src
-  return new URL(src, window.location.origin).href
+  const safe = sanitizeMediaUrl(src)
+  if (!safe) return ''
+  if (safe.startsWith('https://')) return safe
+  if (typeof window === 'undefined') return safe
+  return new URL(safe, window.location.origin).href
 }
 
 function loadHtmlImage(src: string): Promise<HTMLImageElement> {

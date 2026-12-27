@@ -9,11 +9,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   noStore(res)
-  const session = getSession(req)
-  res.status(200).json({
-    authenticated: Boolean(session),
-    email: session?.email ?? null,
-    storageConfigured: storageConfigured(),
-    authConfigured: authConfigured(),
-  })
+  try {
+    const session = getSession(req)
+    res.status(200).json({
+      authenticated: Boolean(session),
+      email: session?.email ?? null,
+      storageConfigured: storageConfigured(),
+      authConfigured: authConfigured(),
+    })
+  } catch {
+    res.status(200).json({
+      authenticated: false,
+      email: null,
+      storageConfigured: storageConfigured(),
+      authConfigured: authConfigured(),
+    })
+  }
 }

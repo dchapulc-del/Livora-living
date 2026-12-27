@@ -1,4 +1,6 @@
 import { list, put } from '@vercel/blob'
+import { sanitizeMediaUrl } from '../../src/lib/safeUrl.js'
+import { readBlobJson } from './blobJson.js'
 import {
   listings,
   seedListingBySlug,
@@ -116,11 +118,15 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
         .filter(Boolean)
   const images: ListingImage[] = Array.isArray(input.images)
     ? input.images
-        .map((image, index) => ({
-          src: String(image?.src ?? '').trim(),
-          fallback: image?.fallback,
-          alt: image?.alt?.trim() || `${title}, fotografía ${index + 1}`,
-        }))
+        .map((image, index) => {
+          const src = sanitizeMediaUrl(image?.src)
+          const fallback = sanitizeMediaUrl(image?.fallback)
+          return {
+            src,
+            fallback: fallback || undefined,
+            alt: image?.alt?.trim() || `${title}, fotografía ${index + 1}`,
+          }
+        })
         .filter((image) => image.src)
     : []
   const minStay = input.minStay?.trim() || '12 meses'
@@ -215,19 +221,35 @@ function normalizeCatalog(input: unknown): CatalogData {
   }
 }
 
+export class CatalogCorruptError extends Error {
+  constructor() {
+    super('El catálogo guardado no se pudo leer.')
+    this.name = 'CatalogCorruptError'
+  }
+}
+
+async function readCatalogBlob(): Promise<{ found: boolean; payload: unknown }> {
+  const payload = await readBlobJson(CATALOG_PATH)
+  if (payload !== null) return { found: true, payload }
+
+  const { blobs } = await list({ prefix: CATALOG_PATH })
+  const blob = blobs.find((item) => item.pathname === CATALOG_PATH)
+  if (!blob?.url) return { found: false, payload: null }
+  return { found: true, payload: await readBlobJson(blob.pathname, blob.url) }
+}
+
 export async function readCatalog(): Promise<CatalogData> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return seedCatalog()
   }
 
   try {
-    const { blobs } = await list({ prefix: CATALOG_PATH })
-    const blob = blobs.find((item) => item.pathname === CATALOG_PATH) ?? blobs[0]
-    if (!blob?.url) return seedCatalog()
-    const response = await fetch(blob.url, { cache: 'no-store' })
-    if (!response.ok) return seedCatalog()
-    return normalizeCatalog(await response.json())
-  } catch {
+    const stored = await readCatalogBlob()
+    if (!stored.found) return seedCatalog()
+    if (stored.payload === null) throw new CatalogCorruptError()
+    return normalizeCatalog(stored.payload)
+  } catch (error) {
+    if (error instanceof CatalogCorruptError) throw error
     return seedCatalog()
   }
 }
@@ -238,12 +260,18 @@ export async function writeCatalog(data: CatalogData): Promise<CatalogData> {
   }
 
   const catalog = normalizeCatalog(data)
-  await put(CATALOG_PATH, JSON.stringify(catalog), {
-    access: 'public',
+  const payload = JSON.stringify(catalog)
+  const options = {
     allowOverwrite: true,
     contentType: 'application/json',
     addRandomSuffix: false,
-  })
+  } as const
+
+  try {
+    await put(CATALOG_PATH, payload, { ...options, access: 'private' })
+  } catch {
+    await put(CATALOG_PATH, payload, { ...options, access: 'public' })
+  }
   return catalog
 }
 
