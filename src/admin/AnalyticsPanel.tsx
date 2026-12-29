@@ -7,6 +7,7 @@ type AnalyticsPanelProps = {
   loading: boolean
   error: string
   storageConfigured: boolean
+  recordingEnabled: boolean
   onRangeChange: (range: AnalyticsRange) => void
 }
 
@@ -42,6 +43,7 @@ export function AnalyticsPanel({
   loading,
   error,
   storageConfigured,
+  recordingEnabled,
   onRangeChange,
 }: AnalyticsPanelProps) {
   const empty = useMemo(() => {
@@ -92,6 +94,14 @@ export function AnalyticsPanel({
         </p>
       ) : null}
 
+      {storageConfigured && !recordingEnabled ? (
+        <p className="mt-6 border border-line bg-white px-4 py-3 text-sm leading-7 text-muted">
+          El sitio ya no guarda cada visita en Vercel Blob, para no agotar el límite gratuito mensual y
+          proteger los leads, el catálogo y este panel. Aquí puedes seguir viendo el historial ya
+          guardado y el conteo de leads. Los eventos nuevos no se registran.
+        </p>
+      ) : null}
+
       {error ? <p className="mt-6 text-sm">{error}</p> : null}
 
       {loading ? (
@@ -120,8 +130,9 @@ export function AnalyticsPanel({
 
           {empty ? (
             <p className="mt-8 border border-line bg-white px-5 py-12 text-center text-sm text-muted">
-              Aún no hay eventos registrados en este periodo. Cuando alguien visite el sitio, escriba
-              por WhatsApp o descargue una ficha, lo verás aquí.
+              {recordingEnabled
+                ? 'Aún no hay eventos registrados en este periodo. Cuando alguien visite el sitio, escriba por WhatsApp o descargue una ficha, lo verás aquí.'
+                : 'No hay eventos nuevos en este periodo. El conteo de leads sí se actualiza con las solicitudes guardadas.'}
             </p>
           ) : (
             <>

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { get, put } from '@vercel/blob'
+import { get } from '@vercel/blob'
 import {
   daysForRange,
   mexicoCityDay,
@@ -26,7 +26,6 @@ type DayFile = {
 
 type LoadedDay = {
   file: DayFile
-  etag?: string
 }
 
 const writeQueue = new Map<string, Promise<void>>()
@@ -41,6 +40,11 @@ function localFallbackEnabled(): boolean {
 
 export function analyticsStorageConfigured(): boolean {
   return blobConfigured() || localFallbackEnabled()
+}
+
+/** Production analytics must not write to Blob: each put() is an Advanced Operation. */
+export function analyticsRecordingEnabled(): boolean {
+  return localFallbackEnabled() && !blobConfigured()
 }
 
 function dayPath(day: string): string {
@@ -86,22 +90,10 @@ async function readBlobDay(day: string): Promise<LoadedDay> {
     const text = await streamToText(result.stream)
     return {
       file: normalizeDayFile(day, JSON.parse(text) as unknown),
-      etag: result.blob.etag,
     }
   } catch {
     return { file: emptyDay(day) }
   }
-}
-
-async function writeBlobDay(file: DayFile, etag?: string): Promise<void> {
-  await put(dayPath(file.day), JSON.stringify(file), {
-    access: 'private',
-    allowOverwrite: true,
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    cacheControlMaxAge: 60,
-    ...(etag ? { ifMatch: etag } : {}),
-  })
 }
 
 async function readLocalDay(day: string): Promise<LoadedDay> {
@@ -122,16 +114,6 @@ async function readDay(day: string): Promise<LoadedDay> {
   if (blobConfigured()) return readBlobDay(day)
   if (localFallbackEnabled()) return readLocalDay(day)
   return { file: emptyDay(day) }
-}
-
-async function writeDay(file: DayFile, etag?: string): Promise<void> {
-  if (blobConfigured()) {
-    await writeBlobDay(file, etag)
-    return
-  }
-  if (localFallbackEnabled()) {
-    await writeLocalDay(file)
-  }
 }
 
 function enqueue(day: string, task: () => Promise<void>): Promise<void> {
@@ -157,37 +139,21 @@ function mergeEvent(file: DayFile, event: AnalyticsEvent): DayFile {
   }
 }
 
-function isPreconditionFailed(error: unknown): boolean {
-  return Boolean(
-    error &&
-      typeof error === 'object' &&
-      'name' in error &&
-      String((error as { name?: string }).name).includes('Precondition'),
-  )
-}
-
 export async function appendAnalyticsEvent(input: AnalyticsEventInput): Promise<AnalyticsEvent | null> {
   const event = normalizeAnalyticsEvent(input, {
     id: crypto.randomUUID(),
     ts: new Date().toISOString(),
   })
   if (!event) return null
-  if (!analyticsStorageConfigured()) return event
+
+  // Never persist public-site events to Vercel Blob. A single visit used to
+  // issue up to five put() calls, which burns the Hobby Advanced Operations cap.
+  if (!analyticsRecordingEnabled()) return event
 
   const day = mexicoCityDay(new Date(event.ts))
   await enqueue(day, async () => {
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const current = await readDay(day)
-      const next = mergeEvent(current.file, event)
-      try {
-        await writeDay(next, current.etag)
-      } catch (error) {
-        if (isPreconditionFailed(error) || attempt < 4) continue
-        throw error
-      }
-      const verified = await readDay(day)
-      if (verified.file.events.some((item) => item.id === event.id)) return
-    }
+    const current = await readLocalDay(day)
+    await writeLocalDay(mergeEvent(current.file, event))
   })
   return event
 }
