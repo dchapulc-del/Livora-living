@@ -13,19 +13,18 @@ import {
   type AnalyticsSummary,
 } from '../../src/lib/analyticsEvents.js'
 import { readLeads } from './leads.js'
+import { redisConfigured, redisPipeline } from './upstashRedis.js'
 
 export const ANALYTICS_PREFIX = 'analytics/days/'
-const MAX_EVENTS_PER_DAY = 20000
+export const ANALYTICS_REDIS_PREFIX = 'livora:analytics:events:'
+const MAX_EVENTS_PER_DAY = 5000
+const REDIS_TTL_SECONDS = 40 * 24 * 60 * 60
 const LOCAL_DIR = path.join(process.cwd(), '.data', 'analytics', 'days')
 
 type DayFile = {
   v: 1
   day: string
   events: AnalyticsEvent[]
-}
-
-type LoadedDay = {
-  file: DayFile
 }
 
 const writeQueue = new Map<string, Promise<void>>()
@@ -38,17 +37,25 @@ function localFallbackEnabled(): boolean {
   return !process.env.VERCEL
 }
 
-export function analyticsStorageConfigured(): boolean {
-  return blobConfigured() || localFallbackEnabled()
+export function analyticsRedisConfigured(): boolean {
+  return redisConfigured()
 }
 
-/** Production analytics must not write to Blob: each put() is an Advanced Operation. */
+export function analyticsStorageConfigured(): boolean {
+  return redisConfigured() || blobConfigured() || localFallbackEnabled()
+}
+
+/** New events are recorded in Upstash Redis, or in local files during development. */
 export function analyticsRecordingEnabled(): boolean {
-  return localFallbackEnabled() && !blobConfigured()
+  return redisConfigured() || localFallbackEnabled()
 }
 
 function dayPath(day: string): string {
   return `${ANALYTICS_PREFIX}${day}.json`
+}
+
+function redisDayKey(day: string): string {
+  return `${ANALYTICS_REDIS_PREFIX}${day}`
 }
 
 function emptyDay(day: string): DayFile {
@@ -59,49 +66,59 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
 }
 
+function parseEvent(input: unknown): AnalyticsEvent | null {
+  const raw = asRecord(input)
+  const event = normalizeAnalyticsEvent(raw, {
+    id: typeof raw.id === 'string' ? raw.id : '',
+    ts: typeof raw.ts === 'string' ? raw.ts : '',
+  })
+  if (!event || !event.id || !event.ts) return null
+  return event
+}
+
 function normalizeDayFile(day: string, input: unknown): DayFile {
   const data = asRecord(input)
   const events = Array.isArray(data.events)
-    ? data.events
-        .map((item) => {
-          const raw = asRecord(item)
-          const event = normalizeAnalyticsEvent(raw, {
-            id: typeof raw.id === 'string' ? raw.id : '',
-            ts: typeof raw.ts === 'string' ? raw.ts : '',
-          })
-          if (!event || !event.id || !event.ts) return null
-          return event
-        })
-        .filter((item): item is AnalyticsEvent => item !== null)
+    ? data.events.map(parseEvent).filter((item): item is AnalyticsEvent => item !== null)
     : []
   return { v: 1, day, events }
+}
+
+function parseRedisEvents(input: unknown): AnalyticsEvent[] {
+  if (!Array.isArray(input)) return []
+  return input
+    .map((item) => {
+      if (typeof item !== 'string') return parseEvent(item)
+      try {
+        return parseEvent(JSON.parse(item) as unknown)
+      } catch {
+        return null
+      }
+    })
+    .filter((item): item is AnalyticsEvent => item !== null)
 }
 
 async function streamToText(stream: ReadableStream<Uint8Array>): Promise<string> {
   return new Response(stream).text()
 }
 
-async function readBlobDay(day: string): Promise<LoadedDay> {
+async function readBlobDay(day: string): Promise<AnalyticsEvent[]> {
   try {
     const result = await get(dayPath(day), { access: 'private', useCache: false })
-    if (!result || result.statusCode !== 200 || !result.stream) {
-      return { file: emptyDay(day) }
-    }
+    if (!result || result.statusCode !== 200 || !result.stream) return []
     const text = await streamToText(result.stream)
-    return {
-      file: normalizeDayFile(day, JSON.parse(text) as unknown),
-    }
+    return normalizeDayFile(day, JSON.parse(text) as unknown).events
   } catch {
-    return { file: emptyDay(day) }
+    return []
   }
 }
 
-async function readLocalDay(day: string): Promise<LoadedDay> {
+async function readLocalDay(day: string): Promise<DayFile> {
   try {
     const raw = await readFile(path.join(LOCAL_DIR, `${day}.json`), 'utf8')
-    return { file: normalizeDayFile(day, JSON.parse(raw) as unknown) }
+    return normalizeDayFile(day, JSON.parse(raw) as unknown)
   } catch {
-    return { file: emptyDay(day) }
+    return emptyDay(day)
   }
 }
 
@@ -110,10 +127,18 @@ async function writeLocalDay(file: DayFile): Promise<void> {
   await writeFile(path.join(LOCAL_DIR, `${file.day}.json`), JSON.stringify(file), 'utf8')
 }
 
-async function readDay(day: string): Promise<LoadedDay> {
-  if (blobConfigured()) return readBlobDay(day)
-  if (localFallbackEnabled()) return readLocalDay(day)
-  return { file: emptyDay(day) }
+async function writeRedisEvent(day: string, event: AnalyticsEvent): Promise<void> {
+  await redisPipeline([
+    ['LPUSH', redisDayKey(day), JSON.stringify(event)],
+    ['LTRIM', redisDayKey(day), 0, MAX_EVENTS_PER_DAY - 1],
+    ['EXPIRE', redisDayKey(day), REDIS_TTL_SECONDS],
+  ])
+}
+
+async function readRedisDays(days: string[]): Promise<AnalyticsEvent[]> {
+  if (days.length === 0) return []
+  const results = await redisPipeline(days.map((day) => ['LRANGE', redisDayKey(day), 0, -1]))
+  return results.flatMap((item) => parseRedisEvents(item))
 }
 
 function enqueue(day: string, task: () => Promise<void>): Promise<void> {
@@ -139,6 +164,17 @@ function mergeEvent(file: DayFile, event: AnalyticsEvent): DayFile {
   }
 }
 
+function uniqueEvents(events: AnalyticsEvent[]): AnalyticsEvent[] {
+  const seen = new Set<string>()
+  const unique: AnalyticsEvent[] = []
+  for (const event of events) {
+    if (seen.has(event.id)) continue
+    seen.add(event.id)
+    unique.push(event)
+  }
+  return unique
+}
+
 export async function appendAnalyticsEvent(input: AnalyticsEventInput): Promise<AnalyticsEvent | null> {
   const event = normalizeAnalyticsEvent(input, {
     id: crypto.randomUUID(),
@@ -146,14 +182,19 @@ export async function appendAnalyticsEvent(input: AnalyticsEventInput): Promise<
   })
   if (!event) return null
 
-  // Never persist public-site events to Vercel Blob. A single visit used to
-  // issue up to five put() calls, which burns the Hobby Advanced Operations cap.
-  if (!analyticsRecordingEnabled()) return event
-
   const day = mexicoCityDay(new Date(event.ts))
+
+  if (redisConfigured()) {
+    await writeRedisEvent(day, event)
+    return event
+  }
+
+  // Production without Upstash stays a no-op. Never write analytics to Blob.
+  if (!localFallbackEnabled()) return event
+
   await enqueue(day, async () => {
     const current = await readLocalDay(day)
-    await writeLocalDay(mergeEvent(current.file, event))
+    await writeLocalDay(mergeEvent(current, event))
   })
   return event
 }
@@ -161,8 +202,28 @@ export async function appendAnalyticsEvent(input: AnalyticsEventInput): Promise<
 export async function readAnalyticsEvents(range: AnalyticsRange): Promise<AnalyticsEvent[]> {
   if (!analyticsStorageConfigured()) return []
   const days = daysForRange(range)
-  const files = await Promise.all(days.map((day) => readDay(day).catch(() => ({ file: emptyDay(day) }))))
-  return files.flatMap((item) => item.file.events)
+
+  if (redisConfigured()) {
+    const [redisEvents, blobEvents] = await Promise.all([
+      readRedisDays(days).catch(() => []),
+      blobConfigured()
+        ? Promise.all(days.map((day) => readBlobDay(day))).then((files) => files.flat())
+        : Promise.resolve([]),
+    ])
+    return uniqueEvents([...redisEvents, ...blobEvents])
+  }
+
+  if (blobConfigured()) {
+    const files = await Promise.all(days.map((day) => readBlobDay(day)))
+    return files.flat()
+  }
+
+  if (localFallbackEnabled()) {
+    const files = await Promise.all(days.map((day) => readLocalDay(day)))
+    return files.flatMap((file) => file.events)
+  }
+
+  return []
 }
 
 export async function readAnalyticsSummary(range: AnalyticsRange): Promise<AnalyticsSummary> {

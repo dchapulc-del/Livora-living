@@ -8,6 +8,7 @@ type AnalyticsPanelProps = {
   error: string
   storageConfigured: boolean
   recordingEnabled: boolean
+  redisConfigured: boolean
   onRangeChange: (range: AnalyticsRange) => void
 }
 
@@ -44,6 +45,7 @@ export function AnalyticsPanel({
   error,
   storageConfigured,
   recordingEnabled,
+  redisConfigured,
   onRangeChange,
 }: AnalyticsPanelProps) {
   const empty = useMemo(() => {
@@ -88,17 +90,17 @@ export function AnalyticsPanel({
           : ''}
       </p>
 
-      {!storageConfigured ? (
-        <p className="mt-6 border border-line bg-white px-4 py-3 text-sm text-muted">
-          El almacenamiento de analítica aún no está disponible. Revisa que Vercel Blob esté conectado.
+      {!redisConfigured && !recordingEnabled ? (
+        <p className="mt-6 border border-line bg-white px-4 py-3 text-sm leading-7 text-muted">
+          Para volver a registrar visitas, clics a WhatsApp y descargas de ficha, conecta Upstash Redis
+          en Vercel con el plan gratis. Mientras tanto este panel muestra el historial ya guardado y el
+          conteo de leads. Los leads, el catálogo y el resto de /admin siguen igual.
         </p>
       ) : null}
 
-      {storageConfigured && !recordingEnabled ? (
-        <p className="mt-6 border border-line bg-white px-4 py-3 text-sm leading-7 text-muted">
-          El sitio ya no guarda cada visita en Vercel Blob, para no agotar el límite gratuito mensual y
-          proteger los leads, el catálogo y este panel. Aquí puedes seguir viendo el historial ya
-          guardado y el conteo de leads. Los eventos nuevos no se registran.
+      {!storageConfigured && recordingEnabled ? (
+        <p className="mt-6 border border-line bg-white px-4 py-3 text-sm text-muted">
+          El almacenamiento de analítica aún no está disponible.
         </p>
       ) : null}
 
@@ -132,7 +134,7 @@ export function AnalyticsPanel({
             <p className="mt-8 border border-line bg-white px-5 py-12 text-center text-sm text-muted">
               {recordingEnabled
                 ? 'Aún no hay eventos registrados en este periodo. Cuando alguien visite el sitio, escriba por WhatsApp o descargue una ficha, lo verás aquí.'
-                : 'No hay eventos nuevos en este periodo. El conteo de leads sí se actualiza con las solicitudes guardadas.'}
+                : 'Aún no hay eventos nuevos en este periodo. Conecta Upstash Redis para registrar visitas. El conteo de leads sí se actualiza con las solicitudes guardadas.'}
             </p>
           ) : (
             <>

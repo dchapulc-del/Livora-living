@@ -8,6 +8,7 @@ import {
 import { requireAuth } from './auth.js'
 import {
   analyticsRecordingEnabled,
+  analyticsRedisConfigured,
   analyticsStorageConfigured,
   appendAnalyticsEvent,
   readAnalyticsSummary,
@@ -110,6 +111,7 @@ export async function handleAdminAnalyticsSummary(req: VercelRequest, res: Verce
       ...summary,
       storageConfigured: analyticsStorageConfigured(),
       recordingEnabled: analyticsRecordingEnabled(),
+      redisConfigured: analyticsRedisConfigured(),
     })
   } catch {
     res.status(200).json({
@@ -127,6 +129,7 @@ export async function handleAdminAnalyticsSummary(req: VercelRequest, res: Verce
       campaigns: [],
       storageConfigured: analyticsStorageConfigured(),
       recordingEnabled: analyticsRecordingEnabled(),
+      redisConfigured: analyticsRedisConfigured(),
     })
   }
 }

@@ -33,7 +33,16 @@ Las solicitudes del formulario se guardan cifradas, cada una en su propio archiv
 
 El sitio registra de forma automática el origen de cada lead (UTM, referrer y página de entrada) durante la sesión, sin pedir datos extra al visitante. En `/admin` → Leads aparece como **Origen**.
 
-También incluye analítica nativa, sin servicios de pago. En `/admin` → Analítica ves visitas, clics a WhatsApp, descargas de ficha, leads, propiedades más vistas y origen del tráfico. En producción el sitio ya no escribe cada evento en Vercel Blob: esas escrituras (`put`) cuentan como Advanced Operations y el plan Hobby solo incluye 2,000 al mes. El panel sigue leyendo el historial ya guardado y el conteo de leads. En local, sin Blob, los eventos se siguen guardando en `.data`. En Marca y Sitio puedes agregar de forma opcional un Measurement ID de Google Analytics 4 (`G-XXXXXXXXXX`) o un Meta Pixel numérico; si quedan vacíos, no se carga ningún script externo.
+También incluye analítica nativa, sin servicios de pago. En `/admin` → Analítica ves visitas, clics a WhatsApp, descargas de ficha, leads, propiedades más vistas y origen del tráfico. Los eventos nuevos se guardan en Upstash Redis (plan gratis), no en Vercel Blob. El historial viejo que ya estaba en Blob se sigue leyendo, sin escribir ahí. Si Upstash no está conectado, el sitio no registra eventos nuevos y `/admin` muestra un aviso; leads, catálogo y el resto del panel no cambian. En local, sin Redis, los eventos se siguen guardando en `.data`. En Marca y Sitio puedes agregar de forma opcional un Measurement ID de Google Analytics 4 (`G-XXXXXXXXXX`) o un Meta Pixel numérico; si quedan vacíos, no se carga ningún script externo.
+
+Para conectar Upstash desde Vercel, sin tarjeta:
+
+1. Entra a [vercel.com](https://vercel.com) y abre el proyecto `livora-living`.
+2. Ve a **Storage** (o **Marketplace**) → **Upstash** → **Install**.
+3. Elige **Upstash for Redis** y el plan **Free**. No agregues tarjeta ni cambies a Pay as You Go.
+4. Crea una base, región cercana a tus funciones, y conéctala al proyecto `livora-living` en Production y Preview.
+5. Confirma que existan `KV_REST_API_URL` y `KV_REST_API_TOKEN`, o `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. No copies ni pegues esos valores en chats.
+6. Redeploy el proyecto para que las funciones tomen las variables nuevas.
 
 Para avisar por correo cuando entra un lead, configura `RESEND_API_KEY`. El destinatario sale de `LEAD_NOTIFICATION_EMAIL`, del correo del sitio o de `ADMIN_EMAIL`. El remitente se puede cambiar con `LEAD_FROM_EMAIL`.
 
