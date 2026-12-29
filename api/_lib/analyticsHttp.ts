@@ -7,6 +7,7 @@ import {
 } from '../../src/lib/analyticsEvents.js'
 import { requireAuth } from './auth.js'
 import {
+  analyticsRecordingEnabled,
   analyticsStorageConfigured,
   appendAnalyticsEvent,
   readAnalyticsSummary,
@@ -108,6 +109,7 @@ export async function handleAdminAnalyticsSummary(req: VercelRequest, res: Verce
     res.status(200).json({
       ...summary,
       storageConfigured: analyticsStorageConfigured(),
+      recordingEnabled: analyticsRecordingEnabled(),
     })
   } catch {
     res.status(200).json({
@@ -124,6 +126,7 @@ export async function handleAdminAnalyticsSummary(req: VercelRequest, res: Verce
       sources: [],
       campaigns: [],
       storageConfigured: analyticsStorageConfigured(),
+      recordingEnabled: analyticsRecordingEnabled(),
     })
   }
 }
