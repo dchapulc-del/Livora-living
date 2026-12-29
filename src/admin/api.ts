@@ -203,13 +203,19 @@ export async function deleteLead(id: string): Promise<AdminLeadsResponse> {
 
 export async function fetchAdminAnalytics(
   range: AnalyticsRange,
-): Promise<AnalyticsSummary & { storageConfigured: boolean; recordingEnabled: boolean }> {
+): Promise<
+  AnalyticsSummary & { storageConfigured: boolean; recordingEnabled: boolean; redisConfigured: boolean }
+> {
   const response = await fetch(`/api/admin/leads?view=analytics&range=${encodeURIComponent(range)}`, {
     credentials: 'include',
     cache: 'no-store',
   })
   const data = await parseResponse<
-    AnalyticsSummary & { storageConfigured?: boolean; recordingEnabled?: boolean }
+    AnalyticsSummary & {
+      storageConfigured?: boolean
+      recordingEnabled?: boolean
+      redisConfigured?: boolean
+    }
   >(response)
   return {
     range: data.range,
@@ -226,6 +232,7 @@ export async function fetchAdminAnalytics(
     campaigns: data.campaigns ?? [],
     storageConfigured: Boolean(data.storageConfigured),
     recordingEnabled: Boolean(data.recordingEnabled),
+    redisConfigured: Boolean(data.redisConfigured),
   }
 }
 

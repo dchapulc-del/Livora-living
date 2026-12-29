@@ -40,7 +40,11 @@ export function AdminApp() {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>('7d')
   const [analytics, setAnalytics] = useState<
-    (AnalyticsSummary & { storageConfigured: boolean; recordingEnabled: boolean }) | null
+    (AnalyticsSummary & {
+      storageConfigured: boolean
+      recordingEnabled: boolean
+      redisConfigured: boolean
+    }) | null
   >(null)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
   const [analyticsError, setAnalyticsError] = useState('')
@@ -351,6 +355,7 @@ export function AdminApp() {
             error={analyticsError}
             storageConfigured={analytics?.storageConfigured ?? storageConfigured}
             recordingEnabled={analytics?.recordingEnabled ?? false}
+            redisConfigured={analytics?.redisConfigured ?? false}
             onRangeChange={(next) => {
               setAnalyticsRange(next)
               void loadAnalytics(next)
