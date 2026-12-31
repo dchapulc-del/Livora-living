@@ -1,20 +1,28 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { User } from 'lucide-react'
+import { useLanguage } from '../i18n/useLanguage'
+import { stripLocalePrefix } from '../i18n/locale'
+import { useLocalePath } from '../i18n/useLocalePath'
 import { BrandLogo } from './BrandLogo'
-
-const navItems = [
-  { label: 'Colonias', to: '/#colonias' },
-  { label: 'Cómo funciona', to: '/#como-funciona' },
-  { label: 'Preguntas frecuentes', to: '/#preguntas' },
-]
+import { LanguageSwitcher } from './LanguageSwitcher'
+import { LocaleLink } from './LocaleLink'
 
 export function Header() {
   const location = useLocation()
-  const isHome = location.pathname === '/'
+  const localePath = useLocalePath()
+  const { t } = useLanguage()
+  const isHome = stripLocalePrefix(location.pathname) === '/'
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const overlay = isHome && !scrolled && !open
+
+  const navItems = [
+    { label: t('navWhy'), to: '/#por-que-livora' },
+    { label: t('navColonias'), to: '/#colonias' },
+    { label: t('navHow'), to: '/#como-funciona' },
+    { label: t('navFaq'), to: '/#preguntas' },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -35,19 +43,19 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
-        <Link
+        <LocaleLink
           to="/"
           onClick={closeMenu}
-          className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
+          className="shrink-0 whitespace-nowrap font-display text-[1.2rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
         >
           <BrandLogo imageClassName={`h-8 w-auto max-w-[180px] object-contain ${overlay ? 'brightness-0 invert' : ''}`} />
-        </Link>
+        </LocaleLink>
 
         <nav className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (
             <a
               key={item.to}
-              href={item.to}
+              href={localePath(item.to)}
               className={`text-sm ${overlay ? 'text-white/85 hover:text-white' : 'text-muted hover:text-ink'}`}
             >
               {item.label}
@@ -56,46 +64,48 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <LanguageSwitcher overlay={overlay} />
           <NavLink
-            to="/agendar"
+            to={localePath('/agendar')}
             className={`text-sm ${overlay ? 'text-white/85 hover:text-white' : 'text-muted hover:text-ink'}`}
           >
-            Agendar visita
+            {t('scheduleVisit')}
           </NavLink>
-          <Link
+          <NavLink
             to="/admin"
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm transition ${loginClass} ${
               overlay ? 'hover:bg-white/10' : 'hover:bg-stone'
             }`}
           >
             <User aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            Iniciar sesión
-          </Link>
-          <Link
+            {t('signIn')}
+          </NavLink>
+          <LocaleLink
             to="/hogares"
             className={`px-4 py-2.5 text-sm ${
               overlay ? 'bg-white text-ink' : 'bg-ink text-paper'
             }`}
           >
-            Ver hogares
-          </Link>
+            {t('viewHomes')}
+          </LocaleLink>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <Link
+          <LanguageSwitcher overlay={overlay} />
+          <LocaleLink
             to="/hogares"
             onClick={closeMenu}
-            className={`px-3 py-2 text-sm ${overlay ? 'bg-white text-ink' : 'bg-ink text-paper'}`}
+            className={`hidden px-3 py-2 text-sm sm:inline-flex ${overlay ? 'bg-white text-ink' : 'bg-ink text-paper'}`}
           >
-            Ver hogares
-          </Link>
+            {t('viewHomes')}
+          </LocaleLink>
           <button
             type="button"
             className={`border px-3 py-2 text-sm ${overlay ? 'border-white/40' : 'border-line'}`}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            Menú
+            {t('menu')}
           </button>
         </div>
       </div>
@@ -104,21 +114,24 @@ export function Header() {
         <div className="border-t border-line bg-paper px-5 py-5 text-ink lg:hidden">
           <div className="flex flex-col gap-4">
             {navItems.map((item) => (
-              <a key={item.to} href={item.to} className="text-base" onClick={closeMenu}>
+              <a key={item.to} href={localePath(item.to)} className="text-base" onClick={closeMenu}>
                 {item.label}
               </a>
             ))}
-            <Link to="/agendar" className="text-base" onClick={closeMenu}>
-              Agendar visita
-            </Link>
-            <Link
+            <LocaleLink to="/hogares" className="text-base" onClick={closeMenu}>
+              {t('viewHomes')}
+            </LocaleLink>
+            <LocaleLink to="/agendar" className="text-base" onClick={closeMenu}>
+              {t('scheduleVisit')}
+            </LocaleLink>
+            <NavLink
               to="/admin"
               onClick={closeMenu}
               className="inline-flex items-center gap-2 text-base text-ink"
             >
               <User aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-              Iniciar sesión
-            </Link>
+              {t('signIn')}
+            </NavLink>
           </div>
         </div>
       ) : null}

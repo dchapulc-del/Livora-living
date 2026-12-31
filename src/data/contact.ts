@@ -36,15 +36,23 @@ export function defaultWhatsappMessage(options?: {
   listingTitle?: string
   zone?: string
   brandName?: string
+  locale?: 'es' | 'en'
 }): string {
   const brand = options?.brandName?.trim() || defaultSiteConfig.brandName
+  const english = options?.locale === 'en'
   if (options?.listingTitle) {
-    return `Hola, me interesa ${options.listingTitle}. ¿Podemos agendar una visita?`
+    return english
+      ? `Hi, I'm interested in ${options.listingTitle}. Can we book a visit?`
+      : `Hola, me interesa ${options.listingTitle}. ¿Podemos agendar una visita?`
   }
   if (options?.zone) {
-    return `Hola, me gustaría agendar una visita en ${options.zone}.`
+    return english
+      ? `Hi, I would like to book a visit in ${options.zone}.`
+      : `Hola, me gustaría agendar una visita en ${options.zone}.`
   }
-  return `Hola, me gustaría agendar una visita con ${brand}.`
+  return english
+    ? `Hi, I would like to book a visit with ${brand}.`
+    : `Hola, me gustaría agendar una visita con ${brand}.`
 }
 
 export function inquiryWhatsappMessage(options: {
@@ -57,22 +65,36 @@ export function inquiryWhatsappMessage(options: {
   listingTitle?: string
   zone?: string
   brandName?: string
+  locale?: 'es' | 'en'
 }): string {
   const brand = options.brandName?.trim() || defaultSiteConfig.brandName
+  const english = options.locale === 'en'
   const interest = options.listingTitle?.trim()
     ? options.listingTitle.trim()
     : options.zone?.trim()
-      ? `una visita en ${options.zone.trim()}`
-      : 'una consulta general'
-  const lines = [
-    `Hola, soy ${options.nombre.trim()}. Envié una solicitud en ${brand} sobre ${interest}.`,
-    `WhatsApp: ${options.whatsapp.trim()}`,
-    `Correo: ${options.correo.trim()}`,
-    `Fecha estimada de mudanza: ${options.mudanza}`,
-    `Plazo deseado: ${options.plazo} meses`,
-  ]
+      ? english
+        ? `a visit in ${options.zone.trim()}`
+        : `una visita en ${options.zone.trim()}`
+      : english
+        ? 'a general inquiry'
+        : 'una consulta general'
+  const lines = english
+    ? [
+        `Hi, I'm ${options.nombre.trim()}. I sent a request on ${brand} about ${interest}.`,
+        `WhatsApp: ${options.whatsapp.trim()}`,
+        `Email: ${options.correo.trim()}`,
+        `Estimated move-in date: ${options.mudanza}`,
+        `Preferred stay: ${options.plazo} months`,
+      ]
+    : [
+        `Hola, soy ${options.nombre.trim()}. Envié una solicitud en ${brand} sobre ${interest}.`,
+        `WhatsApp: ${options.whatsapp.trim()}`,
+        `Correo: ${options.correo.trim()}`,
+        `Fecha estimada de mudanza: ${options.mudanza}`,
+        `Plazo deseado: ${options.plazo} meses`,
+      ]
   if (options.mensaje?.trim()) {
-    lines.push(`Mensaje: ${options.mensaje.trim()}`)
+    lines.push(english ? `Message: ${options.mensaje.trim()}` : `Mensaje: ${options.mensaje.trim()}`)
   }
   return lines.join('\n')
 }

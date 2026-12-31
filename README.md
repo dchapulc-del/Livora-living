@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-El catálogo usa los 9 hogares reales de Toreo, Bucareli y Los Pinos, con precios mensuales en MXN.
+El catálogo público muestra los hogares disponibles, con precios mensuales en MXN. Las propiedades de edificios que ya no trabajan con Livora permanecen en el panel, ocultas del sitio.
 
 ## Panel del propietario
 

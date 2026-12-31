@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import type { FaqItem } from '../data/content'
 import { faqs as defaultFaqs } from '../data/content'
+import { useLanguage } from '../i18n/useLanguage'
 
 export function FaqAccordion({ items = defaultFaqs }: { items?: FaqItem[] }) {
+  const { t } = useLanguage()
   const [open, setOpen] = useState<number | null>(0)
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted">Pronto publicaremos las preguntas frecuentes.</p>
+    return <p className="text-sm text-muted">{t('faqEmpty')}</p>
   }
 
   return (

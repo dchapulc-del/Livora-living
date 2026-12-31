@@ -2,18 +2,25 @@ import { useLocation } from 'react-router-dom'
 import { useSiteData } from '../context/useSiteData'
 import { defaultWhatsappMessage, whatsappHref } from '../data/contact'
 import { getListing } from '../data/listings'
+import { useLanguage } from '../i18n/useLanguage'
+import { localizeListing } from '../i18n/listingCopy'
+import { stripLocalePrefix } from '../i18n/locale'
 import { trackWhatsappClick } from '../lib/analytics'
 
 export function WhatsAppFloat() {
   const location = useLocation()
   const { listings, siteConfig } = useSiteData()
-  const listingSlug = location.pathname.startsWith('/hogares/')
-    ? decodeURIComponent(location.pathname.slice('/hogares/'.length).split('/')[0] ?? '')
+  const { locale, t } = useLanguage()
+  const path = stripLocalePrefix(location.pathname)
+  const listingSlug = path.startsWith('/hogares/')
+    ? decodeURIComponent(path.slice('/hogares/'.length).split('/')[0] ?? '')
     : ''
-  const listing = listingSlug ? getListing(listingSlug, listings) : undefined
+  const rawListing = listingSlug ? getListing(listingSlug, listings) : undefined
+  const listing = rawListing ? localizeListing(rawListing, locale) : undefined
   const message = defaultWhatsappMessage({
     listingTitle: listing?.title,
     brandName: siteConfig.brandName,
+    locale,
   })
   const href = whatsappHref(message, siteConfig.whatsapp)
   if (!href) return null
@@ -23,7 +30,7 @@ export function WhatsAppFloat() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={listing ? `Escribir por WhatsApp sobre ${listing.title}` : 'Escribir por WhatsApp'}
+      aria-label={listing ? `${t('whatsappAriaListing')} ${listing.title}` : t('whatsappAria')}
       onClick={() => trackWhatsappClick({ listingTitle: listing?.title, listingSlug: listing?.slug })}
       className="fixed right-4 bottom-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper shadow-[0_10px_30px_rgba(17,17,17,0.18)] transition hover:opacity-90 sm:right-6 sm:bottom-6"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}

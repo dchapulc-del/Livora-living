@@ -1,30 +1,52 @@
-import { Link } from 'react-router-dom'
 import { DocumentTitle } from '../components/DocumentTitle'
+import { LocaleLink } from '../components/LocaleLink'
 import { useSiteData } from '../context/useSiteData'
 import { contactFromConfig } from '../data/contact'
+import { useLanguage } from '../i18n/useLanguage'
 import { sanitizeEmailAddress } from '../lib/safeUrl'
 
 export function PrivacyPage() {
   const { siteConfig } = useSiteData()
+  const { locale, t } = useLanguage()
   const contact = contactFromConfig(siteConfig)
   const email = sanitizeEmailAddress(siteConfig.email)
+  const english = locale === 'en'
 
   return (
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-28 lg:px-8">
-      <DocumentTitle title={`Aviso de privacidad | ${siteConfig.brandName}`} />
-      <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Legal</p>
-      <h1 className="mt-3 font-display text-4xl text-ink md:text-5xl">Aviso de privacidad</h1>
-      <p className="mt-5 text-sm leading-7 text-muted">
-        Última actualización: 26 de diciembre de 2026. Este aviso se emite conforme a la Ley Federal de
-        Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).
-      </p>
+      <DocumentTitle title={`${t('privacyNotice')} | ${siteConfig.brandName}`} />
+      <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{t('legal')}</p>
+      <h1 className="mt-3 font-display text-4xl text-ink md:text-5xl">{t('privacyNotice')}</h1>
+      <p className="mt-5 text-sm leading-7 text-muted">{t('privacyUpdated')}</p>
 
+      {english ? (
+        <EnglishPrivacy brand={siteConfig.brandName} phone={contact.phoneInternational} whatsapp={siteConfig.whatsapp} email={email} />
+      ) : (
+        <SpanishPrivacy brand={siteConfig.brandName} phone={contact.phoneInternational} whatsapp={siteConfig.whatsapp} email={email} />
+      )}
+    </main>
+  )
+}
+
+function SpanishPrivacy({
+  brand,
+  phone,
+  whatsapp,
+  email,
+}: {
+  brand: string
+  phone: string
+  whatsapp: string
+  email: string
+}) {
+  return (
+    <>
       <section className="mt-12 space-y-4 text-sm leading-7 text-muted">
         <h2 className="font-display text-2xl text-ink">Responsable</h2>
         <p>
-          {siteConfig.brandName} es responsable del tratamiento de los datos personales que nos
+          {brand} es responsable del tratamiento de los datos personales que nos
           compartes a través de este sitio, con atención en Ciudad de México. Puedes contactarnos al{' '}
-          {contact.phoneInternational}, por WhatsApp al {siteConfig.whatsapp}
+          {phone}, por WhatsApp al {whatsapp}
           {email ? (
             <>
               {' '}
@@ -99,8 +121,7 @@ export function PrivacyPage() {
           Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte
           a su tratamiento o revocar el consentimiento que nos hayas otorgado. Para ejercer estos
           derechos, envíanos una solicitud con tu nombre, el medio para responderte y la descripción
-          clara de lo que pides, al teléfono {contact.phoneInternational}, por WhatsApp al{' '}
-          {siteConfig.whatsapp}
+          clara de lo que pides, al teléfono {phone}, por WhatsApp al {whatsapp}
           {email ? ` o al correo ${email}` : ''}. Te responderemos en los plazos que marca la ley.
         </p>
       </section>
@@ -123,12 +144,135 @@ export function PrivacyPage() {
         </p>
         <p>
           Consulta también los{' '}
-          <Link to="/terminos" className="text-ink underline underline-offset-4">
+          <LocaleLink to="/terminos" className="text-ink underline underline-offset-4">
             Términos y condiciones
-          </Link>
+          </LocaleLink>
           .
         </p>
       </section>
-    </main>
+    </>
+  )
+}
+
+function EnglishPrivacy({
+  brand,
+  phone,
+  whatsapp,
+  email,
+}: {
+  brand: string
+  phone: string
+  whatsapp: string
+  email: string
+}) {
+  return (
+    <>
+      <section className="mt-12 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">Controller</h2>
+        <p>
+          {brand} is responsible for the personal data you share through this site, with service in
+          Mexico City. You can contact us at {phone}, on WhatsApp at {whatsapp}
+          {email ? (
+            <>
+              {' '}
+              or by email at{' '}
+              <a href={`mailto:${email}`} className="text-ink underline underline-offset-4">
+                {email}
+              </a>
+            </>
+          ) : (
+            ', or through the same channels published on this site'
+          )}
+          .
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">Data we collect</h2>
+        <p>When you send the form to book a visit or request information, we collect:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Name</li>
+          <li>Email address</li>
+          <li>WhatsApp or phone number</li>
+          <li>Estimated move-in date</li>
+          <li>Preferred stay</li>
+          <li>Optional message and the property or page you wrote from</li>
+          <li>
+            The origin of your visit, such as the landing page, referring site, and campaign
+            parameters in the URL, so we know where your request came from
+          </li>
+        </ul>
+        <p>
+          The site also records anonymous usage statistics, such as pages visited, WhatsApp clicks,
+          listing downloads, and visit origin. Those events do not ask for your name or use our own
+          tracking cookies.
+        </p>
+        <p>
+          We do not ask for financial or sensitive data in this form. If you later move forward in
+          the rental process, the landlord may request screening documents according to their
+          requirements.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">How we use your data</h2>
+        <p>We use your personal data for purposes required to provide the service:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Contact you to book and confirm in-person visits</li>
+          <li>Follow up on your rental interest and the next steps</li>
+          <li>Clarify availability, requirements, and terms for the apartment you are interested in</li>
+        </ul>
+        <p>
+          We do not sell your data or use it to send third-party advertising. If we ever want to use
+          it for a different purpose, we will tell you and, when required, ask for your consent.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">Transfers</h2>
+        <p>
+          We may share your data with the landlord or the team that manages the property, only when
+          needed to coordinate the visit or the rental process. We also use infrastructure providers
+          to host the site and store requests. Those transfers are made to operate the service and do
+          not require additional consent, under the LFPDPPP.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">ARCO rights</h2>
+        <p>
+          You have the right to Access, Rectify, and Cancel your personal data, as well as to Object
+          to its processing or revoke the consent you have given. To exercise these rights, send us a
+          request with your name, a way to reply, and a clear description of what you are asking, by
+          phone at {phone}, on WhatsApp at {whatsapp}
+          {email ? ` or by email at ${email}` : ''}. We will reply within the time frames set by law.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">Retention and security</h2>
+        <p>
+          We keep your data for as long as needed to handle your request and rental follow-up, or for
+          as long as a legal obligation requires. Requests are stored encrypted on the server. No
+          internet transmission is completely foolproof, but we apply reasonable measures to protect
+          your information.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-4 text-sm leading-7 text-muted">
+        <h2 className="font-display text-2xl text-ink">Changes to this notice</h2>
+        <p>
+          If we update this notice, we will publish the new version on this same page. We recommend
+          reviewing it when you send another request.
+        </p>
+        <p>
+          See also the{' '}
+          <LocaleLink to="/terminos" className="text-ink underline underline-offset-4">
+            Terms and conditions
+          </LocaleLink>
+          .
+        </p>
+      </section>
+    </>
   )
 }

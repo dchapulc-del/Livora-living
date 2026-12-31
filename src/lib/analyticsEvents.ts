@@ -167,8 +167,9 @@ export function sanitizeReferrerHost(value: unknown): string {
 }
 
 export function listingFromPath(path: string): { slug: string; title: string } {
-  if (!path.startsWith('/hogares/')) return { slug: '', title: '' }
-  const slug = sanitizeListingSlug(safeDecodeURIComponent(path.slice('/hogares/'.length).split('/')[0] ?? ''))
+  const normalized = path.startsWith('/en/') ? path.slice(3) : path
+  if (!normalized.startsWith('/hogares/')) return { slug: '', title: '' }
+  const slug = sanitizeListingSlug(safeDecodeURIComponent(normalized.slice('/hogares/'.length).split('/')[0] ?? ''))
   return { slug, title: '' }
 }
 

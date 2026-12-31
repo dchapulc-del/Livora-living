@@ -6,12 +6,14 @@ export type ListingImage = {
   src: string
   fallback?: string
   alt: string
+  altEn?: string
 }
 
 export type NearbyPoint = {
   name: string
   lat: number | null
   lng: number | null
+  nameEn?: string
 }
 
 export type Listing = {
@@ -49,6 +51,22 @@ export type Listing = {
   lat?: number | null
   lng?: number | null
   nearbyPoints?: NearbyPoint[]
+  titleEn?: string
+  neighborhoodEn?: string
+  addressEn?: string
+  bedroomsLabelEn?: string
+  areaLabelEn?: string
+  parkingNoteEn?: string
+  furnishedNoteEn?: string
+  petNoteEn?: string
+  highlightsEn?: string[]
+  amenitiesEn?: string[]
+  summaryEn?: string
+  descriptionEn?: string[]
+  minStayEn?: string
+  requirementsEn?: string
+  promoBadgeEn?: string
+  promoDetailsEn?: string
 }
 
 function gallery(
@@ -179,6 +197,7 @@ const listingsSeed: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/IMG_8604-scaled.jpeg',
     ]),
     featured: true,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...toreoLocation,
   },
@@ -220,6 +239,7 @@ const listingsSeed: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/2025/04/IMG_8561-scaled.jpeg',
     ]),
     featured: false,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...toreoLocation,
   },
@@ -261,6 +281,7 @@ const listingsSeed: Listing[] = [
       'https://nesteyliving.com/wp-content/uploads/formidable/3/IMG_8570-de-tamano-grande.jpeg',
     ]),
     featured: false,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...toreoLocation,
   },
@@ -436,6 +457,7 @@ const listingsSeed: Listing[] = [
     ],
     images: gallery('los-pinos-2-hab', 13, 'Los Pinos – 2 Hab'),
     featured: true,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...losPinosLocation,
   },
@@ -469,6 +491,7 @@ const listingsSeed: Listing[] = [
     ],
     images: gallery('los-pinos-1-hab', 9, 'Los Pinos – 1 Hab'),
     featured: false,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...losPinosLocation,
   },
@@ -501,6 +524,7 @@ const listingsSeed: Listing[] = [
     ],
     images: gallery('los-pinos-loft', 8, 'Los Pinos – Loft'),
     featured: false,
+    status: 'paused',
     availableFrom: 'Inmediata',
     ...losPinosLocation,
   },
@@ -512,14 +536,19 @@ export function seedListingBySlug(slug: string): Listing | undefined {
   return listings.find((listing) => listing.slug === slug)
 }
 
-export const zones: Array<ZoneId | 'Todas'> = ['Todas', 'Toreo', 'Bucareli', 'Los Pinos']
+export const zones: Array<ZoneId | 'Todas'> = ['Todas', 'Bucareli']
 
 export function listingStatus(listing: Listing): ListingStatus {
   return listing.status ?? 'available'
 }
 
+export function isRetiredListing(listing: Pick<Listing, 'zone' | 'title' | 'slug'>): boolean {
+  const haystack = `${listing.zone} ${listing.title} ${listing.slug}`.toLowerCase()
+  return haystack.includes('toreo') || haystack.includes('los pinos') || haystack.includes('los-pinos')
+}
+
 export function isPublicListing(listing: Listing): boolean {
-  return listingStatus(listing) === 'available'
+  return listingStatus(listing) === 'available' && !isRetiredListing(listing)
 }
 
 export function getListing(slug: string, source: Listing[] = listings): Listing | undefined {
@@ -527,14 +556,14 @@ export function getListing(slug: string, source: Listing[] = listings): Listing 
 }
 
 export function zonesFromListings(source: Listing[]): string[] {
-  const extras = source
-    .map((listing) => listing.zone)
-    .filter((zone) => zone && !zones.includes(zone))
-  return ['Todas', 'Toreo', 'Bucareli', 'Los Pinos', ...Array.from(new Set(extras))]
+  const fromListings = Array.from(
+    new Set(source.map((listing) => listing.zone).filter((zone) => zone && zone !== 'Todas')),
+  )
+  return ['Todas', ...fromListings]
 }
 
-export function formatPrice(price: number): string {
-  return new Intl.NumberFormat('es-MX', {
+export function formatPrice(price: number, locale: 'es' | 'en' = 'es'): string {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-MX', {
     style: 'currency',
     currency: 'MXN',
     minimumFractionDigits: price % 1 === 0 ? 0 : 2,

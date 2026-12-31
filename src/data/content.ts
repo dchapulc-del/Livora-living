@@ -9,17 +9,25 @@ export type ColoniaItem = {
   href: string
   cta: string
   enabled: boolean
+  nameEn?: string
+  copyEn?: string
+  ctaEn?: string
 }
 
 export type FaqItem = {
   question: string
   answer: string
+  questionEn?: string
+  answerEn?: string
 }
 
 export type Testimonial = {
   name: string
   profile: string
   comment: string
+  nameEn?: string
+  profileEn?: string
+  commentEn?: string
 }
 
 export const colonias: ColoniaItem[] = [
@@ -31,7 +39,7 @@ export const colonias: ColoniaItem[] = [
     action: 'inquire',
     href: '/agendar?colonia=Polanco',
     cta: 'Consultar esta zona',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'condesa-roma',
@@ -41,7 +49,7 @@ export const colonias: ColoniaItem[] = [
     action: 'inquire',
     href: '/agendar?colonia=Condesa%20%26%20Roma',
     cta: 'Consultar esta zona',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'juarez-bucareli',
@@ -57,21 +65,21 @@ export const colonias: ColoniaItem[] = [
     id: 'napoles-los-pinos',
     name: 'Nápoles & Los Pinos',
     image: '/images/colonias/napoles-los-pinos.jpg',
-    copy: 'Residencial, bien conectado y con Periférico a la mano. Los Pinos suma mantenimiento incluido y amenidades de conjunto.',
-    action: 'catalog',
-    href: '/hogares?zona=Los%20Pinos',
-    cta: 'Ver hogares en Los Pinos',
-    enabled: true,
+    copy: 'Residencial, bien conectado y con Periférico a la mano. Te ayudamos a ubicar opciones en esta zona.',
+    action: 'inquire',
+    href: '/agendar?colonia=N%C3%A1poles',
+    cta: 'Consultar esta zona',
+    enabled: false,
   },
   {
     id: 'toreo',
     name: 'Toreo',
     image: '/images/colonias/toreo.jpg',
-    copy: 'Lomas de Sotelo, junto a Plaza Toreo. Torres con vista abierta, alberca climatizada y salida rápida a Periférico.',
-    action: 'catalog',
-    href: '/hogares?zona=Toreo',
-    cta: 'Ver hogares en Toreo',
-    enabled: true,
+    copy: 'Lomas de Sotelo, junto a Plaza Toreo. Te ayudamos a ubicar opciones en esta zona.',
+    action: 'inquire',
+    href: '/agendar?colonia=Toreo',
+    cta: 'Consultar esta zona',
+    enabled: false,
   },
   {
     id: 'santa-fe-coyoacan',
@@ -94,7 +102,7 @@ export const steps = [
   {
     number: '02',
     title: 'Mostramos el departamento',
-    copy: 'Agendamos visita presencial para que conozcas el espacio y la colonia.',
+    copy: 'Agendamos visita presencial y te acompañamos a conocer el espacio y la colonia.',
   },
   {
     number: '03',
@@ -112,7 +120,7 @@ export const faqs: FaqItem[] = [
   {
     question: '¿Qué es Livora Living?',
     answer:
-      'Livora Living reúne departamentos en Ciudad de México para estancias de un año. Te acompañamos desde la visita hasta la firma, con un proceso de renta directo y transparente.',
+      'Livora Living te ayuda a rentar departamentos en Ciudad de México. A ti no te cobramos, te atendemos 24/7 por WhatsApp en español e inglés, y te acompañamos a cada visita.',
   },
   {
     question: '¿Se pide aval o póliza jurídica?',
@@ -127,7 +135,7 @@ export const faqs: FaqItem[] = [
   {
     question: '¿Puedo visitar el departamento antes de firmar?',
     answer:
-      'Sí. Las visitas presenciales están disponibles antes de cualquier firma. Agenda el recorrido desde la ficha del hogar o con el botón Agendar visita, y confirma horario con el equipo.',
+      'Sí. Las visitas presenciales están disponibles antes de cualquier firma. Agenda el recorrido desde la ficha del hogar o con el botón Agendar visita, y confirma horario con el equipo. Te acompañamos a la visita.',
   },
   {
     question: '¿Cuáles son los requisitos de verificación para nacionales y extranjeros?',
@@ -137,17 +145,17 @@ export const faqs: FaqItem[] = [
   {
     question: '¿Aceptan mascotas?',
     answer:
-      'Los hogares de este catálogo son pet friendly. En Bucareli el depósito por mascota es de $3,000. En Toreo y Los Pinos hay área o pet zone en el desarrollo. Confirma raza, tamaño y condiciones al agendar la visita.',
+      'Varios hogares del catálogo son pet friendly. El depósito y las condiciones cambian según el departamento; confirma raza, tamaño y reglas al agendar la visita.',
   },
   {
     question: '¿Qué incluyen los servicios y el mantenimiento?',
     answer:
-      'En Los Pinos el mantenimiento está incluido. En Bucareli los servicios se pagan por consumo y el edificio cubre amenidades, mantenimiento en sitio y seguridad. En Toreo, agua, luz y gas se pagan según consumo, y el internet se contrata con el proveedor autorizado. En cada ficha ves el detalle de esa unidad.',
+      'Depende del edificio. En cada ficha ves si el mantenimiento está incluido y cómo se pagan los servicios. El detalle se confirma al agendar la visita.',
   },
   {
     question: '¿Hay estacionamiento?',
     answer:
-      'En Toreo el cajón está disponible por $1,500 al mes. En Bucareli, por $2,000 al mes. En Los Pinos la disponibilidad se confirma al agendar la visita. Ningún precio de renta incluye el estacionamiento, salvo que se indique lo contrario.',
+      'El estacionamiento no va incluido en la renta, salvo que la ficha diga lo contrario. El costo y la disponibilidad se confirman al agendar la visita.',
   },
   {
     question: '¿Se puede vivir con roomies?',
