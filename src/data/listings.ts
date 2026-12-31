@@ -51,10 +51,6 @@ export type Listing = {
   nearbyPoints?: NearbyPoint[]
 }
 
-export const BUCARELI_PROMO_BADGE = 'Múdate en diciembre, paga hasta enero'
-export const BUCARELI_PROMO_DETAILS =
-  'Renta de diciembre en $0 pagando únicamente los depósitos al firmar. Aplica para mudanzas entre el 20 y el 30 de diciembre en contratos a 12 meses.'
-
 function gallery(
   slug: string,
   count: number,
@@ -280,8 +276,6 @@ const listingsSeed: Listing[] = [
     bathrooms: 2,
     areaLabel: '2 recámaras · 2 baños · 76 m² aprox.',
     price: 36488.07,
-    promoBadge: BUCARELI_PROMO_BADGE,
-    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
@@ -332,8 +326,6 @@ const listingsSeed: Listing[] = [
     bathrooms: 1,
     areaLabel: 'Loft · 1 baño · 38 m² aprox.',
     price: 19851.08,
-    promoBadge: BUCARELI_PROMO_BADGE,
-    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
@@ -379,8 +371,6 @@ const listingsSeed: Listing[] = [
     bathrooms: 1,
     areaLabel: '1 recámara · 1 baño · 47–51 m² aprox.',
     price: 23683.48,
-    promoBadge: BUCARELI_PROMO_BADGE,
-    promoDetails: BUCARELI_PROMO_DETAILS,
     petFriendly: true,
     parkingAvailable: true,
     parkingNote: 'Estacionamiento: $2,000 al mes.',
