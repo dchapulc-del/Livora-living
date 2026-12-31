@@ -72,6 +72,7 @@ function normalizeNearbyPoints(input: unknown, fallback: NearbyPoint[] = []): Ne
         name: String(point.name ?? '').trim(),
         lat: parseCoord(point.lat),
         lng: parseCoord(point.lng),
+        nameEn: String(point.nameEn ?? '').trim() || undefined,
       }
     })
     .filter((point) => point.name)
@@ -125,6 +126,7 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
             src,
             fallback: fallback || undefined,
             alt: image?.alt?.trim() || `${title}, fotografía ${index + 1}`,
+            altEn: image?.altEn?.trim() || undefined,
           }
         })
         .filter((image) => image.src)
@@ -181,7 +183,34 @@ export function normalizeProperty(input: Partial<CatalogProperty> & Partial<List
     lat,
     lng,
     nearbyPoints,
+    titleEn: input.titleEn?.trim() || undefined,
+    neighborhoodEn: input.neighborhoodEn?.trim() || undefined,
+    addressEn: input.addressEn?.trim() || undefined,
+    bedroomsLabelEn: input.bedroomsLabelEn?.trim() || undefined,
+    areaLabelEn: input.areaLabelEn?.trim() || undefined,
+    parkingNoteEn: input.parkingNoteEn?.trim() || undefined,
+    furnishedNoteEn: input.furnishedNoteEn?.trim() || undefined,
+    petNoteEn: input.petNoteEn?.trim() || undefined,
+    highlightsEn: normalizeStringList(input.highlightsEn),
+    amenitiesEn: normalizeStringList(input.amenitiesEn),
+    summaryEn: input.summaryEn?.trim() || undefined,
+    descriptionEn: normalizeStringList(input.descriptionEn, true),
+    minStayEn: input.minStayEn?.trim() || undefined,
+    requirementsEn: input.requirementsEn?.trim() || undefined,
+    promoBadgeEn: input.promoBadgeEn?.trim() || undefined,
+    promoDetailsEn: input.promoDetailsEn?.trim() || undefined,
   }
+}
+
+function normalizeStringList(input: unknown, paragraphs = false): string[] | undefined {
+  if (!Array.isArray(input) && typeof input !== 'string') return undefined
+  const values = Array.isArray(input)
+    ? input.map((item) => String(item).trim()).filter(Boolean)
+    : String(input)
+        .split(paragraphs ? /\n{2,}/ : /\n|,/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+  return values.length > 0 ? values : undefined
 }
 
 export function slugify(value: string): string {
@@ -287,7 +316,12 @@ export function uniqueSlug(base: string, existing: CatalogProperty[], currentSlu
 }
 
 export function publicListings(catalog: CatalogData): CatalogProperty[] {
-  return catalog.listings.filter((listing) => listing.status === 'available')
+  return catalog.listings.filter((listing) => listing.status === 'available' && !isRetiredPublicListing(listing))
+}
+
+function isRetiredPublicListing(listing: CatalogProperty): boolean {
+  const haystack = `${listing.zone} ${listing.title} ${listing.slug}`.toLowerCase()
+  return haystack.includes('toreo') || haystack.includes('los pinos') || haystack.includes('los-pinos')
 }
 
 export function emailAlertsConfigured(): boolean {

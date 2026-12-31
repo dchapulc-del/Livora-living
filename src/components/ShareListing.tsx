@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Listing } from '../data/listings'
+import { useLanguage } from '../i18n/useLanguage'
 import { trackWhatsappClick } from '../lib/analytics'
 
 type ShareListingProps = {
@@ -9,6 +10,7 @@ type ShareListingProps = {
 }
 
 export function ShareListing({ title, brandName, listing }: ShareListingProps) {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const url = typeof window === 'undefined' ? '' : window.location.href
   const text = `${title} en ${brandName}`
@@ -39,10 +41,10 @@ export function ShareListing({ title, brandName, listing }: ShareListingProps) {
     <div className="mt-4">
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => void shareNative()} className="border border-ink px-4 py-2.5 text-sm text-ink">
-          Compartir
+          {t('share')}
         </button>
         <button type="button" onClick={() => void copyLink()} className="border border-line px-4 py-2.5 text-sm text-ink">
-          {copied ? 'Enlace copiado' : 'Copiar enlace'}
+          {copied ? t('linkCopied') : t('copyLink')}
         </button>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}

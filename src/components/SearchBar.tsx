@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react'
 import { useSiteData } from '../context/useSiteData'
-import { budgetOptions, typeOptions } from '../data/content'
 import { zonesFromListings } from '../data/listings'
+import { useLanguage } from '../i18n/useLanguage'
 import { filterListings, type CatalogFilters } from '../lib/filters'
 
 type SearchBarProps = {
@@ -13,8 +13,24 @@ type SearchBarProps = {
 
 export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: SearchBarProps) {
   const { listings } = useSiteData()
+  const { t } = useLanguage()
   const matches = filterListings(filters, listings).length
   const zones = zonesFromListings(listings)
+  const typeOptions = [
+    { label: t('typeAny'), value: '' },
+    { label: t('typeLoft'), value: 'loft' },
+    { label: t('typeOne'), value: '1' },
+    { label: t('typeTwo'), value: '2' },
+  ]
+  const budgetOptions = [
+    { label: t('budgetAny'), value: '' },
+    { label: t('budget15'), value: '15000' },
+    { label: t('budget20'), value: '20000' },
+    { label: t('budget25'), value: '25000' },
+    { label: t('budget30'), value: '30000' },
+    { label: t('budget35'), value: '35000' },
+    { label: t('budgetOver'), value: '35000+' },
+  ]
   const isHero = tone === 'hero'
   const optionClass = isHero ? 'bg-[#141414] text-white' : 'bg-[#fbfbf9] text-[#111111]'
   const fieldClass = isHero
@@ -48,14 +64,14 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
           }`}
         >
           <label className={segmentClass}>
-            <span className={labelClass}>Colonia/Zona</span>
+            <span className={labelClass}>{t('zoneLabel')}</span>
             <select
               className={fieldClass}
               value={filters.zona}
               onChange={(event) => onChange({ ...filters, zona: event.target.value })}
             >
               <option className={optionClass} value="">
-                Todas las zonas
+                {t('allZones')}
               </option>
               {zones
                 .filter((zone) => zone !== 'Todas')
@@ -68,7 +84,7 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
             <Chevron tone={tone} />
           </label>
           <label className={segmentClass}>
-            <span className={labelClass}>Recámaras</span>
+            <span className={labelClass}>{t('bedroomsLabel')}</span>
             <select
               className={fieldClass}
               value={filters.tipo}
@@ -84,7 +100,7 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
           </label>
           {isHero ? null : (
             <label className={segmentClass}>
-              <span className={labelClass}>Presupuesto</span>
+              <span className={labelClass}>{t('budgetLabel')}</span>
               <select
                 className={fieldClass}
                 value={filters.max}
@@ -109,7 +125,7 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
               }
             >
               <Search aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-              Buscar
+              {t('searchAction')}
             </button>
           </div>
         </div>
@@ -119,25 +135,25 @@ export function SearchBar({ filters, onChange, onSubmit, tone = 'plain' }: Searc
         <div className="flex flex-wrap gap-2">
           <Toggle
             tone={tone}
-            label="Pet friendly"
+            label={t('petFriendly')}
             active={filters.mascotas}
             onClick={() => onChange({ ...filters, mascotas: !filters.mascotas })}
           />
           <Toggle
             tone={tone}
-            label="Estacionamiento"
+            label={t('parking')}
             active={filters.estacionamiento}
             onClick={() => onChange({ ...filters, estacionamiento: !filters.estacionamiento })}
           />
           <Toggle
             tone={tone}
-            label="Mantenimiento incluido"
+            label={t('maintenanceIncluded')}
             active={filters.mantenimiento}
             onClick={() => onChange({ ...filters, mantenimiento: !filters.mantenimiento })}
           />
         </div>
         <p className={`text-sm ${isHero ? 'text-white/80' : 'text-muted'}`}>
-          {matches} {matches === 1 ? 'hogar disponible' : 'hogares disponibles'}
+          {matches} {matches === 1 ? t('homesAvailableOne') : t('homesAvailableMany')}
         </p>
       </div>
     </form>

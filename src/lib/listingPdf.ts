@@ -226,12 +226,14 @@ function wrapWithFont(
   return wrapText(doc, text, width)
 }
 
-function listingPageUrl(slug: string): string {
-  if (typeof window === 'undefined') return `/hogares/${slug}`
-  return `${window.location.origin}/hogares/${slug}`
+function listingPageUrl(slug: string, locale: 'es' | 'en' = 'es'): string {
+  const path = locale === 'en' ? `/en/hogares/${slug}` : `/hogares/${slug}`
+  if (typeof window === 'undefined') return path
+  return `${window.location.origin}${path}`
 }
 
-function bathroomsLabel(count: number): string {
+function bathroomsLabel(count: number, locale: 'es' | 'en' = 'es'): string {
+  if (locale === 'en') return count === 1 ? '1 bathroom' : `${count} bathrooms`
   if (count === 1) return '1 baño'
   return `${count} baños`
 }
@@ -317,12 +319,48 @@ export function listingPdfFilename(slug: string): string {
   return `ficha-${clean || 'hogar'}.pdf`
 }
 
-export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig): Promise<jsPDF> {
+export async function buildListingPdf(
+  listing: Listing,
+  siteConfig: SiteConfig,
+  locale: 'es' | 'en' = 'es',
+): Promise<jsPDF> {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   const accent = normalizeHex(siteConfig.accentColor, INK)
   const stone = normalizeHex(siteConfig.darkColor, STONE)
-  const pageUrl = listingPageUrl(listing.slug)
-  const tagline = siteConfig.heroSubtitle.trim() || siteConfig.heroHeadline.trim()
+  const pageUrl = listingPageUrl(listing.slug, locale)
+  const tagline =
+    locale === 'en'
+      ? siteConfig.heroSubtitleEn.trim() || siteConfig.heroHeadlineEn.trim() || siteConfig.heroSubtitle.trim()
+      : siteConfig.heroSubtitle.trim() || siteConfig.heroHeadline.trim()
+  const copy = locale === 'en'
+    ? {
+        photoMissing: 'Photo unavailable',
+        perMonth: '/ month',
+        promo: 'PROMOTION',
+        promoFallback: 'Current promotion',
+        description: 'Description',
+        amenities: 'Amenities',
+        conditions: 'Terms',
+        maintenance: 'Maintenance included in the rent.',
+        minStay: 'Minimum stay',
+        requirement: 'Requirement',
+        ctaTitle: 'Book an in-person visit',
+        ctaBody: `See ${listing.title} before you sign. Write to us to confirm a time and tour the apartment.`,
+      }
+    : {
+        photoMissing: 'Fotografía no disponible',
+        perMonth: '/ mes',
+        promo: 'PROMOCIÓN',
+        promoFallback: 'Promoción vigente',
+        description: 'Descripción',
+        amenities: 'Amenidades',
+        conditions: 'Condiciones',
+        maintenance: 'Mantenimiento incluido en la renta.',
+        minStay: 'Estancia mínima',
+        requirement: 'Requisito',
+        ctaTitle: 'Agenda una visita presencial',
+        ctaBody: `Conoce ${listing.title} antes de firmar. Escríbenos para confirmar horario y recorrer el departamento.`,
+      }
 
   const gallerySources = listing.images.slice(1, 5)
   const [logo, mainPhoto, ...galleryPhotos] = await Promise.all([
@@ -370,7 +408,7 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   if (mainPhoto) {
     await drawCoverImage(doc, mainPhoto, MARGIN, y, CONTENT_WIDTH, heroHeight)
   } else {
-    drawPhotoFallback(doc, MARGIN, y, CONTENT_WIDTH, heroHeight, 'Fotografía no disponible')
+    drawPhotoFallback(doc, MARGIN, y, CONTENT_WIDTH, heroHeight, copy.photoMissing)
   }
   y += heroHeight + 3.5
 
@@ -417,14 +455,14 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   setText(doc, accent)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
-  doc.text(`${formatPrice(listing.price)} / mes`, MARGIN, y)
+  doc.text(`${formatPrice(listing.price, locale)} ${copy.perMonth}`, MARGIN, y)
   y += 8
 
   const facts = [
     listing.bedroomsLabel,
-    bathroomsLabel(listing.bathrooms),
+    bathroomsLabel(listing.bathrooms, locale),
     areaLabel(listing),
-    availabilityLabel(listing.availableFrom),
+    availabilityLabel(listing.availableFrom, locale),
   ].filter(Boolean)
 
   const chipGap = 2.5
@@ -445,7 +483,7 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   y += chipHeight + 8
 
   if (listing.promoBadge?.trim() || listing.promoDetails?.trim()) {
-    const promoTitle = listing.promoBadge?.trim() || 'Promoción vigente'
+    const promoTitle = listing.promoBadge?.trim() || copy.promoFallback
     const promoBody = listing.promoDetails?.trim() || ''
     const promoLines = promoBody ? wrapWithFont(doc, promoBody, CONTENT_WIDTH - 10, 'normal', 8).slice(0, 3) : []
     const boxHeight = 11 + (promoLines.length ? promoLines.length * 4.2 + 1 : 0)
@@ -456,7 +494,7 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
     setText(doc, MUTED)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7)
-    doc.text('PROMOCIÓN', MARGIN + 5, y + 4.4)
+    doc.text(copy.promo, MARGIN + 5, y + 4.4)
     setText(doc, INK)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
@@ -505,7 +543,7 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
 
   if (descriptionLines.length) {
     if (y + 16 + descriptionLines.length * 4.3 > pageLimit) startContinuationPage()
-    drawSectionTitle('Descripción')
+    drawSectionTitle(copy.description)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(9)
     setText(doc, MUTED)
@@ -516,7 +554,7 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   if (amenities.length > 0) {
     const amenitiesHeight = 16 + Math.ceil(Math.min(amenities.length, 12) / 2) * 5
     if (y + amenitiesHeight > pageLimit) startContinuationPage()
-    drawSectionTitle('Amenidades')
+    drawSectionTitle(copy.amenities)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(9)
     setText(doc, MUTED)
@@ -536,17 +574,17 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   }
 
   const details = [
-    listing.maintenanceIncluded ? 'Mantenimiento incluido en la renta.' : '',
-    `Estancia mínima: ${listing.minStay?.trim() || '12 meses'}.`,
+    listing.maintenanceIncluded ? copy.maintenance : '',
+    `${copy.minStay}: ${listing.minStay?.trim() || (locale === 'en' ? '12 months' : '12 meses')}.`,
     listing.parkingNote.trim(),
     listing.petNote.trim(),
     listing.furnishedNote.trim(),
-    listing.requirements?.trim() ? `Requisito: ${listing.requirements.trim()}` : '',
+    listing.requirements?.trim() ? `${copy.requirement}: ${listing.requirements.trim()}` : '',
   ].filter(Boolean)
 
   if (details.length > 0) {
     if (y + 28 > ctaTop) startContinuationPage()
-    drawSectionTitle('Condiciones')
+    drawSectionTitle(copy.conditions)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8.5)
     setText(doc, MUTED)
@@ -566,12 +604,12 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   setText(doc, ctaText)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(12)
-  doc.text('Agenda una visita presencial', MARGIN + 6, ctaTop + 8)
+  doc.text(copy.ctaTitle, MARGIN + 6, ctaTop + 8)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8.5)
   const ctaBody = wrapWithFont(
     doc,
-    `Conoce ${listing.title} antes de firmar. Escríbenos para confirmar horario y recorrer el departamento.`,
+    copy.ctaBody,
     CONTENT_WIDTH - 12,
     'normal',
     8.5,
@@ -587,8 +625,12 @@ export async function buildListingPdf(listing: Listing, siteConfig: SiteConfig):
   return doc
 }
 
-export async function downloadListingPdf(listing: Listing, siteConfig: SiteConfig): Promise<void> {
-  const doc = await buildListingPdf(listing, siteConfig)
+export async function downloadListingPdf(
+  listing: Listing,
+  siteConfig: SiteConfig,
+  locale: 'es' | 'en' = 'es',
+): Promise<void> {
+  const doc = await buildListingPdf(listing, siteConfig, locale)
   const filename = listingPdfFilename(listing.slug)
   const blob = doc.output('blob')
   const url = URL.createObjectURL(blob)

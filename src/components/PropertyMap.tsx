@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { NearbyPoint } from '../data/listings'
+import { useLanguage } from '../i18n/useLanguage'
 import { escapeHtml } from '../lib/safeUrl'
 import 'leaflet/dist/leaflet.css'
 
@@ -20,6 +21,7 @@ export function PropertyMap({
   nearbyPoints = [],
   className = '',
 }: PropertyMapProps) {
+  const { t } = useLanguage()
   const containerRef = useRef<HTMLDivElement | null>(null)
   const hasCoords = typeof lat === 'number' && typeof lng === 'number'
   const nearbyKey = JSON.stringify(nearbyPoints)
@@ -90,8 +92,8 @@ export function PropertyMap({
   if (!hasCoords) {
     return (
       <section className={`border border-line bg-white px-5 py-5 ${className}`.trim()}>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
-        <h2 className="mt-2 font-display text-2xl text-ink">Cómo llegar</h2>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{t('location')}</p>
+        <h2 className="mt-2 font-display text-2xl text-ink">{t('howToGetThere')}</h2>
         <p className="mt-2 text-sm leading-7 text-muted">{address}</p>
       </section>
     )
@@ -103,8 +105,8 @@ export function PropertyMap({
     <section className={className}>
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Ubicación</p>
-          <h2 className="mt-2 font-display text-2xl text-ink">Mapa y puntos cercanos</h2>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">{t('location')}</p>
+          <h2 className="mt-2 font-display text-2xl text-ink">{t('mapTitle')}</h2>
           <p className="mt-1.5 text-sm text-muted">{address}</p>
         </div>
         <a
@@ -113,7 +115,7 @@ export function PropertyMap({
           rel="noreferrer"
           className="inline-flex border border-ink px-4 py-2.5 text-sm text-ink"
         >
-          Abrir en Google Maps
+          {t('openMaps')}
         </a>
       </div>
       <div ref={containerRef} className="mt-4 h-[280px] w-full border border-line bg-stone sm:h-[320px] lg:h-[340px]" />

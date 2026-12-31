@@ -13,6 +13,7 @@ export type PageMeta = {
   canonicalPath: string
   image: string
   siteName: string
+  locale: 'es' | 'en'
   robots?: string
   jsonLd?: unknown
 }
@@ -43,6 +44,24 @@ export function normalizePath(pathname: string): string {
   const clean = pathname.split('?')[0]?.split('#')[0] || '/'
   if (clean.length > 1 && clean.endsWith('/')) return clean.slice(0, -1)
   return clean || '/'
+}
+
+export function localeFromPath(pathname: string): 'es' | 'en' {
+  const path = normalizePath(pathname)
+  return path === '/en' || path.startsWith('/en/') ? 'en' : 'es'
+}
+
+export function stripLocalePath(pathname: string): string {
+  const path = normalizePath(pathname)
+  if (path === '/en') return '/'
+  if (path.startsWith('/en/')) return path.slice(3) || '/'
+  return path
+}
+
+function localizedPath(pathname: string, locale: 'es' | 'en'): string {
+  const bare = stripLocalePath(pathname)
+  if (locale === 'en') return bare === '/' ? '/en' : `/en${bare}`
+  return bare
 }
 
 export function requestPath(req: VercelRequest): string {
@@ -86,13 +105,18 @@ function listingImage(listing: CatalogProperty | undefined, origin: string): str
   return absoluteUrl(origin, cover)
 }
 
-function listingJsonLd(listing: CatalogProperty, origin: string, image: string) {
-  const url = `${origin}/hogares/${listing.slug}`
+function listingJsonLd(listing: CatalogProperty, origin: string, image: string, locale: 'es' | 'en') {
+  const url = `${origin}${localizedPath(`/hogares/${listing.slug}`, locale)}`
+  const name = locale === 'en' ? listing.titleEn || listing.title : listing.title
+  const description =
+    locale === 'en'
+      ? listing.summaryEn || listing.descriptionEn?.[0] || listing.summary || listing.description[0] || name
+      : listing.summary || listing.description[0] || listing.title
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': ['Apartment', 'RealEstateListing'],
-    name: listing.title,
-    description: listing.summary || listing.description[0] || listing.title,
+    name,
+    description,
     url,
     image,
     address: {
@@ -129,29 +153,37 @@ export async function resolvePageMeta(pathname: string, origin: string): Promise
   const catalog = await readCatalog()
   const site: SiteConfig = catalog.siteConfig ?? defaultSiteConfig
   const listings = publicListings(catalog)
-  const path = normalizePath(pathname)
+  const locale = localeFromPath(pathname)
+  const path = stripLocalePath(pathname)
   const hero = absoluteUrl(origin, heroImage(site))
   const brand = site.brandName || defaultSiteConfig.brandName
+  const english = locale === 'en'
+  const headline = english ? site.heroHeadlineEn || site.heroHeadline : site.heroHeadline
+  const subtitle = english ? site.heroSubtitleEn || site.heroSubtitle : site.heroSubtitle
 
   if (path === '/') {
     return {
       status: 200,
-      title: `${brand} | ${site.heroHeadline}`,
-      description: `${brand}: ${site.heroSubtitle}`,
-      canonicalPath: '/',
+      title: `${brand} | ${headline}`,
+      description: `${brand}: ${subtitle}`,
+      canonicalPath: localizedPath('/', locale),
       image: hero,
       siteName: brand,
+      locale,
     }
   }
 
   if (path === '/hogares') {
     return {
       status: 200,
-      title: `Hogares en renta | ${brand}`,
-      description: `Catálogo de departamentos en renta en Ciudad de México con ${brand}. Visitas presenciales y contrato estándar de 12 meses.`,
-      canonicalPath: '/hogares',
+      title: english ? `Homes for rent | ${brand}` : `Hogares en renta | ${brand}`,
+      description: english
+        ? `Catalog of apartments for rent in Mexico City with ${brand}. Accompanied visits, WhatsApp support, and a standard 12-month lease.`
+        : `Catálogo de departamentos en renta en Ciudad de México con ${brand}. Visitas acompañadas y contrato estándar de 12 meses.`,
+      canonicalPath: localizedPath('/hogares', locale),
       image: listingImage(listings[0], origin) || hero,
       siteName: brand,
+      locale,
     }
   }
 
@@ -161,57 +193,76 @@ export async function resolvePageMeta(pathname: string, origin: string): Promise
     if (!listing) {
       return {
         status: 404,
-        title: `Hogar no encontrado | ${brand}`,
-        description: `No encontramos ese departamento en el catálogo de ${brand}.`,
-        canonicalPath: path,
+        title: english ? `Home not found | ${brand}` : `Hogar no encontrado | ${brand}`,
+        description: english
+          ? `We could not find that apartment in the ${brand} catalog.`
+          : `No encontramos ese departamento en el catálogo de ${brand}.`,
+        canonicalPath: localizedPath(path, locale),
         image: hero,
         siteName: brand,
+        locale,
         robots: 'noindex, nofollow',
       }
     }
 
     const image = listingImage(listing, origin)
+    const title = english ? listing.titleEn || listing.title : listing.title
+    const summary = english ? listing.summaryEn || listing.summary : listing.summary
     return {
       status: 200,
-      title: `${listing.title} | ${brand}`,
-      description: listing.summary || `${listing.title} en ${listing.neighborhood}, Ciudad de México.`,
-      canonicalPath: `/hogares/${listing.slug}`,
+      title: `${title} | ${brand}`,
+      description:
+        summary ||
+        (english
+          ? `${title} in ${listing.neighborhoodEn || listing.neighborhood}, Mexico City.`
+          : `${listing.title} en ${listing.neighborhood}, Ciudad de México.`),
+      canonicalPath: localizedPath(`/hogares/${listing.slug}`, locale),
       image,
       siteName: brand,
-      jsonLd: listingJsonLd(listing, origin, image),
+      locale,
+      jsonLd: listingJsonLd(listing, origin, image, locale),
     }
   }
 
   if (path === '/agendar') {
     return {
       status: 200,
-      title: `Agendar visita | ${brand}`,
-      description: `Agenda una visita presencial con ${brand}. Te confirmamos horario por WhatsApp o correo.`,
-      canonicalPath: '/agendar',
+      title: english ? `Book a visit | ${brand}` : `Agendar visita | ${brand}`,
+      description: english
+        ? `Book an in-person visit with ${brand}. We confirm the time on WhatsApp or email.`
+        : `Agenda una visita presencial con ${brand}. Te confirmamos horario por WhatsApp o correo.`,
+      canonicalPath: localizedPath('/agendar', locale),
       image: hero,
       siteName: brand,
+      locale,
     }
   }
 
   if (path === '/aviso-de-privacidad') {
     return {
       status: 200,
-      title: `Aviso de privacidad | ${brand}`,
-      description: `Aviso de privacidad de ${brand} sobre el uso de datos personales para agendar visitas y dar seguimiento de renta.`,
-      canonicalPath: '/aviso-de-privacidad',
+      title: english ? `Privacy notice | ${brand}` : `Aviso de privacidad | ${brand}`,
+      description: english
+        ? `Privacy notice for ${brand} on the use of personal data to book visits and follow up on rentals.`
+        : `Aviso de privacidad de ${brand} sobre el uso de datos personales para agendar visitas y dar seguimiento de renta.`,
+      canonicalPath: localizedPath('/aviso-de-privacidad', locale),
       image: hero,
       siteName: brand,
+      locale,
     }
   }
 
   if (path === '/terminos') {
     return {
       status: 200,
-      title: `Términos y condiciones | ${brand}`,
-      description: `Términos y condiciones de uso del sitio de ${brand}: disponibilidad, precios, promociones y requisitos de arrendamiento.`,
-      canonicalPath: '/terminos',
+      title: english ? `Terms and conditions | ${brand}` : `Términos y condiciones | ${brand}`,
+      description: english
+        ? `Terms of use for the ${brand} site: availability, prices, promotions, and lease requirements.`
+        : `Términos y condiciones de uso del sitio de ${brand}: disponibilidad, precios, promociones y requisitos de arrendamiento.`,
+      canonicalPath: localizedPath('/terminos', locale),
       image: hero,
       siteName: brand,
+      locale,
     }
   }
 
@@ -223,25 +274,35 @@ export async function resolvePageMeta(pathname: string, origin: string): Promise
       canonicalPath: '/admin',
       image: hero,
       siteName: brand,
+      locale: 'es',
       robots: 'noindex, nofollow',
     }
   }
 
   return {
     status: 404,
-    title: `Página no encontrada | ${brand}`,
-    description: `Esta página no existe en ${brand}.`,
-    canonicalPath: path,
+    title: english ? `Page not found | ${brand}` : `Página no encontrada | ${brand}`,
+    description: english ? `This page does not exist on ${brand}.` : `Esta página no existe en ${brand}.`,
+    canonicalPath: localizedPath(path, locale),
     image: hero,
     siteName: brand,
+    locale,
     robots: 'noindex, nofollow',
   }
 }
 
 export function injectMeta(html: string, meta: PageMeta, origin: string): string {
   const canonical = `${origin}${meta.canonicalPath === '/' ? '/' : meta.canonicalPath}`
+  const barePath = stripLocalePath(meta.canonicalPath)
+  const esUrl = `${origin}${barePath === '/' ? '/' : barePath}`
+  const enUrl = `${origin}${barePath === '/' ? '/en' : `/en${barePath}`}`
   const tags = [
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `<link rel="alternate" hreflang="es-MX" href="${escapeHtml(esUrl)}" />`,
+    `<link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(esUrl)}" />`,
+    `<meta property="og:locale" content="${meta.locale === 'en' ? 'en_US' : 'es_MX'}" />`,
+    `<meta property="og:locale:alternate" content="${meta.locale === 'en' ? 'es_MX' : 'en_US'}" />`,
     meta.robots ? `<meta name="robots" content="${escapeHtml(meta.robots)}" />` : '',
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escapeHtml(meta.siteName)}" />`,
@@ -260,7 +321,8 @@ export function injectMeta(html: string, meta: PageMeta, origin: string): string
     .filter(Boolean)
     .join('\n    ')
 
-  let next = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`)
+  let next = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${meta.locale === 'en' ? 'en' : 'es-MX'}"`)
+  next = next.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`)
   if (/<meta\s+name="description"[\s\S]*?>/i.test(next)) {
     next = next.replace(
       /<meta\s+name="description"[\s\S]*?>/i,
@@ -304,15 +366,24 @@ export async function buildSitemapXml(origin: string): Promise<string> {
   const listings = publicListings(catalog)
   const paths = ['/', '/hogares', '/agendar', '/aviso-de-privacidad', '/terminos', ...listings.map((listing) => `/hogares/${listing.slug}`)]
   const urls = paths
-    .map(
-      (item) => `  <url>
-    <loc>${escapeHtml(`${origin}${item === '/' ? '/' : item}`)}</loc>
+    .flatMap((item) => {
+      const esPath = item === '/' ? '/' : item
+      const enPath = item === '/' ? '/en' : `/en${item}`
+      const esUrl = `${origin}${esPath}`
+      const enUrl = `${origin}${enPath}`
+      return [esPath, enPath].map(
+        (path) => `  <url>
+    <loc>${escapeHtml(`${origin}${path}`)}</loc>
+    <xhtml:link rel="alternate" hreflang="es-MX" href="${escapeHtml(esUrl)}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(esUrl)}" />
   </url>`,
-    )
+      )
+    })
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>
 `
