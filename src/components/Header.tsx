@@ -46,7 +46,7 @@ export function Header() {
         <LocaleLink
           to="/"
           onClick={closeMenu}
-          className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
+          className="shrink-0 whitespace-nowrap font-display text-[1.2rem] leading-none tracking-tight sm:text-[1.55rem] lg:text-[1.7rem]"
         >
           <BrandLogo imageClassName={`h-8 w-auto max-w-[180px] object-contain ${overlay ? 'brightness-0 invert' : ''}`} />
         </LocaleLink>
@@ -95,7 +95,7 @@ export function Header() {
           <LocaleLink
             to="/hogares"
             onClick={closeMenu}
-            className={`px-3 py-2 text-sm ${overlay ? 'bg-white text-ink' : 'bg-ink text-paper'}`}
+            className={`hidden px-3 py-2 text-sm sm:inline-flex ${overlay ? 'bg-white text-ink' : 'bg-ink text-paper'}`}
           >
             {t('viewHomes')}
           </LocaleLink>
@@ -118,6 +118,9 @@ export function Header() {
                 {item.label}
               </a>
             ))}
+            <LocaleLink to="/hogares" className="text-base" onClick={closeMenu}>
+              {t('viewHomes')}
+            </LocaleLink>
             <LocaleLink to="/agendar" className="text-base" onClick={closeMenu}>
               {t('scheduleVisit')}
             </LocaleLink>
