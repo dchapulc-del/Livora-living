@@ -1,0 +1,1384 @@
+{
+ "listings": [
+  {
+   "slug": "toreo-2-habitaciones",
+   "title": "Toreo – 2 Habitaciones",
+   "zone": "Toreo",
+   "neighborhood": "Lomas de Sotelo",
+   "address": "Lomas de Sotelo, a unos pasos de Plaza Toreo",
+   "unitType": "2",
+   "bedroomsLabel": "2 recámaras",
+   "bedrooms": 2,
+   "bathrooms": 2,
+   "areaLabel": "2 recámaras · 2 baños",
+   "price": 30000,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento disponible por $1,500 al mes.",
+   "maintenanceIncluded": false,
+   "furnishedNote": "El espacio se entrega listo para habitar, con sala y comedor amueblados.",
+   "petNote": "Pet friendly, con pet zone en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Pet friendly"
+   ],
+   "amenities": [
+    "Alberca climatizada",
+    "Gimnasio 24/7",
+    "Coworking",
+    "Game room",
+    "Roof garden y asadores",
+    "Sala de eventos",
+    "Pet zone",
+    "Estacionamiento para bicicletas",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Departamento de dos recámaras en Lomas de Sotelo, con vista abierta y amenidades de torre.",
+   "description": [
+    "Ubicado en Lomas de Sotelo, a tan solo pasos de Plaza Comercial Toreo, este departamento te deja en una de las zonas más dinámicas del poniente. El acceso a Periférico y a las vías principales mantiene la ciudad a la mano.",
+    "La unidad de 2 recámaras y 2 baños se renta con contrato estándar de 12 meses; un plazo menor solo aplica si el propietario lo autoriza. Puedes visitar el departamento antes de firmar.",
+    "El desarrollo ofrece alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos, pet zone y estacionamiento para bicicletas. El cajón de estacionamiento está disponible por $1,500 al mes.",
+    "Agua, luz y gas se pagan según consumo. El internet se contrata con el proveedor autorizado del edificio."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/toreo-2-habitaciones/01.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 1"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/02.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 2"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/03.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 3"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/04.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 4"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/05.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 5"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/06.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 6"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/07.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 7"
+    },
+    {
+     "src": "/images/listings/toreo-2-habitaciones/08.jpg",
+     "alt": "Toreo – 2 Habitaciones, fotografía 8"
+    }
+   ],
+   "featured": true,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": true,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.4544,
+   "lng": -99.2191,
+   "nearbyPoints": [
+    {
+     "name": "Metro Cuatro Caminos / Toreo (Línea 2)",
+     "lat": 19.459592,
+     "lng": -99.215899
+    },
+    {
+     "name": "Toreo Parque Central",
+     "lat": 19.453979,
+     "lng": -99.219054
+    },
+    {
+     "name": "Periférico Blvd. Manuel Ávila Camacho",
+     "lat": 19.454722,
+     "lng": -99.219123
+    }
+   ]
+  },
+  {
+   "slug": "toreo-loft",
+   "title": "Toreo – Loft",
+   "zone": "Toreo",
+   "neighborhood": "Lomas de Sotelo",
+   "address": "Lomas de Sotelo, a unos pasos de Plaza Toreo",
+   "unitType": "loft",
+   "bedroomsLabel": "Loft",
+   "bedrooms": 0,
+   "bathrooms": 1,
+   "areaLabel": "Loft · 1 baño",
+   "price": 15000,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento disponible por $1,500 al mes.",
+   "maintenanceIncluded": false,
+   "furnishedNote": "Loft amueblado, con sala, comedor y área de descanso integrados.",
+   "petNote": "Pet friendly, con pet zone en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Pet friendly"
+   ],
+   "amenities": [
+    "Alberca climatizada",
+    "Gimnasio 24/7",
+    "Coworking",
+    "Game room",
+    "Roof garden y asadores",
+    "Sala de eventos",
+    "Pet zone",
+    "Estacionamiento para bicicletas",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Loft luminoso en Toreo, pensado para quien busca un espacio compacto y bien resuelto.",
+   "description": [
+    "Este loft está en Lomas de Sotelo, a unos pasos de Plaza Comercial Toreo, con salida rápida a Periférico y al resto de la ciudad.",
+    "Se renta con contrato estándar de 12 meses. Si necesitas un plazo más corto, lo revisamos con el propietario. Las visitas presenciales están disponibles antes de firmar.",
+    "El edificio suma alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos y pet zone. El estacionamiento se puede contratar por $1,500 al mes.",
+    "Los servicios de agua, luz y gas se pagan según consumo. El internet se contrata con el proveedor autorizado."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/toreo-loft/01.jpg",
+     "alt": "Toreo – Loft, fotografía 1"
+    },
+    {
+     "src": "/images/listings/toreo-loft/02.jpg",
+     "alt": "Toreo – Loft, fotografía 2"
+    },
+    {
+     "src": "/images/listings/toreo-loft/03.jpg",
+     "alt": "Toreo – Loft, fotografía 3"
+    },
+    {
+     "src": "/images/listings/toreo-loft/04.jpg",
+     "alt": "Toreo – Loft, fotografía 4"
+    },
+    {
+     "src": "/images/listings/toreo-loft/05.jpg",
+     "alt": "Toreo – Loft, fotografía 5"
+    },
+    {
+     "src": "/images/listings/toreo-loft/06.jpg",
+     "alt": "Toreo – Loft, fotografía 6"
+    },
+    {
+     "src": "/images/listings/toreo-loft/07.jpg",
+     "alt": "Toreo – Loft, fotografía 7"
+    },
+    {
+     "src": "/images/listings/toreo-loft/08.jpg",
+     "alt": "Toreo – Loft, fotografía 8"
+    }
+   ],
+   "featured": false,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": true,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.4544,
+   "lng": -99.2191,
+   "nearbyPoints": [
+    {
+     "name": "Metro Cuatro Caminos / Toreo (Línea 2)",
+     "lat": 19.459592,
+     "lng": -99.215899
+    },
+    {
+     "name": "Toreo Parque Central",
+     "lat": 19.453979,
+     "lng": -99.219054
+    },
+    {
+     "name": "Periférico Blvd. Manuel Ávila Camacho",
+     "lat": 19.454722,
+     "lng": -99.219123
+    }
+   ]
+  },
+  {
+   "slug": "toreo-1-hab",
+   "title": "Toreo – 1 Hab",
+   "zone": "Toreo",
+   "neighborhood": "Lomas de Sotelo",
+   "address": "Lomas de Sotelo, a unos pasos de Plaza Toreo",
+   "unitType": "1",
+   "bedroomsLabel": "1 recámara",
+   "bedrooms": 1,
+   "bathrooms": 1,
+   "areaLabel": "1 recámara · 1 baño",
+   "price": 17900,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento disponible por $1,500 al mes.",
+   "maintenanceIncluded": false,
+   "furnishedNote": "Departamento amueblado, con sala y área de trabajo junto a la ventana.",
+   "petNote": "Pet friendly, con pet zone en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Pet friendly"
+   ],
+   "amenities": [
+    "Alberca climatizada",
+    "Gimnasio 24/7",
+    "Coworking",
+    "Game room",
+    "Roof garden y asadores",
+    "Sala de eventos",
+    "Pet zone",
+    "Estacionamiento para bicicletas",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Una recámara en Toreo, con luz natural y amenidades completas de torre.",
+   "description": [
+    "Departamento de 1 recámara y 1 baño en Lomas de Sotelo, junto a Plaza Comercial Toreo. La ubicación conecta con Periférico y con el resto de la zona metropolitana.",
+    "El plazo estándar es de un año; una estancia más corta queda sujeta a lo que acepte el propietario. Puedes recorrer el departamento en persona antes de firmar.",
+    "Como residente tienes acceso a alberca climatizada, gimnasio 24/7, coworking, game room, roof garden con asadores, sala de eventos y pet zone. El cajón de estacionamiento cuesta $1,500 al mes.",
+    "Agua, luz y gas se cobran según consumo. El internet se contrata con el proveedor autorizado del desarrollo."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/toreo-1-hab/01.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 1"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/02.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 2"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/03.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 3"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/04.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 4"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/05.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 5"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/06.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 6"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/07.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 7"
+    },
+    {
+     "src": "/images/listings/toreo-1-hab/08.jpg",
+     "alt": "Toreo – 1 Hab, fotografía 8"
+    }
+   ],
+   "featured": false,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": true,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.4544,
+   "lng": -99.2191,
+   "nearbyPoints": [
+    {
+     "name": "Metro Cuatro Caminos / Toreo (Línea 2)",
+     "lat": 19.459592,
+     "lng": -99.215899
+    },
+    {
+     "name": "Toreo Parque Central",
+     "lat": 19.453979,
+     "lng": -99.219054
+    },
+    {
+     "name": "Periférico Blvd. Manuel Ávila Camacho",
+     "lat": 19.454722,
+     "lng": -99.219123
+    }
+   ]
+  },
+  {
+   "slug": "bucareli-2-habitaciones",
+   "title": "Bucareli – 2 Habitaciones",
+   "zone": "Bucareli",
+   "neighborhood": "Juárez",
+   "address": "Bucareli 35, colonia Juárez",
+   "unitType": "2",
+   "bedroomsLabel": "2 recámaras",
+   "bedrooms": 2,
+   "bathrooms": 2,
+   "areaLabel": "2 recámaras · 2 baños · 76 m² aprox.",
+   "price": 36488.07,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento: $2,000 al mes.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Cocina integral, refrigerador, lavadora y secadora. El mobiliario se puede agregar por un 20% adicional sobre la renta.",
+   "petNote": "Pet friendly. Depósito por mascota: $3,000.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Terraza y asador",
+    "Roof garden",
+    "Mantenimiento en sitio",
+    "Seguridad 24 horas",
+    "Elevador",
+    "Espacio pet friendly",
+    "Cocina integral",
+    "Lavadora y secadora"
+   ],
+   "summary": "Dos recámaras en Bucareli 35, a minutos de Reforma, con edificio nuevo y amenidades contemporáneas.",
+   "description": [
+    "Ven a conocer Bucareli 35, en la colonia Juárez, a minutos de Paseo de la Reforma, el Monumento a la Revolución y Avenida Insurgentes. Es un edificio nuevo, bien conectado y con amenidades actuales.",
+    "El departamento de 2 recámaras y 2 baños mide alrededor de 76 m². Incluye cocina integral, refrigerador, lavadora y secadora. Si lo prefieres amueblado, el mobiliario tiene un costo adicional del 20% sobre la renta.",
+    "El proceso es una verificación clara y el depósito correspondiente. El contrato estándar es de 12 meses. Hay tours disponibles antes de firmar.",
+    "El estacionamiento cuesta $2,000 al mes. Si vienes con mascota, el depósito pet friendly es de $3,000. Los servicios se pagan por consumo; el resto de lo incluido en el edificio forma parte de la estancia."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/01.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 1"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/02.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 2"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/03.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 3"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/04.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 4"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/05.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 5"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/06.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 6"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/07.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 7"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/08.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 8"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/09.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 9"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/10.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 10"
+    },
+    {
+     "src": "/images/listings/bucareli-2-habitaciones/11.jpg",
+     "alt": "Bucareli – 2 Habitaciones, fotografía 11"
+    }
+   ],
+   "featured": true,
+   "status": "available",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": 76,
+   "availableFrom": "Inmediata",
+   "lat": 19.433252,
+   "lng": -99.150835,
+   "nearbyPoints": [
+    {
+     "name": "Metro Juárez (Línea 3)",
+     "lat": 19.433167,
+     "lng": -99.147792
+    },
+    {
+     "name": "Metro Hidalgo (Líneas 2 y 3)",
+     "lat": 19.437295,
+     "lng": -99.147105
+    },
+    {
+     "name": "Metro Revolución (Línea 2)",
+     "lat": 19.4392,
+     "lng": -99.154347
+    },
+    {
+     "name": "Monumento a la Revolución",
+     "lat": 19.436179,
+     "lng": -99.154629
+    },
+    {
+     "name": "Alameda Central",
+     "lat": 19.435556,
+     "lng": -99.143889
+    }
+   ]
+  },
+  {
+   "slug": "bucareli-loft",
+   "title": "Bucareli – Loft",
+   "zone": "Bucareli",
+   "neighborhood": "Juárez",
+   "address": "Bucareli 35, colonia Juárez",
+   "unitType": "loft",
+   "bedroomsLabel": "Loft",
+   "bedrooms": 0,
+   "bathrooms": 1,
+   "areaLabel": "Loft · 1 baño · 38 m² aprox.",
+   "price": 19851.08,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento: $2,000 al mes.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Cocina integral y refrigerador. El mobiliario se puede agregar por un 20% adicional sobre la renta.",
+   "petNote": "Pet friendly. Depósito por mascota: $3,000.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Terraza y asador",
+    "Roof garden",
+    "Mantenimiento en sitio",
+    "Seguridad 24 horas",
+    "Elevador",
+    "Espacio pet friendly",
+    "Cocina integral",
+    "Refrigerador"
+   ],
+   "summary": "Loft de 38 m² en Bucareli 35, a minutos de Reforma y del centro de la ciudad.",
+   "description": [
+    "El loft de Bucareli 35 está en la colonia Juárez, cerca de Reforma, el Monumento a la Revolución e Insurgentes. El edificio es nuevo y la conexión con la ciudad es inmediata.",
+    "La unidad mide alrededor de 38 m² e incluye cocina integral y refrigerador. El mobiliario es opcional, con un costo adicional del 20% sobre la renta.",
+    "Primero agendas una visita, después hacemos la verificación y el depósito. El plazo estándar es de un año.",
+    "El estacionamiento cuesta $2,000 al mes. El depósito por mascota es de $3,000. Los servicios se pagan por consumo."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/bucareli-loft/01.jpg",
+     "alt": "Bucareli – Loft, fotografía 1"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/02.jpg",
+     "alt": "Bucareli – Loft, fotografía 2"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/03.jpg",
+     "alt": "Bucareli – Loft, fotografía 3"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/04.jpg",
+     "alt": "Bucareli – Loft, fotografía 4"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/05.jpg",
+     "alt": "Bucareli – Loft, fotografía 5"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/06.jpg",
+     "alt": "Bucareli – Loft, fotografía 6"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/07.jpg",
+     "alt": "Bucareli – Loft, fotografía 7"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/08.jpg",
+     "alt": "Bucareli – Loft, fotografía 8"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/09.jpg",
+     "alt": "Bucareli – Loft, fotografía 9"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/10.jpg",
+     "alt": "Bucareli – Loft, fotografía 10"
+    },
+    {
+     "src": "/images/listings/bucareli-loft/11.jpg",
+     "alt": "Bucareli – Loft, fotografía 11"
+    }
+   ],
+   "featured": false,
+   "status": "available",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": 38,
+   "availableFrom": "Inmediata",
+   "lat": 19.433252,
+   "lng": -99.150835,
+   "nearbyPoints": [
+    {
+     "name": "Metro Juárez (Línea 3)",
+     "lat": 19.433167,
+     "lng": -99.147792
+    },
+    {
+     "name": "Metro Hidalgo (Líneas 2 y 3)",
+     "lat": 19.437295,
+     "lng": -99.147105
+    },
+    {
+     "name": "Metro Revolución (Línea 2)",
+     "lat": 19.4392,
+     "lng": -99.154347
+    },
+    {
+     "name": "Monumento a la Revolución",
+     "lat": 19.436179,
+     "lng": -99.154629
+    },
+    {
+     "name": "Alameda Central",
+     "lat": 19.435556,
+     "lng": -99.143889
+    }
+   ]
+  },
+  {
+   "slug": "bucareli-1-habitacion",
+   "title": "Bucareli – 1 Habitación",
+   "zone": "Bucareli",
+   "neighborhood": "Juárez",
+   "address": "Bucareli 35, colonia Juárez",
+   "unitType": "1",
+   "bedroomsLabel": "1 recámara",
+   "bedrooms": 1,
+   "bathrooms": 1,
+   "areaLabel": "1 recámara · 1 baño · 47–51 m² aprox.",
+   "price": 23683.48,
+   "petFriendly": true,
+   "parkingAvailable": true,
+   "parkingNote": "Estacionamiento: $2,000 al mes.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Cocina integral y refrigerador. El mobiliario se puede agregar por un 20% adicional sobre la renta.",
+   "petNote": "Pet friendly. Depósito por mascota: $3,000.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Terraza y asador",
+    "Roof garden",
+    "Mantenimiento en sitio",
+    "Seguridad 24 horas",
+    "Elevador",
+    "Espacio pet friendly",
+    "Cocina integral",
+    "Refrigerador"
+   ],
+   "summary": "Una recámara en Bucareli 35, con cocina abierta y la colonia Juárez a la puerta.",
+   "description": [
+    "Este departamento de 1 recámara está en Bucareli 35, colonia Juárez, a minutos de Reforma, el Monumento a la Revolución e Insurgentes.",
+    "El metraje aproximado va de 47 a 51 m². Incluye cocina integral y refrigerador. Si quieres el departamento amueblado, el mobiliario se cotiza como un 20% adicional sobre la renta.",
+    "El proceso combina visita presencial, verificación y depósito. El contrato estándar es de 12 meses.",
+    "Estacionamiento: $2,000 al mes. Depósito por mascota: $3,000. Los servicios se pagan por consumo; el edificio cuenta con alberca, gimnasio, coworking, terraza y seguridad las 24 horas."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/bucareli-1-habitacion/01.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 1"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/02.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 2"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/03.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 3"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/04.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 4"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/05.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 5"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/06.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 6"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/07.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 7"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/08.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 8"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/09.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 9"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/10.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 10"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/11.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 11"
+    },
+    {
+     "src": "/images/listings/bucareli-1-habitacion/12.jpg",
+     "alt": "Bucareli – 1 Habitación, fotografía 12"
+    }
+   ],
+   "featured": false,
+   "status": "available",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": 51,
+   "availableFrom": "Inmediata",
+   "lat": 19.433252,
+   "lng": -99.150835,
+   "nearbyPoints": [
+    {
+     "name": "Metro Juárez (Línea 3)",
+     "lat": 19.433167,
+     "lng": -99.147792
+    },
+    {
+     "name": "Metro Hidalgo (Líneas 2 y 3)",
+     "lat": 19.437295,
+     "lng": -99.147105
+    },
+    {
+     "name": "Metro Revolución (Línea 2)",
+     "lat": 19.4392,
+     "lng": -99.154347
+    },
+    {
+     "name": "Monumento a la Revolución",
+     "lat": 19.436179,
+     "lng": -99.154629
+    },
+    {
+     "name": "Alameda Central",
+     "lat": 19.435556,
+     "lng": -99.143889
+    }
+   ]
+  },
+  {
+   "slug": "los-pinos-2-hab",
+   "title": "Los Pinos – 2 Hab",
+   "zone": "Los Pinos",
+   "neighborhood": "Nápoles / Periférico",
+   "address": "Los Pinos, sobre Periférico",
+   "unitType": "2",
+   "bedroomsLabel": "2 recámaras",
+   "bedrooms": 2,
+   "bathrooms": 2,
+   "areaLabel": "2 recámaras · 2 baños",
+   "price": 22027,
+   "petFriendly": true,
+   "parkingAvailable": false,
+   "parkingNote": "Consulta disponibilidad de estacionamiento al agendar tu visita.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Opción a amueblar con costo extra.",
+   "petNote": "Pet friendly, con área para mascotas en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Roof garden",
+    "Salón de juegos",
+    "Lavandería",
+    "Área para mascotas",
+    "Salón de eventos",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Dos recámaras en Los Pinos, con acabados nuevos, mantenimiento incluido y salida directa a Periférico.",
+   "description": [
+    "Los Pinos ofrece departamentos de 1 y 2 recámaras, además de lofts, todos con acabados nuevos y amenidades modernas. La ubicación sobre Periférico facilita el acceso al resto de la ciudad.",
+    "Esta unidad de 2 recámaras y 2 baños incluye mantenimiento. Hay opción de amueblar con costo extra.",
+    "El contrato estándar es de 12 meses. Un plazo menor solo aplica si el propietario lo acepta. Los tours se pueden agendar sin costo antes de firmar.",
+    "El desarrollo cuenta con salón de juegos, lavandería, área para mascotas, salón de eventos, gimnasio, roof garden, elevador, alberca y coworking."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/los-pinos-2-hab/01.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 1"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/02.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 2"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/03.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 3"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/04.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 4"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/05.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 5"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/06.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 6"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/07.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 7"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/08.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 8"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/09.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 9"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/10.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 10"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/11.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 11"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/12.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 12"
+    },
+    {
+     "src": "/images/listings/los-pinos-2-hab/13.jpg",
+     "alt": "Los Pinos – 2 Hab, fotografía 13"
+    }
+   ],
+   "featured": true,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.391851,
+   "lng": -99.189211,
+   "nearbyPoints": [
+    {
+     "name": "Metro San Pedro de los Pinos (Línea 7)",
+     "lat": 19.391275,
+     "lng": -99.186051
+    },
+    {
+     "name": "Metro Constituyentes (Línea 7)",
+     "lat": 19.411858,
+     "lng": -99.191265
+    },
+    {
+     "name": "Metro Chapultepec (Línea 1)",
+     "lat": 19.420783,
+     "lng": -99.176288
+    },
+    {
+     "name": "Los Pinos, Bosque de Chapultepec",
+     "lat": 19.41362,
+     "lng": -99.19188
+    }
+   ]
+  },
+  {
+   "slug": "los-pinos-1-hab",
+   "title": "Los Pinos – 1 Hab",
+   "zone": "Los Pinos",
+   "neighborhood": "Nápoles / Periférico",
+   "address": "Los Pinos, sobre Periférico",
+   "unitType": "1",
+   "bedroomsLabel": "1 recámara",
+   "bedrooms": 1,
+   "bathrooms": 1.5,
+   "areaLabel": "1 recámara · 1.5 baños",
+   "price": 18254,
+   "petFriendly": true,
+   "parkingAvailable": false,
+   "parkingNote": "Consulta disponibilidad de estacionamiento al agendar tu visita.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Opción a amueblar con costo extra.",
+   "petNote": "Pet friendly, con área para mascotas en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Roof garden",
+    "Salón de juegos",
+    "Lavandería",
+    "Área para mascotas",
+    "Salón de eventos",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Una recámara y baño y medio en Los Pinos, con mantenimiento incluido y amenidades de conjunto.",
+   "description": [
+    "Departamento de 1 recámara y 1.5 baños en Los Pinos, sobre Periférico, con acabados nuevos y una distribución pensada para el día a día.",
+    "El mantenimiento está incluido y puedes amueblar el departamento con un costo extra.",
+    "La estancia estándar es de un año. Si buscas un plazo distinto, lo confirmamos con el propietario. Las visitas se pueden agendar sin costo.",
+    "Como residente tienes acceso a gimnasio, roof garden, alberca, coworking, lavandería, salón de juegos, salón de eventos y área para mascotas."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/los-pinos-1-hab/01.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 1"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/02.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 2"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/03.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 3"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/04.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 4"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/05.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 5"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/06.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 6"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/07.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 7"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/08.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 8"
+    },
+    {
+     "src": "/images/listings/los-pinos-1-hab/09.jpg",
+     "alt": "Los Pinos – 1 Hab, fotografía 9"
+    }
+   ],
+   "featured": false,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.391851,
+   "lng": -99.189211,
+   "nearbyPoints": [
+    {
+     "name": "Metro San Pedro de los Pinos (Línea 7)",
+     "lat": 19.391275,
+     "lng": -99.186051
+    },
+    {
+     "name": "Metro Constituyentes (Línea 7)",
+     "lat": 19.411858,
+     "lng": -99.191265
+    },
+    {
+     "name": "Metro Chapultepec (Línea 1)",
+     "lat": 19.420783,
+     "lng": -99.176288
+    },
+    {
+     "name": "Los Pinos, Bosque de Chapultepec",
+     "lat": 19.41362,
+     "lng": -99.19188
+    }
+   ]
+  },
+  {
+   "slug": "los-pinos-loft",
+   "title": "Los Pinos – Loft",
+   "zone": "Los Pinos",
+   "neighborhood": "Nápoles / Periférico",
+   "address": "Los Pinos, sobre Periférico",
+   "unitType": "loft",
+   "bedroomsLabel": "Loft",
+   "bedrooms": 0,
+   "bathrooms": 1,
+   "areaLabel": "Loft · 1 baño",
+   "price": 13701.18,
+   "petFriendly": true,
+   "parkingAvailable": false,
+   "parkingNote": "Consulta disponibilidad de estacionamiento al agendar tu visita.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Por ahora, las unidades loft se entregan sin amueblar.",
+   "petNote": "Pet friendly, con área para mascotas en el desarrollo.",
+   "highlights": [
+    "Contrato a 1 año",
+    "Visitas presenciales",
+    "Mantenimiento incluido"
+   ],
+   "amenities": [
+    "Alberca",
+    "Gimnasio",
+    "Coworking",
+    "Roof garden",
+    "Salón de juegos",
+    "Lavandería",
+    "Área para mascotas",
+    "Salón de eventos",
+    "Elevador",
+    "Seguridad"
+   ],
+   "summary": "Loft en Los Pinos, la entrada más accesible del catálogo, con mantenimiento incluido.",
+   "description": [
+    "El loft de Los Pinos está sobre Periférico, con acabados nuevos y acceso rápido al resto de la ciudad.",
+    "Por el momento, las unidades loft se ofrecen sin amueblar. El mantenimiento está incluido.",
+    "El contrato estándar es de 12 meses. Puedes agendar un tour sin costo antes de firmar y completar la verificación con documentos claros.",
+    "El desarrollo incluye elevador, gimnasio, roof garden, espacio pet friendly y seguridad."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/los-pinos-loft/01.jpg",
+     "alt": "Los Pinos – Loft, fotografía 1"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/02.jpg",
+     "alt": "Los Pinos – Loft, fotografía 2"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/03.jpg",
+     "alt": "Los Pinos – Loft, fotografía 3"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/04.jpg",
+     "alt": "Los Pinos – Loft, fotografía 4"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/05.jpg",
+     "alt": "Los Pinos – Loft, fotografía 5"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/06.jpg",
+     "alt": "Los Pinos – Loft, fotografía 6"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/07.jpg",
+     "alt": "Los Pinos – Loft, fotografía 7"
+    },
+    {
+     "src": "/images/listings/los-pinos-loft/08.jpg",
+     "alt": "Los Pinos – Loft, fotografía 8"
+    }
+   ],
+   "featured": false,
+   "status": "paused",
+   "minStay": "12 meses",
+   "requirements": "Aval o póliza jurídica, según el arrendador",
+   "furnished": false,
+   "areaM2": null,
+   "availableFrom": "Inmediata",
+   "lat": 19.391851,
+   "lng": -99.189211,
+   "nearbyPoints": [
+    {
+     "name": "Metro San Pedro de los Pinos (Línea 7)",
+     "lat": 19.391275,
+     "lng": -99.186051
+    },
+    {
+     "name": "Metro Constituyentes (Línea 7)",
+     "lat": 19.411858,
+     "lng": -99.191265
+    },
+    {
+     "name": "Metro Chapultepec (Línea 1)",
+     "lat": 19.420783,
+     "lng": -99.176288
+    },
+    {
+     "name": "Los Pinos, Bosque de Chapultepec",
+     "lat": 19.41362,
+     "lng": -99.19188
+    }
+   ]
+  },
+  {
+   "slug": "gran-ciudad-chapultepec-1-recamara",
+   "title": "Gran Ciudad Chapultepec – 1 Recámara, desde $34,500",
+   "zone": "Gran Ciudad Chapultepec",
+   "neighborhood": "Roma Norte",
+   "address": "Tampico 10, Col. Roma Norte, Cuauhtémoc, CDMX 06700",
+   "unitType": "1",
+   "bedroomsLabel": "1 recámara",
+   "bedrooms": 1,
+   "bathrooms": 1,
+   "areaLabel": "1 recámara · 1 baño",
+   "price": 34500,
+   "petFriendly": true,
+   "parkingAvailable": false,
+   "parkingNote": "Consulta disponibilidad de estacionamiento al agendar tu visita.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Sin amueblar: desde $34,500 al mes. Opción amueblada: desde $37,980 al mes.",
+   "petNote": "Depósito por mascota de $2,500 y $348 al mes",
+   "highlights": [
+    "Contrato mínimo de 12 meses",
+    "Amenidades y mantenimiento incluidos",
+    "Se aceptan mascotas",
+    "Amueblado desde $37,980 al mes"
+   ],
+   "amenities": [
+    "Gimnasio",
+    "Salón social",
+    "Lounge",
+    "Flex Studio",
+    "Coworking",
+    "Sala de juntas",
+    "Private dining",
+    "Asadores",
+    "Patio central",
+    "Horno de pizza",
+    "Área de bar",
+    "Fogateros",
+    "Vigilancia 24/7, CCTV y accesos electrónicos",
+    "Cocina integral con estufa de 4 quemadores, microondas y refrigerador",
+    "Cuarto de lavado",
+    "Persianas blackout"
+   ],
+   "summary": "Departamentos de 1 recámara y 1 baño en Roma Norte, cerca de Chapultepec. Desde $34,500 al mes, disponibles de inmediato, con amenidades y mantenimiento incluidos.",
+   "description": [
+    "Departamentos en Ciudad de México, en Gran Ciudad Chapultepec. Vive en Roma Norte, cerca de Chapultepec, en un departamento de 1 recámara y 1 baño.",
+    "Tenemos 4 opciones disponibles de inmediato: $34,500, $34,800, $36,000 y $42,100 MXN al mes.",
+    "Promociones: en las opciones de $34,500, $34,800 y $36,000, 1 mes gratis en contrato de 12 meses (sujeto a disponibilidad). En la opción de $42,100, medio mes gratis en contrato de 12 meses (sujeto a disponibilidad).",
+    "Los precios y descuentos aplican a contratos de mínimo 12 meses.",
+    "Incluye cocina integral con estufa de 4 quemadores, microondas y refrigerador, cuarto de lavado y persianas blackout. Sin amueblar: desde $34,500 al mes. Opción amueblada: desde $37,980 al mes.",
+    "La renta incluye el uso de amenidades y el mantenimiento, además de mantenimiento preventivo. El edificio cuenta con gimnasio, salón social, lounge, coworking, sala de juntas, asadores, patio central y más. Hay vigilancia 24/7, CCTV y accesos electrónicos.",
+    "Internet opcional: $1,218 al mes. Agua, gas y luz se cobran por separado, según consumo.",
+    "Se aceptan mascotas, con un depósito por mascota de $2,500 y $348 al mes.",
+    "Las fotografías son de Gran Ciudad Chapultepec y de departamentos similares del edificio; son ilustrativas."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/01-fachada.jpg",
+     "alt": "Gran Ciudad Chapultepec – Fachada del edificio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/02-salon-social.jpg",
+     "alt": "Gran Ciudad Chapultepec – Salón social"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/03-lounge.jpg",
+     "alt": "Gran Ciudad Chapultepec – Lounge"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/04-patio-central.jpg",
+     "alt": "Gran Ciudad Chapultepec – Patio central"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/05-jardines.jpg",
+     "alt": "Gran Ciudad Chapultepec – Jardín interior"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/06-gimnasio.jpg",
+     "alt": "Gran Ciudad Chapultepec – Gimnasio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/15-coworking.jpg",
+     "alt": "Gran Ciudad Chapultepec – Espacio de coworking"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/16-sala-de-juntas.jpg",
+     "alt": "Gran Ciudad Chapultepec – Sala de juntas"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/11-cocina-1-recamara.jpg",
+     "alt": "Gran Ciudad Chapultepec – Cocina integral"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/12-interior-1-recamara.jpg",
+     "alt": "Gran Ciudad Chapultepec – Interior del departamento de 1 recámara"
+    }
+   ],
+   "featured": false,
+   "status": "available",
+   "minStay": "12 meses",
+   "requirements": "Sin aval. Comprobar ingresos de 2.5 veces la renta y tener buen historial crediticio. Depósito reembolsable de un mes de renta. Investigación: $910 para persona física y $1,165 para persona moral. Internet opcional: $1,218 al mes. Servicios por consumo.",
+   "furnished": false,
+   "areaM2": null,
+   "promoBadge": "Hasta 1 mes gratis en contrato de 12 meses",
+   "promoDetails": "Opciones de $34,500, $34,800 y $36,000: 1 mes gratis en contrato de 12 meses (sujeto a disponibilidad). Opción de $42,100: medio mes gratis en contrato de 12 meses (sujeto a disponibilidad).",
+   "availableFrom": "Inmediata",
+   "lat": 19.4205261,
+   "lng": -99.1749935,
+   "nearbyPoints": []
+  },
+  {
+   "slug": "gran-ciudad-chapultepec-estudio",
+   "title": "Gran Ciudad Chapultepec – Estudio, desde $31,500",
+   "zone": "Gran Ciudad Chapultepec",
+   "neighborhood": "Roma Norte",
+   "address": "Tampico 10, Col. Roma Norte, Cuauhtémoc, CDMX 06700",
+   "unitType": "loft",
+   "bedroomsLabel": "Estudio",
+   "bedrooms": 0,
+   "bathrooms": 1,
+   "areaLabel": "Estudio · 1 baño",
+   "price": 31500,
+   "petFriendly": true,
+   "parkingAvailable": false,
+   "parkingNote": "Consulta disponibilidad de estacionamiento al agendar tu visita.",
+   "maintenanceIncluded": true,
+   "furnishedNote": "Sin amueblar: $31,500 al mes. Opción amueblada: $34,400 al mes.",
+   "petNote": "Depósito por mascota de $2,500 y $348 al mes",
+   "highlights": [
+    "Contrato mínimo de 12 meses",
+    "Amenidades y mantenimiento incluidos",
+    "Se aceptan mascotas",
+    "Amueblado por $34,400 al mes"
+   ],
+   "amenities": [
+    "Gimnasio",
+    "Salón social",
+    "Lounge",
+    "Flex Studio",
+    "Coworking",
+    "Sala de juntas",
+    "Private dining",
+    "Asadores",
+    "Patio central",
+    "Horno de pizza",
+    "Área de bar",
+    "Fogateros",
+    "Vigilancia 24/7, CCTV y accesos electrónicos",
+    "Cocina integral con estufa de 4 quemadores, microondas y refrigerador",
+    "Cuarto de lavado",
+    "Persianas blackout"
+   ],
+   "summary": "Estudio con 1 baño en Roma Norte, cerca de Chapultepec. Desde $31,500 al mes, disponible a partir del 15 de enero de 2027.",
+   "description": [
+    "Departamentos en Ciudad de México, en Gran Ciudad Chapultepec. Este estudio con 1 baño está en Roma Norte, cerca de Chapultepec.",
+    "La renta es desde $31,500 MXN al mes, con contrato de mínimo 12 meses. Disponible a partir del 15 de enero de 2027.",
+    "Incluye cocina integral con estufa de 4 quemadores, microondas y refrigerador, cuarto de lavado y persianas blackout. Sin amueblar: $31,500 al mes. Opción amueblada: $34,400 al mes.",
+    "La renta incluye el uso de amenidades y el mantenimiento, además de mantenimiento preventivo. El edificio cuenta con gimnasio, salón social, lounge, coworking, sala de juntas, asadores, patio central y más. Hay vigilancia 24/7, CCTV y accesos electrónicos.",
+    "Internet opcional: $1,218 al mes. Agua, gas y luz se cobran por separado, según consumo.",
+    "Se aceptan mascotas, con un depósito por mascota de $2,500 y $348 al mes.",
+    "Las fotografías son de Gran Ciudad Chapultepec y son ilustrativas. El mobiliario que aparece en algunas imágenes corresponde a la opción amueblada."
+   ],
+   "images": [
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/01-fachada.jpg",
+     "alt": "Gran Ciudad Chapultepec – Fachada del edificio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/02-salon-social.jpg",
+     "alt": "Gran Ciudad Chapultepec – Salón social"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/03-lounge.jpg",
+     "alt": "Gran Ciudad Chapultepec – Lounge"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/04-patio-central.jpg",
+     "alt": "Gran Ciudad Chapultepec – Patio central"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/05-jardines.jpg",
+     "alt": "Gran Ciudad Chapultepec – Jardín interior"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/06-gimnasio.jpg",
+     "alt": "Gran Ciudad Chapultepec – Gimnasio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/08-estudio-sala.jpg",
+     "alt": "Gran Ciudad Chapultepec – Sala del estudio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/07-cocina-estudio.jpg",
+     "alt": "Gran Ciudad Chapultepec – Cocina integral"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/09-recamara-estudio.jpg",
+     "alt": "Gran Ciudad Chapultepec – Área de descanso del estudio"
+    },
+    {
+     "src": "/images/listings/gran-ciudad-chapultepec/10-bano-estudio.jpg",
+     "alt": "Gran Ciudad Chapultepec – Baño"
+    }
+   ],
+   "featured": false,
+   "status": "available",
+   "minStay": "12 meses",
+   "requirements": "Sin aval. Comprobar ingresos de 2.5 veces la renta y tener buen historial crediticio. Depósito reembolsable de un mes de renta. Investigación: $910 para persona física y $1,165 para persona moral. Internet opcional: $1,218 al mes. Servicios por consumo.",
+   "furnished": false,
+   "areaM2": null,
+   "availableFrom": "2027-01-15",
+   "lat": 19.4205261,
+   "lng": -99.1749935,
+   "nearbyPoints": []
+  }
+ ],
+ "siteConfig": {
+  "brandName": "Livora Living",
+  "phone": "+52 55 7227 2095",
+  "whatsapp": "+52 55 7227 2095",
+  "email": "",
+  "heroHeadline": "Departamentos en Ciudad de México",
+  "heroSubtitle": "Te ayudamos a encontrar depa en Roma, Condesa, Juárez, Polanco y zonas parecidas. Sin costo para ti, por WhatsApp a cualquier hora y en español o inglés.",
+  "footerText": "Departamentos en Ciudad de México. Te ayudamos a rentar sin costo para ti, con visitas acompañadas y atención por WhatsApp en español e inglés.",
+  "footerNote": "Roma · Condesa · Juárez · Polanco\nWhatsApp 24/7 · Español e inglés",
+  "heroHeadlineEn": "Departamentos en Ciudad de México",
+  "heroSubtitleEn": "We help you find an apartment in Roma, Condesa, Juárez, Polanco, and similar areas. No fee for you, WhatsApp anytime, in Spanish or English.",
+  "footerTextEn": "Apartments in Mexico City. We help you rent at no cost to you, with accompanied visits and WhatsApp support in Spanish and English.",
+  "footerNoteEn": "Roma · Condesa · Juárez · Polanco\nWhatsApp 24/7 · Spanish and English",
+  "logoUrl": "",
+  "accentColor": "#111111",
+  "darkColor": "#f5f5f0",
+  "heroImage": "/images/hero/cdmx.jpg",
+  "ga4MeasurementId": "",
+  "metaPixelId": "",
+  "faqs": [
+   {
+    "question": "¿Qué es Livora Living?",
+    "answer": "Livora Living te ayuda a rentar departamentos en Ciudad de México. A ti no te cobramos, te atendemos 24/7 por WhatsApp en español e inglés, y te acompañamos a cada visita."
+   },
+   {
+    "question": "¿Se pide aval o póliza jurídica?",
+    "answer": "Depende del departamento y del arrendador: en algunos casos se solicita aval y en otros, póliza jurídica. Livora Living te indica el requisito de cada propiedad desde el inicio, para que sepas exactamente qué presentar."
+   },
+   {
+    "question": "¿Cuál es la estancia mínima?",
+    "answer": "El contrato estándar es de 1 año. Una estancia más corta es posible solo si el propietario la acepta. En el formulario puedes indicar el plazo que tienes en mente; 12 meses aparece seleccionado de inicio."
+   },
+   {
+    "question": "¿Puedo visitar el departamento antes de firmar?",
+    "answer": "Sí. Las visitas presenciales están disponibles antes de cualquier firma. Agenda el recorrido desde la ficha del hogar o con el botón Agendar visita, y confirma horario con el equipo. Te acompañamos a la visita."
+   },
+   {
+    "question": "¿Cuáles son los requisitos de verificación para nacionales y extranjeros?",
+    "answer": "Para residentes en México pedimos identificación oficial vigente, comprobantes de ingreso de los últimos 3 meses, revisión de crédito y comprobante de empleo. Según el departamento y el arrendador, también se solicita aval o póliza jurídica. Si eres extranjero o aplicas como empresa, armamos un expediente equivalente: pasaporte o forma migratoria, estados de cuenta o carta laboral internacional, y en su caso documentos de la compañía. Livora Living te dice exactamente qué falta, sin vueltas."
+   },
+   {
+    "question": "¿Aceptan mascotas?",
+    "answer": "Varios hogares del catálogo son pet friendly. El depósito y las condiciones cambian según el departamento; confirma raza, tamaño y reglas al agendar la visita."
+   },
+   {
+    "question": "¿Qué incluyen los servicios y el mantenimiento?",
+    "answer": "Depende del edificio. En cada ficha ves si el mantenimiento está incluido y cómo se pagan los servicios. El detalle se confirma al agendar la visita."
+   },
+   {
+    "question": "¿Hay estacionamiento?",
+    "answer": "El estacionamiento no va incluido en la renta, salvo que la ficha diga lo contrario. El costo y la disponibilidad se confirman al agendar la visita."
+   },
+   {
+    "question": "¿Se puede vivir con roomies?",
+    "answer": "Sí, siempre que las personas que van a habitar el departamento queden declaradas en el contrato y pasen la verificación. En unidades de 2 recámaras es una opción natural; en lofts y de 1 recámara lo revisamos según ocupación y reglamento del edificio."
+   },
+   {
+    "question": "¿Cómo funcionan el depósito y los pagos?",
+    "answer": "Al firmar se cubre el primer mes de renta y un depósito en garantía, por lo general equivalente a un mes, salvo que el propietario indique otra condición. Los pagos siguientes son mensuales, en pesos. Livora Living no cobra membresías ni porcentajes de reserva en línea."
+   }
+  ],
+  "colonias": [
+   {
+    "id": "polanco",
+    "name": "Polanco",
+    "image": "/images/colonias/polanco.jpg",
+    "copy": "Calles arboladas, museos y una vida de barrio que se siente contenida. Ideal si buscas calma sin salir del poniente.",
+    "action": "inquire",
+    "href": "/agendar?colonia=Polanco",
+    "cta": "Consultar esta zona",
+    "enabled": true
+   },
+   {
+    "id": "condesa-roma",
+    "name": "Condesa & Roma",
+    "image": "/images/colonias/condesa-roma.jpg",
+    "copy": "Fachadas porfirianas, cafés de banqueta y un ritmo peatonal. El centro cultural de quienes quieren vivir la ciudad a pie.",
+    "action": "inquire",
+    "href": "/agendar?colonia=Condesa%20%26%20Roma",
+    "cta": "Consultar esta zona",
+    "enabled": true
+   },
+   {
+    "id": "juarez-bucareli",
+    "name": "Juárez & Bucareli",
+    "image": "/images/colonias/juarez-bucareli.jpg",
+    "copy": "A minutos de Reforma, con edificios nuevos y la ciudad histórica alrededor. Aquí están nuestros hogares en Bucareli 35.",
+    "action": "catalog",
+    "href": "/hogares?zona=Bucareli",
+    "cta": "Ver hogares en Bucareli",
+    "enabled": true
+   },
+   {
+    "id": "napoles-los-pinos",
+    "name": "Nápoles & Los Pinos",
+    "image": "/images/colonias/napoles-los-pinos.jpg",
+    "copy": "Residencial, bien conectado y con Periférico a la mano. Los Pinos suma mantenimiento incluido y amenidades de conjunto.",
+    "action": "catalog",
+    "href": "/hogares?zona=Los%20Pinos",
+    "cta": "Ver hogares en Los Pinos",
+    "enabled": false
+   },
+   {
+    "id": "toreo",
+    "name": "Toreo",
+    "image": "/images/colonias/toreo.jpg",
+    "copy": "Lomas de Sotelo, junto a Plaza Toreo. Torres con vista abierta, alberca climatizada y salida rápida a Periférico.",
+    "action": "catalog",
+    "href": "/hogares?zona=Toreo",
+    "cta": "Ver hogares en Toreo",
+    "enabled": false
+   },
+   {
+    "id": "santa-fe-coyoacan",
+    "name": "Santa Fe & Coyoacán",
+    "image": "/images/colonias/santa-fe-coyoacan.jpg",
+    "copy": "Dos ritmos distintos: corporativo y vertical al poniente, o barrio, plazas y sombra al sur. Te ayudamos a ubicar la siguiente opción.",
+    "action": "inquire",
+    "href": "/agendar?colonia=Santa%20Fe%20%26%20Coyoac%C3%A1n",
+    "cta": "Consultar esta zona",
+    "enabled": false
+   }
+  ],
+  "testimonials": [],
+  "coloniasVisibilityVersion": 3,
+  "publicCopyVersion": 3
+ }
+}
