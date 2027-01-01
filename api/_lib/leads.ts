@@ -6,14 +6,10 @@ import { readBlobJson } from './blobJson.js'
 import {
   REDIS_LEADS_DELETED_KEY,
   REDIS_LEADS_KEY,
-  REDIS_LEADS_MIGRATED_KEY,
-  redisExists,
   redisHashDelete,
   redisHashGetAll,
   redisHashSet,
-  redisHashSetIfAbsent,
   redisSetAdd,
-  redisSetJson,
   redisSetMembers,
   redisStoreConfigured,
 } from './redisStore.js'
@@ -646,8 +642,9 @@ function usingRedisLeadStore(): boolean {
 
 /**
  * Leads en Upstash Redis (hash livora:leads:v1, un campo por lead, cifrado igual que en Blob).
- * Blob queda como respaldo: si vuelve a estar disponible se copia una sola vez a Redis,
- * sin pisar cambios hechos en Redis y sin revivir leads borrados.
+ * No se copian solos desde Blob: los 12 leads restaurados tienen ids nuevos, y una
+ * migración automática por id los duplicaría cuando Blob vuelva. Esa copia queda
+ * solo en scripts/migrate-blob-leads-redis.mjs, a mano y con --apply.
  */
 async function readRedisLeads(): Promise<Lead[]> {
   const rows = await redisHashGetAll(REDIS_LEADS_KEY)
@@ -667,37 +664,7 @@ async function writeRedisLead(lead: Lead): Promise<void> {
   await redisHashSet(REDIS_LEADS_KEY, lead.id, encryptLeadPayload(lead))
 }
 
-async function migrateBlobLeadsToRedis(): Promise<void> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return
-  try {
-    if (await redisExists(REDIS_LEADS_MIGRATED_KEY)) return
-  } catch {
-    return
-  }
-
-  let blobLeads: Lead[]
-  try {
-    const stored = await readIndividualLeadBlobs()
-    blobLeads = await migrateLegacyLeads(stored)
-  } catch {
-    // Blob pausado: se reintenta en una lectura futura.
-    return
-  }
-
-  try {
-    const deleted = await redisSetMembers(REDIS_LEADS_DELETED_KEY)
-    for (const lead of blobLeads) {
-      if (deleted.has(lead.id)) continue
-      await redisHashSetIfAbsent(REDIS_LEADS_KEY, lead.id, encryptLeadPayload(lead))
-    }
-    await redisSetJson(REDIS_LEADS_MIGRATED_KEY, { at: new Date().toISOString(), count: blobLeads.length })
-  } catch {
-    // Si Redis falla a medias, la siguiente lectura vuelve a intentar.
-  }
-}
-
 async function readLeadsFromRedis(): Promise<Lead[]> {
-  await migrateBlobLeadsToRedis()
   const deleted = await redisSetMembers(REDIS_LEADS_DELETED_KEY)
   return uniqueLeads((await readRedisLeads()).filter((lead) => !deleted.has(lead.id)))
 }
