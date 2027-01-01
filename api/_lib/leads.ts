@@ -4,6 +4,20 @@ import path from 'node:path'
 import { del, list, put } from '@vercel/blob'
 import { readBlobJson } from './blobJson.js'
 import {
+  REDIS_LEADS_DELETED_KEY,
+  REDIS_LEADS_KEY,
+  REDIS_LEADS_MIGRATED_KEY,
+  redisExists,
+  redisHashDelete,
+  redisHashGetAll,
+  redisHashSet,
+  redisHashSetIfAbsent,
+  redisSetAdd,
+  redisSetJson,
+  redisSetMembers,
+  redisStoreConfigured,
+} from './redisStore.js'
+import {
   clipAttribution,
   normalizeAttributionFields,
   ATTRIBUTION_LIMITS,
@@ -476,7 +490,7 @@ export function usingLocalLeadStore(): boolean {
 }
 
 export function leadStorageConfigured(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
+  return redisStoreConfigured() || Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
 }
 
 function localLeadsDir(): string {
@@ -623,7 +637,69 @@ async function migrateLegacyLeads(existing: StoredLeadBlob[]): Promise<Lead[]> {
 }
 
 function leadStorageReady(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
+  return redisStoreConfigured() || Boolean(process.env.BLOB_READ_WRITE_TOKEN) || usingLocalLeadStore()
+}
+
+function usingRedisLeadStore(): boolean {
+  return redisStoreConfigured() && !usingLocalLeadStore()
+}
+
+/**
+ * Leads en Upstash Redis (hash livora:leads:v1, un campo por lead, cifrado igual que en Blob).
+ * Blob queda como respaldo: si vuelve a estar disponible se copia una sola vez a Redis,
+ * sin pisar cambios hechos en Redis y sin revivir leads borrados.
+ */
+async function readRedisLeads(): Promise<Lead[]> {
+  const rows = await redisHashGetAll(REDIS_LEADS_KEY)
+  const leads: Lead[] = []
+  for (const text of Object.values(rows)) {
+    try {
+      const lead = decryptLeadPayload(JSON.parse(text) as unknown)
+      if (lead) leads.push(lead)
+    } catch {
+      // Un registro dañado no debe ocultar los demás.
+    }
+  }
+  return leads
+}
+
+async function writeRedisLead(lead: Lead): Promise<void> {
+  await redisHashSet(REDIS_LEADS_KEY, lead.id, encryptLeadPayload(lead))
+}
+
+async function migrateBlobLeadsToRedis(): Promise<void> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return
+  try {
+    if (await redisExists(REDIS_LEADS_MIGRATED_KEY)) return
+  } catch {
+    return
+  }
+
+  let blobLeads: Lead[]
+  try {
+    const stored = await readIndividualLeadBlobs()
+    blobLeads = await migrateLegacyLeads(stored)
+  } catch {
+    // Blob pausado: se reintenta en una lectura futura.
+    return
+  }
+
+  try {
+    const deleted = await redisSetMembers(REDIS_LEADS_DELETED_KEY)
+    for (const lead of blobLeads) {
+      if (deleted.has(lead.id)) continue
+      await redisHashSetIfAbsent(REDIS_LEADS_KEY, lead.id, encryptLeadPayload(lead))
+    }
+    await redisSetJson(REDIS_LEADS_MIGRATED_KEY, { at: new Date().toISOString(), count: blobLeads.length })
+  } catch {
+    // Si Redis falla a medias, la siguiente lectura vuelve a intentar.
+  }
+}
+
+async function readLeadsFromRedis(): Promise<Lead[]> {
+  await migrateBlobLeadsToRedis()
+  const deleted = await redisSetMembers(REDIS_LEADS_DELETED_KEY)
+  return uniqueLeads((await readRedisLeads()).filter((lead) => !deleted.has(lead.id)))
 }
 
 export async function readLeads(): Promise<Lead[]> {
@@ -634,6 +710,10 @@ export async function readLeads(): Promise<Lead[]> {
   if (usingLocalLeadStore()) {
     const stored = await readLocalLeads()
     return uniqueLeads(stored.map((item) => item.lead))
+  }
+
+  if (usingRedisLeadStore()) {
+    return readLeadsFromRedis()
   }
 
   try {
@@ -691,7 +771,11 @@ export async function appendLead(input: LeadInput): Promise<Lead> {
     fechaSeguimiento: '',
   }
 
-  await writeLeadBlob(lead)
+  if (usingRedisLeadStore()) {
+    await writeRedisLead(lead)
+  } else {
+    await writeLeadBlob(lead)
+  }
   return lead
 }
 
@@ -710,7 +794,11 @@ export async function createManualLead(input: AdminLeadInput): Promise<Lead> {
     createdAt: new Date().toISOString(),
   }
 
-  await writeLeadBlob(lead)
+  if (usingRedisLeadStore()) {
+    await writeRedisLead(lead)
+  } else {
+    await writeLeadBlob(lead)
+  }
   return lead
 }
 
@@ -721,6 +809,23 @@ export type LeadPatch = {
 }
 
 export async function updateLead(id: string, patch: LeadPatch): Promise<Lead[]> {
+  if (usingRedisLeadStore()) {
+    const current = (await readLeadsFromRedis()).find((lead) => lead.id === id)
+    if (!current) {
+      throw new Error('No encontramos esa solicitud.')
+    }
+    await writeRedisLead({
+      ...current,
+      status: patch.status ?? current.status,
+      notas: patch.notas !== undefined ? normalizeLeadNotes(patch.notas) : current.notas,
+      fechaSeguimiento:
+        patch.fechaSeguimiento !== undefined
+          ? (normalizeFollowUpDate(patch.fechaSeguimiento) ?? current.fechaSeguimiento)
+          : current.fechaSeguimiento,
+    })
+    return readLeads()
+  }
+
   const current = await findLeadBlob(id)
   if (!current) {
     throw new Error('No encontramos esa solicitud.')
@@ -749,6 +854,17 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
 }
 
 export async function deleteLeadById(id: string): Promise<Lead[]> {
+  if (usingRedisLeadStore()) {
+    const current = (await readLeadsFromRedis()).find((lead) => lead.id === id)
+    if (!current) {
+      throw new Error('No encontramos esa solicitud.')
+    }
+    // Se marca como borrado para que una copia posterior desde Blob no lo reviva.
+    await redisSetAdd(REDIS_LEADS_DELETED_KEY, id)
+    await redisHashDelete(REDIS_LEADS_KEY, id)
+    return readLeads()
+  }
+
   const current = await findLeadBlob(id)
   if (!current) {
     throw new Error('No encontramos esa solicitud.')

@@ -1,4 +1,9 @@
-import { list, put } from '@vercel/blob'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import { put } from '@vercel/blob'
+import fallbackCatalog from './catalogFallback.json' with { type: 'json' }
+import granCiudadLocalPhotos from './granCiudadLocalPhotos.json' with { type: 'json' }
+import { REDIS_CATALOG_KEY, redisGetJson, redisSetJson, redisStoreConfigured } from './redisStore.js'
 import { sanitizeMediaUrl } from '../../src/lib/safeUrl.js'
 import { readBlobJson } from './blobJson.js'
 import {
@@ -258,38 +263,134 @@ export class CatalogCorruptError extends Error {
 }
 
 async function readCatalogBlob(): Promise<{ found: boolean; payload: unknown }> {
+  // Lectura directa por ruta conocida (Simple Operation). Ya no se usa list().
   const payload = await readBlobJson(CATALOG_PATH)
   if (payload !== null) return { found: true, payload }
+  return { found: false, payload: null }
+}
 
-  const { blobs } = await list({ prefix: CATALOG_PATH })
-  const blob = blobs.find((item) => item.pathname === CATALOG_PATH)
-  if (!blob?.url) return { found: false, payload: null }
-  return { found: true, payload: await readBlobJson(blob.pathname, blob.url) }
+/**
+ * Copia de respaldo del catálogo (admin del 31 dic 2026, textos del sitio del 1 ene 2027),
+ * con las fotos de Gran Ciudad servidas desde /public porque las de Blob están bloqueadas.
+ */
+export function fallbackCatalogData(): CatalogData {
+  return normalizeCatalog(fallbackCatalog as unknown)
+}
+
+const BLOB_PHOTO_PATTERN =
+  /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/properties\/\d+-gran-ciudad-chapultepec-(.+)$/
+
+const GRAN_CIUDAD_LOCAL_PREFIX = '/images/listings/gran-ciudad-chapultepec/'
+const GRAN_CIUDAD_PHOTO_DIR = path.join(process.cwd(), 'public/images/listings/gran-ciudad-chapultepec')
+const BUILD_GRAN_CIUDAD_PHOTOS = new Set(
+  Array.isArray(granCiudadLocalPhotos.files) ? granCiudadLocalPhotos.files.map((name) => String(name)) : [],
+)
+
+function granCiudadLocalFilename(src: string): string | null {
+  const blobMatch = BLOB_PHOTO_PATTERN.exec(src)
+  if (blobMatch?.[1]) return blobMatch[1]
+  if (src.startsWith(GRAN_CIUDAD_LOCAL_PREFIX)) return src.slice(GRAN_CIUDAD_LOCAL_PREFIX.length)
+  return null
+}
+
+function granCiudadPhotoAvailable(filename: string): boolean {
+  if (!filename || filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+    return false
+  }
+  if (BUILD_GRAN_CIUDAD_PHOTOS.has(filename)) return true
+  try {
+    return existsSync(path.join(GRAN_CIUDAD_PHOTO_DIR, filename))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Mientras Blob esté bloqueado, las fotos subidas a Blob no cargan.
+ * Usa la copia local solo si el archivo existía en public/ al build (o existe ahora).
+ * Si falta, se omite y el sitio muestra /images/placeholder.svg.
+ */
+function withLocalBlobPhotos(catalog: CatalogData): CatalogData {
+  return {
+    ...catalog,
+    listings: catalog.listings.map((listing) => ({
+      ...listing,
+      images: listing.images.flatMap((image) => {
+        const filename = granCiudadLocalFilename(image.src)
+        if (!filename) return [image]
+        if (!granCiudadPhotoAvailable(filename)) return []
+        return [{ ...image, src: `${GRAN_CIUDAD_LOCAL_PREFIX}${filename}` }]
+      }),
+    })),
+  }
+}
+
+async function readCatalogFromBlob(): Promise<CatalogData | null> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null
+  try {
+    const stored = await readCatalogBlob()
+    if (!stored.found || stored.payload === null) return null
+    return normalizeCatalog(stored.payload)
+  } catch {
+    return null
+  }
 }
 
 export async function readCatalog(): Promise<CatalogData> {
+  if (redisStoreConfigured()) {
+    try {
+      const cached = await redisGetJson(REDIS_CATALOG_KEY)
+      if (cached !== null) return withLocalBlobPhotos(normalizeCatalog(cached))
+    } catch {
+      // Redis no respondió: seguimos con Blob o el respaldo.
+    }
+
+    const fromBlob = await readCatalogFromBlob()
+    if (fromBlob) {
+      try {
+        await redisSetJson(REDIS_CATALOG_KEY, fromBlob)
+      } catch {
+        // Si no se puede copiar, igual servimos el catálogo de Blob.
+      }
+      return withLocalBlobPhotos(fromBlob)
+    }
+    return withLocalBlobPhotos(fallbackCatalogData())
+  }
+
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return seedCatalog()
   }
 
-  try {
-    const stored = await readCatalogBlob()
-    if (!stored.found) return seedCatalog()
-    if (stored.payload === null) throw new CatalogCorruptError()
-    return normalizeCatalog(stored.payload)
-  } catch (error) {
-    if (error instanceof CatalogCorruptError) throw error
-    return seedCatalog()
-  }
+  const fromBlob = await readCatalogFromBlob()
+  return fromBlob ? withLocalBlobPhotos(fromBlob) : withLocalBlobPhotos(fallbackCatalogData())
 }
 
 export async function writeCatalog(data: CatalogData): Promise<CatalogData> {
+  const catalog = normalizeCatalog(data)
+  const payload = JSON.stringify(catalog)
+
+  if (redisStoreConfigured()) {
+    await redisSetJson(REDIS_CATALOG_KEY, catalog)
+    // Copia de respaldo en Blob, solo si el store responde. Nunca bloquea el guardado.
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        await put(CATALOG_PATH, payload, {
+          allowOverwrite: true,
+          contentType: 'application/json',
+          addRandomSuffix: false,
+          access: 'private',
+        })
+      } catch {
+        // Blob pausado o sin permiso: Redis ya tiene la versión buena.
+      }
+    }
+    return catalog
+  }
+
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     throw new Error('El almacenamiento de Vercel Blob no está configurado.')
   }
 
-  const catalog = normalizeCatalog(data)
-  const payload = JSON.stringify(catalog)
   const options = {
     allowOverwrite: true,
     contentType: 'application/json',
